@@ -22,12 +22,12 @@ class MeasurementDataView(LoginRequiredMixin, View):
   def get(self, request):
     qs = (Measurement.objects
           .filter(user=request.user)
-          .order_by('when')
+          .order_by('-when', '-pk')
           .values('when', 'weight', 'body_fat')[:365])
     labels = []
     weight = []
     body_fat = []
-    for m in qs:
+    for m in reversed(list(qs)):
       labels.append(m['when'].strftime('%Y-%m-%d'))
       weight.append(round(m['weight'] / 1000, 3))
       body_fat.append(float(m['body_fat']) if m['body_fat'] is not None else None)

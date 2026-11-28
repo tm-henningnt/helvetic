@@ -1,6 +1,6 @@
 # testserver
 
-Two standalone tools for working with the FitBit Aria protocol without running the full Helvetic Django stack. Both require `crcmod` (`pip install -r testserver/requirements.txt`). Do not expose either to the public internet.
+Two standalone tools for working with the FitBit Aria protocol without running the full Helvetic Django stack. The standalone test server requires `pip install -r testserver/requirements.txt`. The simulator uses the Python standard library. Do not expose either to the public internet.
 
 ---
 
@@ -12,7 +12,7 @@ Implements the Aria upload API (`POST /scale/upload`). Point a real Aria scale a
 
 ```sh
 # Direct (must be port 80 so the scale can reach it):
-env/Scripts/python testserver/testserver.py 0.0.0.0 80
+env/bin/python testserver/testserver.py 0.0.0.0 80
 
 # Docker (maps container port 8000 to host port 80):
 docker build -t helvetictest testserver/
@@ -42,13 +42,13 @@ The scale must already exist in the Helvetic database (registered via the web UI
 
 ```sh
 # Against aria.fitbit.com — validates DNS spoof is working:
-env/Scripts/python testserver/scaleclient.py \
+env/bin/python testserver/scaleclient.py \
     --mac AABBCCDDEEFF \
     --auth <32-hex-auth-code> \
     --weight 80000
 
 # Against a local Helvetic instance — bypasses DNS spoof:
-env/Scripts/python testserver/scaleclient.py \
+env/bin/python testserver/scaleclient.py \
     --host localhost --port 8000 \
     --mac AABBCCDDEEFF \
     --auth <32-hex-auth-code> \
@@ -66,7 +66,7 @@ env/Scripts/python testserver/scaleclient.py \
 | `--mac` | `HEL_MAC` | *(required)* | Scale MAC, 12 hex chars, no colons |
 | `--auth` | `HEL_AUTH_CODE` | *(required)* | Auth code, 32 hex chars |
 | `--weight` | `HEL_WEIGHT` | `80000` | Weight in grams |
-| `--user-id` | `HEL_USER_ID` | `1` | User slot 1–8 |
+| `--user-id` | `HEL_USER_ID` | `1` | Configured Django user ID, or 0 for a guest |
 | `--body-fat` | `HEL_BODY_FAT` | `0.0` | Body fat % |
 | `--battery` | `HEL_BATTERY` | `80` | Battery % |
 | `--firmware` | `HEL_FIRMWARE` | `0` | Firmware version |

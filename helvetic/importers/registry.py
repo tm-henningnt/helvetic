@@ -27,10 +27,11 @@ class ImporterRegistry:
             saved = 0
         try:
             text = io.TextIOWrapper(file_obj, encoding='utf-8-sig')
-            reader = csv.reader(text)
-            header = next(reader, None)
-            text.detach()
-        except Exception:
+            try:
+                header = next(csv.reader(text, strict=True), None)
+            finally:
+                text.detach()
+        except (csv.Error, UnicodeError, OSError):
             return None
         finally:
             try:

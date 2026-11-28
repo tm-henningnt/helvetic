@@ -1,6 +1,5 @@
 # -*- mode: python; indent-tabs-mode: nil; tab-width: 4 -*-
 from datetime import timezone
-from decimal import Decimal, InvalidOperation
 
 from dateutil.parser import parse as parse_date
 
@@ -21,21 +20,11 @@ class HelveticCsvImporter(CsvImporter):
                 when = parse_date(row['date'])
                 if when.tzinfo is None:
                     when = when.replace(tzinfo=timezone.utc)
-            except (ValueError, KeyError) as e:
+            except (ValueError, KeyError, TypeError, OverflowError) as e:
                 raise CsvParseError(f'Row {i}: bad date: {row.get("date")!r}') from e
 
-            try:
-                weight_grams = round(float(row['weight_kg']) * 1000)
-            except (ValueError, TypeError, KeyError) as e:
-                raise CsvParseError(f'Row {i}: bad weight: {row.get("weight_kg")!r}') from e
-
-            fat_str = (row.get('body_fat_pct') or '').strip()
-            body_fat = None
-            if fat_str:
-                try:
-                    body_fat = Decimal(fat_str)
-                except InvalidOperation as e:
-                    raise CsvParseError(f'Row {i}: bad body_fat_pct: {fat_str!r}') from e
+            weight_grams = self._weight_grams(row.get('weight_kg'), i)
+            body_fat = self._body_fat((row.get('body_fat_pct') or '').strip(), i)
 
             results.append({'when': when, 'weight_grams': weight_grams, 'body_fat': body_fat})
         return results

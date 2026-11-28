@@ -7,6 +7,7 @@ import csv
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
@@ -29,7 +30,7 @@ class IndexView(LoginRequiredMixin, TemplateView):
 class ScaleListView(LoginRequiredMixin, ListView):
   def get_queryset(self):
     return Scale.objects.filter(
-      Q(owner=self.request.user) | Q(users__user=self.request.user))
+      Q(owner=self.request.user) | Q(users__user=self.request.user)).distinct()
 
 
 class ScaleEditView(LoginRequiredMixin, UpdateView):
@@ -89,16 +90,15 @@ class MeasurementImportView(LoginRequiredMixin, View):
       form.add_error('file', str(e))
       return render(request, 'helvetic/measurement_import.html', {'form': form})
 
-    existing = set(
-      Measurement.objects.filter(user=request.user, scale=scale)
-      .values_list('when', flat=True)
-    )
-    new_objs = []
-    skipped = 0
-    for row in rows:
-      if row['when'] in existing:
-        skipped += 1
-      else:
+    with transaction.atomic():
+      existing = set(
+        Measurement.objects.filter(user=request.user, scale=scale).values_list('when', flat=True)
+      )
+      new_objs = []
+      for row in rows:
+        if row['when'] in existing:
+          continue
+        existing.add(row['when'])
         new_objs.append(Measurement(
           user=request.user,
           scale=scale,
@@ -106,7 +106,8 @@ class MeasurementImportView(LoginRequiredMixin, View):
           weight=row['weight_grams'],
           body_fat=row['body_fat'],
         ))
-    Measurement.objects.bulk_create(new_objs)
+      Measurement.objects.bulk_create(new_objs)
+    skipped = len(rows) - len(new_objs)
     messages.success(
       request,
       f'Imported {len(new_objs)} measurement(s), skipped {skipped} duplicate(s).'

@@ -32,7 +32,7 @@
 <h3>Step 3 &mdash; Run this command</h3>
 <p>Copy and run the following command in a terminal:</p>
 
-<pre class="well" id="curl-command" style="word-break:break-all;">curl 'http://192.168.240.1/scale/setup?ssid=<span id="ssid_cmd"></span>&amp;custom_password=<span id="psk_cmd"></span>' -H 'Cookie: token={{ auth_token.key }}'</pre>
+<pre class="well" id="curl-command" style="word-break:break-all;">curl --noproxy '*' 'http://192.168.240.1/scale/setup?ssid=<span id="ssid_cmd"></span>&amp;custom_password=<span id="psk_cmd"></span>' -H 'Cookie: token={{ auth_token.key }}'</pre>
 
 <button class="btn btn-default" id="copy-btn" onclick="copyCommand()">
   Copy to clipboard
@@ -44,14 +44,17 @@
 
 <script type="text/javascript">
   function updateCommand() {
-    var ssid = encodeURIComponent(document.getElementById('ssid').value);
-    var psk  = encodeURIComponent(document.getElementById('psk').value);
+    var ssid = encodeURIComponent(document.getElementById('ssid').value).replace(/'/g, '%27');
+    var psk = encodeURIComponent(document.getElementById('psk').value).replace(/'/g, '%27');
     document.getElementById('ssid_cmd').textContent = ssid;
     document.getElementById('psk_cmd').textContent  = psk;
   }
 
   function copyCommand() {
     var text = document.getElementById('curl-command').textContent;
+    if (!navigator.clipboard) {
+      return;
+    }
     navigator.clipboard.writeText(text).then(function() {
       var btn = document.getElementById('copy-btn');
       btn.textContent = 'Copied!';

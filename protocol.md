@@ -61,7 +61,7 @@ Measurement lists always show with the newest measurement first, followed by up 
 
 They are all marked with timestamps as well as the current state of the clock on the device.  This allows the time of measurement to be retrieved even if the clock goes out of sync.
 
-Some data has a CRC-16-CCITT (xmodem) checksum. (Python: `crc16.crc16xmodem`)
+Some data has a CRC-16-CCITT (xmodem) checksum. In Python, calculate it with `binascii.crc_hqx(data, 0)`.
 
 The Aria will also periodically (~daily) send a request with no measurements in order to check for firmware updates.  More detail is given in `firmware.md`.
 

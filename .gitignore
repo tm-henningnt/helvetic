@@ -1,5 +1,8 @@
 *~
 env
+/.env
+/helv_test/staticfiles/
+/dist/
 *.py[co]
 *.sqlite3
 firmware/

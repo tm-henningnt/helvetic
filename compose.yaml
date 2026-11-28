@@ -1,0 +1,24 @@
+services:
+  helvetic:
+    image: ${HELVETIC_IMAGE:-helvetic:local}
+    environment:
+      HELVETIC_UI_HOST: ${HELVETIC_UI_HOST:?Set the browser hostname}
+      # %(U)s is the path without the query string, which may contain a pairing token.
+      GUNICORN_CMD_ARGS: >-
+        --access-logfile -
+        --access-logformat '%(t)s %({host}i)s %(m)s %(U)s %(s)s'
+    ports:
+      - "127.0.0.1:${HELVETIC_BACKEND_PORT:-18080}:8000"
+    volumes:
+      - helvetic_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  helvetic_data:

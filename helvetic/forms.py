@@ -1,7 +1,9 @@
 # -*- mode: python; indent-tabs-mode: nil; tab-width: 2 -*-
 from django import forms
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
 from django.core.validators import RegexValidator
+from django.utils import timezone
 
 from .models import Scale, UserProfile
 
@@ -41,6 +43,12 @@ class UserProfileForm(forms.ModelForm):
       instance.save()
     return instance
 
+  def clean_birth_date(self):
+    birth_date = self.cleaned_data['birth_date']
+    if birth_date > timezone.localdate():
+      raise forms.ValidationError('Enter a date on or before today.')
+    return birth_date
+
 
 class ScaleConfigForm(forms.ModelForm):
   users = forms.ModelMultipleChoiceField(
@@ -53,6 +61,7 @@ class ScaleConfigForm(forms.ModelForm):
   class Meta:
     model = Scale
     fields = ['unit', 'users']
+    widgets = {'unit': forms.RadioSelect}
 
   def __init__(self, *args, owner=None, **kwargs):
     super().__init__(*args, **kwargs)
@@ -76,6 +85,12 @@ class MeasurementImportForm(forms.Form):
     if user is not None:
       self.fields['scale'].queryset = Scale.objects.filter(owner=user)
     self.fields['format'].choices = [('auto', 'Auto-detect')] + registry.choices()
+
+  def clean_file(self):
+    upload = self.cleaned_data['file']
+    if upload.size > 5 * 1024 * 1024:
+      raise forms.ValidationError('Choose a CSV file of 5 MiB or smaller.')
+    return upload
 
   def clean(self):
     from .importers.registry import registry
@@ -116,12 +131,18 @@ class UserCreateForm(forms.Form):
       raise forms.ValidationError('A user with that username already exists.')
     return username
 
+  def clean(self):
+    cleaned = super().clean()
+    if cleaned.get('username') and cleaned.get('password'):
+      try:
+        validate_password(cleaned['password'], User(username=cleaned['username']))
+      except forms.ValidationError as error:
+        self.add_error('password', error)
+    return cleaned
+
   def save(self):
-    data = self.cleaned_data
-    user = User.objects.create_user(
-      username=data['username'],
-      is_staff=data['is_staff'],
+    return User.objects.create_user(
+      username=self.cleaned_data['username'],
+      password=self.cleaned_data['password'],
+      is_staff=self.cleaned_data['is_staff'],
     )
-    user.set_password(data['password'])
-    user.save()
-    return user

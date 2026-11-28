@@ -1,0 +1,15 @@
+**
+!requirements.txt
+!docker/
+!docker/requirements.txt
+!docker/entrypoint.sh
+!helv_test/
+!helv_test/manage.py
+!helv_test/helv_test/
+!helv_test/helv_test/*.py
+!helvetic/
+!helvetic/**/*.py
+!helvetic/**/*.html
+helvetic/tests.py
+helv_test/helv_test/test_settings.py
+**/__pycache__

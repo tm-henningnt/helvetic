@@ -2,7 +2,6 @@ import io
 import struct
 from datetime import date, timedelta, timezone, datetime
 from decimal import Decimal
-from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.test import TestCase, Client
@@ -78,7 +77,8 @@ def build_upload_body(mac_hex, auth_hex, battery_pc=80, proto_ver=3,
             m.get('fat2', 0),
         )
 
-    return header + second_header + meas_data
+    body = header + second_header + meas_data
+    return body + struct.pack("<H", _crc16fn(body))
 
 
 # ---------------------------------------------------------------------------
@@ -218,6 +218,45 @@ class ScaleUploadViewTest(TestCase):
         return self.client.post(
             self.url, data=body, content_type='application/octet-stream')
 
+    def test_short_upload_returns_400(self):
+        self.assertEqual(self._post(b'').status_code, 400)
+
+    def test_truncated_batch_changes_nothing(self):
+        Scale.objects.filter(pk=self.scale.pk).update(auth_code=None)
+        body = build_upload_body(self.MAC, self.AUTH, measurements=[{}, {}])
+        self.assertEqual(self._post(body[:78]).status_code, 400)
+        self.scale.refresh_from_db()
+        self.assertIsNone(self.scale.auth_code)
+        self.assertIsNone(self.scale.battery_percent)
+        self.assertFalse(Measurement.objects.exists())
+
+    def test_incorrect_checksum_is_rejected(self):
+        body = bytearray(build_upload_body(self.MAC, self.AUTH, measurements=[{}]))
+        body[-1] ^= 1
+        self.assertEqual(self._post(bytes(body)).status_code, 400)
+        self.assertFalse(Measurement.objects.exists())
+
+    def test_upload_only_assigns_active_users_configured_on_this_scale(self):
+        self.scale.users.add(make_profile(self.owner))
+        other = make_user(username='other')
+        inactive = make_user(username='inactive')
+        inactive.is_active = False
+        inactive.save()
+        self.scale.users.add(make_profile(inactive))
+        body = build_upload_body(self.MAC, self.AUTH, measurements=[
+            {'uid': self.owner.pk, 'weight': 70000},
+            {'uid': other.pk, 'weight': 71000},
+            {'uid': inactive.pk, 'weight': 72000},
+            {'uid': 9999, 'weight': 73000},
+        ])
+        response = self._post(body)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(dict(Measurement.objects.values_list('weight', 'user_id')), {
+            70000: self.owner.pk, 71000: None, 72000: None, 73000: None,
+        })
+        self.assertEqual([u['user_id'] for u in parse_response(response.content)['users']],
+                         [self.owner.pk])
+
     def test_unknown_scale_returns_400(self):
         body = build_upload_body('FFFFFFFFFFFF', self.AUTH)
         resp = self._post(body)
@@ -228,14 +267,12 @@ class ScaleUploadViewTest(TestCase):
         resp = self._post(body)
         self.assertEqual(resp.status_code, 403)
 
-    @patch('helvetic.views.aria_api.crc16xmodem', return_value=0xABCD)
-    def test_valid_upload_no_measurements_returns_200(self, _mock_crc):
+    def test_valid_upload_no_measurements_returns_200(self):
         body = build_upload_body(self.MAC, self.AUTH)
         resp = self._post(body)
         self.assertEqual(resp.status_code, 200)
 
-    @patch('helvetic.views.aria_api.crc16xmodem', return_value=0xABCD)
-    def test_valid_upload_response_structure(self, _mock_crc):
+    def test_valid_upload_response_structure(self):
         body = build_upload_body(self.MAC, self.AUTH)
         resp = self._post(body)
         self.assertEqual(resp.status_code, 200)
@@ -247,8 +284,7 @@ class ScaleUploadViewTest(TestCase):
         # Content-Length header must match actual content length
         self.assertEqual(int(resp['Content-Length']), len(content))
 
-    @patch('helvetic.views.aria_api.crc16xmodem', return_value=0xABCD)
-    def test_valid_upload_sets_auth_code_on_first_upload(self, _mock_crc):
+    def test_valid_upload_sets_auth_code_on_first_upload(self):
         # Scale with no auth_code yet
         scale2 = make_scale(self.owner, hw_address='112233445566', auth_code=None)
         new_auth = 'C' * 32
@@ -306,6 +342,24 @@ class ScaleRegisterViewTest(TestCase):
             self.url,
             {'serialNumber': 'AABBCCDDEEFF', 'token': 'EXPKEY12AB', 'ssid': 'net'})
         self.assertEqual(resp.status_code, 403)
+
+    def test_registration_cannot_duplicate_another_users_scale(self):
+        make_scale(make_user(username='other'))
+        token = self._make_token()
+        response = self.client.get(self.url, {
+            'serialNumber': 'AABBCCDDEEFF', 'token': token.key, 'ssid': 'MyNet',
+        })
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(Scale.objects.count(), 1)
+        self.assertTrue(AuthorisationToken.objects.filter(pk=token.pk).exists())
+
+    def test_head_does_not_consume_pairing_token(self):
+        token = self._make_token()
+        response = self.client.head(self.url, {
+            'serialNumber': 'AABBCCDDEEFF', 'token': token.key, 'ssid': 'MyNet',
+        })
+        self.assertEqual(response.status_code, 405)
+        self.assertTrue(AuthorisationToken.objects.filter(pk=token.pk).exists())
 
     def test_valid_registration_creates_scale_and_returns_200(self):
         token = self._make_token()
@@ -616,6 +670,18 @@ class MeasurementDataViewTest(TestCase):
         data = self.client.get(self.url).json()
         self.assertEqual(data['labels'], [])
 
+    def test_graph_returns_latest_readings_in_chronological_order(self):
+        start = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        Measurement.objects.bulk_create([
+            Measurement(user=self.user, scale=self.scale, when=start + timedelta(days=day),
+                        weight=70000 + day)
+            for day in range(366)
+        ])
+        self.client.force_login(self.user)
+        weights = self.client.get(self.url).json()['weight']
+        self.assertEqual(len(weights), 365)
+        self.assertEqual((weights[0], weights[-1]), (70.001, 70.365))
+
 
 # ---------------------------------------------------------------------------
 # Phase 2: Scale edit
@@ -644,6 +710,11 @@ class ScaleEditViewTest(TestCase):
         self.client.force_login(self.owner)
         resp = self.client.get(self.url)
         self.assertEqual(resp.status_code, 200)
+
+    def test_edit_form_renders_the_current_units_choice(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(self.url)
+        self.assertContains(response, f'<input type="radio" name="unit" value="{Scale.KILOGRAMS}"')
 
     def test_valid_post_updates_unit(self):
         self.client.force_login(self.owner)
@@ -832,6 +903,13 @@ class UserDeactivateViewTest(TestCase):
         self.target.refresh_from_db()
         self.assertFalse(self.target.is_active)
 
+    def test_staff_cannot_deactivate_superuser(self):
+        admin = User.objects.create_superuser(username='admin', password='testpass')
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.post(self._url(admin.pk)).status_code, 403)
+        admin.refresh_from_db()
+        self.assertTrue(admin.is_active)
+
     def test_cannot_deactivate_self(self):
         self.client.force_login(self.staff)
         resp = self.client.post(self._url(self.staff.pk))
@@ -913,6 +991,12 @@ class HelveticCsvImporterTest(TestCase):
         f = make_csv_bytes('date,weight_kg,body_fat_pct', '2026-01-01T00:00:00+00:00,notanumber,')
         with self.assertRaises(CsvParseError):
             self.imp.parse(f)
+
+    def test_malformed_csv_and_nonfinite_values_raise_parse_errors(self):
+        for row in ('2026-01-01,70,10,extra', '2026-01-01,Infinity,10',
+                    '2026-01-01,70,NaN', '2026-01-01,70,-1'):
+            with self.subTest(row=row), self.assertRaises(CsvParseError):
+                self.imp.parse(make_csv_bytes('date,weight_kg,body_fat_pct', row))
 
     def test_empty_file_returns_empty_list(self):
         f = make_csv_bytes('date,weight_kg,body_fat_pct')
@@ -1108,6 +1192,13 @@ class MeasurementImportViewTest(TestCase):
         self._post(self._helvetic_csv(), fmt='auto')
         self.assertEqual(Measurement.objects.filter(user=self.user).count(), 1)
 
+    def test_duplicate_rows_within_the_same_file_are_skipped(self):
+        original = self._helvetic_csv()
+        duplicate = original + b'\n' + original.splitlines()[1]
+        self.client.force_login(self.user)
+        self._post(duplicate, fmt='auto')
+        self.assertEqual(Measurement.objects.filter(user=self.user).count(), 1)
+
     def test_success_message_contains_counts(self):
         self.client.force_login(self.user)
         self._post(self._helvetic_csv(), fmt='auto')
@@ -1274,8 +1365,7 @@ class StonesUnitTest(TestCase):
         self.scale.refresh_from_db()
         self.assertEqual(self.scale.unit, Scale.STONES)
 
-    @patch('helvetic.views.aria_api.crc16xmodem', return_value=0x0000)
-    def test_upload_response_reflects_stones_unit(self, _mock_crc):
+    def test_upload_response_reflects_stones_unit(self):
         MAC = 'CCDDEE001122'
         AUTH = 'D' * 32
         self.scale.hw_address = MAC
@@ -1307,8 +1397,7 @@ class NullUserMeasurementTest(TestCase):
         self.owner = make_user()
         self.scale = make_scale(self.owner, hw_address=self.MAC, auth_code=self.AUTH)
 
-    @patch('helvetic.views.aria_api.crc16xmodem', return_value=0x0000)
-    def test_uid_zero_creates_measurement_with_null_user(self, _mock_crc):
+    def test_uid_zero_creates_measurement_with_null_user(self):
         m = {'id2': 1, 'imp': 0, 'weight': 75000, 'ts': 900,
              'uid': 0, 'fat1': 0, 'covar': 0, 'fat2': 0}
         body = build_upload_body(self.MAC, self.AUTH, measurements=[m], scale_now=1000)
@@ -1361,12 +1450,11 @@ class ScaleClientRequestPackTest(TestCase):
         self.assertEqual(count, 1)
 
     def test_crc_validates(self):
-        from crcmod.predefined import mkCrcFun
-        crc_fn = mkCrcFun('xmodem')
         req = build_request('AABBCCDDEEFF', 'A' * 32, weight_g=80000)
-        body_and_meas = req[30:-2]   # bytes covered by CRC per plan
+        body_and_meas = req[:-2]   # bytes covered by CRC per protocol.md
         stored_crc = struct.unpack('<H', req[-2:])[0]
-        self.assertEqual(crc_fn(body_and_meas), stored_crc)
+        self.assertEqual(_crc16fn(body_and_meas), stored_crc)
+        self.assertEqual(_crc16fn(b'123456789'), 0x31C3)
 
     def test_body_fat_encoding(self):
         req = build_request('AABBCCDDEEFF', 'A' * 32, weight_g=80000,
@@ -1437,8 +1525,7 @@ class ScaleClientIntegrationTest(TestCase):
         self.profile = make_profile(self.owner)
         self.scale.users.add(self.profile)
 
-    @patch('helvetic.views.aria_api.crc16xmodem', return_value=0x0000)
-    def test_build_request_posts_200_and_creates_measurement(self, _mock_crc):
+    def test_build_request_posts_200_and_creates_measurement(self):
         payload = build_request(
             mac_hex=self.MAC,
             auth_hex=self.AUTH,

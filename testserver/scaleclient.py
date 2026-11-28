@@ -17,10 +17,12 @@ import argparse
 import http.client
 import os
 import struct
+from binascii import crc_hqx
 from time import time
 
-from crcmod.predefined import mkCrcFun
-crc16xmodem = mkCrcFun('xmodem')
+
+def crc16xmodem(body):
+    return crc_hqx(body, 0)
 
 UNITS = {0: 'pounds', 1: 'stone', 2: 'kilograms'}
 GENDERS = {0x00: 'female', 0x02: 'male', 0x34: 'unknown'}
@@ -51,7 +53,7 @@ def build_request(mac_hex, auth_hex, weight_g, user_id=1, body_fat=0.0,
     body = struct.pack('<LLLL', fw_ver, 33, ts, 1)
     measurement = struct.pack('<LLLLLLLL', 2, 0, weight_g, ts, user_id, fat, 0, fat)
 
-    crc = crc16xmodem(body + measurement)
+    crc = crc16xmodem(header + body + measurement)
     return header + body + measurement + struct.pack('<H', crc)
 
 

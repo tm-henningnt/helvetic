@@ -38,7 +38,7 @@ class UserDeactivateView(StaffRequiredMixin, View):
 
   def post(self, request, pk):
     target = get_object_or_404(User, pk=pk)
-    if target == request.user:
+    if target == request.user or (target.is_superuser and not request.user.is_superuser):
       raise PermissionDenied
     target.is_active = False
     target.save()

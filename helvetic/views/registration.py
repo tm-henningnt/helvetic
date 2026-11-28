@@ -3,7 +3,10 @@
 registration.py - implements device registration
 """
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import transaction
 from django.shortcuts import redirect, render
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 from django.views.generic import TemplateView, View
 
 from ..models import AuthorisationToken, Scale
@@ -18,6 +21,8 @@ class CurlRegistrationView(LoginRequiredMixin, TemplateView):
   template_name = 'helvetic/registration/register_curl.html'
   http_method_names = ['post']
 
+  @method_decorator(never_cache)
+  @transaction.atomic
   def post(self, request):
     # Delete existing tokens for the user.
     AuthorisationToken.objects.filter(user=request.user).delete()

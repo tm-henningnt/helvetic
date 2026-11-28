@@ -2,7 +2,7 @@
 
 *helvetic* replaces the FitBit cloud service for the Aria Wi-Fi Smart Scale. It intercepts the scale's HTTP traffic locally, stores weight and body-fat measurements in a SQLite database, and provides a web UI for viewing data, managing users, and exporting/importing history.
 
-Requires local DNS spoofing to redirect `aria.fitbit.com` to your server. Implements the FitBit Aria protocol v3 (binary, CRC-16-CCITT/xmodem).
+Helvetic implements the original Wi-Fi Aria protocol v3. The project protocol notes record testing on firmware 35. Aria 2 and Aria Air compatibility has not been verified.
 
 ---
 
@@ -19,79 +19,63 @@ Requires local DNS spoofing to redirect `aria.fitbit.com` to your server. Implem
 
 ---
 
-## Requirements
+## Docker on Synology
 
-- Python 3.x with the `env/` virtualenv (see setup below)
-- Port 80 available, or nginx in front of Django on port 8000
-- A way to redirect `aria.fitbit.com` DNS to your server (see DNS section)
+Use DSM Container Manager and a private LAN. The Aria sends HTTP on port 80. Keep the browser UI on a separate HTTPS hostname.
 
----
+1. Build an image for the NAS CPU from the repo. Use `linux/amd64` for x86-64 or `linux/arm64` for ARM64.
 
-## Setup
+   ```sh
+   docker buildx build --platform linux/amd64 --load -t helvetic:local .
+   docker image save -o helvetic-image.tar helvetic:local
+   ```
 
-```bash
-# Clone and create virtualenv
-python -m venv env
-env/Scripts/pip install -r requirements.txt   # Windows
-# env/bin/pip install -r requirements.txt     # Linux/macOS
+2. Import the tar from **Container Manager → Image → Add → Add from file**. Create a project using `compose.yaml` with the following variable in the project’s `.env` file. Substitute the hostname that your browser will use. The image tag defaults to `helvetic:local`. For a prebuilt archive tagged `helvetic:amd64` or `helvetic:arm64`, set `HELVETIC_IMAGE` to that exact tag.
 
-# Initialise the database
+   ```dotenv
+   HELVETIC_UI_HOST=helvetic.example.lan
+   ```
+
+3. Point your trusted reverse proxy at `http://127.0.0.1:18080`. Keep this backend port unreachable from the LAN, including on older Docker engines. Preserve the incoming `Host` header (or set it to the exact rule hostname) and overwrite `X-Forwarded-Proto` with the frontend scheme. Apply these rules.
+
+   | Frontend | Proxy policy |
+   |---|---|
+   | Browser hostname, HTTPS | Use a certificate trusted by your browser. Restrict access to your LAN. |
+   | `aria.fitbit.com` and `www.fitbit.com`, HTTP port 80 | Limit access to the Aria or its isolated network. Forward the matching hostname. Disable access logs for device routes or omit query strings, which can contain the pairing token. |
+
+   The backend responds to only `/scale/register`, `/scale/upload`, and `/scale/validate` on the Fitbit hostnames. If DSM already owns port 80 and cannot route the device traffic using a supported configuration, place the HTTP frontend on a separate LAN IP. Use a private link between that frontend and the backend proxy.
+
+4. Create the first admin from the project directory on the NAS, then sign in through the HTTPS hostname.
+
+   ```sh
+   docker compose exec helvetic python manage.py createsuperuser
+   ```
+
+5. Configure DNS for the Aria. Send `aria.fitbit.com` to the HTTP frontend. The activation request documented in [protocol.md](protocol.md) uses `www.fitbit.com`, and some units also use that hostname to upload and download settings. Route `www.fitbit.com` to the same frontend **for the scale only**, using a device-scoped resolver or isolated IoT network. Keep these routes off your public internet connection. The legacy protocol transmits the pairing token, device authenticator, weight and profile data over cleartext HTTP.
+
+The container runs as a non-root user and keeps SQLite and its generated signing key in the `helvetic_data` volume. Back up the volume with the service stopped. Reuse the same Compose project name across updates to retain the volume.
+
+### Portainer
+
+In the Docker environment for the NAS, import the archive via **Images → Import**. Then create a stack named `helvetic` via **Stacks → Add stack → Web editor** and paste the contents of `compose.yaml`. Set `HELVETIC_IMAGE` to the imported tag and `HELVETIC_UI_HOST` to the browser hostname in the stack environment variables. Deploy the stack and verify it is healthy. Use the same DSM proxy and scale DNS configuration described above.
+
+## Local development
+
+```sh
+python3.13 -m venv env
+env/bin/pip install -r requirements.txt
 cd helv_test
-PYTHONPATH=.. ../env/Scripts/python manage.py migrate
-PYTHONPATH=.. ../env/Scripts/python manage.py createsuperuser
+PYTHONPATH=.. ../env/bin/python manage.py migrate
+PYTHONPATH=.. ../env/bin/python manage.py createsuperuser
+HELVETIC_DEBUG=1 PYTHONPATH=.. ../env/bin/python manage.py runserver 127.0.0.1:8000
 ```
-
----
-
-## Running
-
-The scale contacts port 80 — you must either run Django directly on port 80 or put nginx in front.
-
-**Direct (port 80, requires root/admin):**
-```bash
-cd helv_test
-PYTHONPATH=/path/to/helvetic ../env/Scripts/python manage.py runserver 0.0.0.0:80
-```
-
-**Recommended — nginx reverse proxy + Django on port 8000:**
-```nginx
-server {
-    listen 80;
-    server_name aria.fitbit.com;
-    location / {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_set_header Host $host;
-    }
-}
-```
-```bash
-cd helv_test
-PYTHONPATH=/path/to/helvetic ../env/Scripts/python manage.py runserver 0.0.0.0:8000
-```
-
----
-
-## DNS Spoofing
-
-The Aria contacts `aria.fitbit.com` — you must redirect that hostname to your server's IP.
-
-**Router custom DNS** (simplest): add a static DNS override `aria.fitbit.com → <your server IP>`.
-
-**dnsmasq:**
-```
-# /etc/dnsmasq.conf
-address=/aria.fitbit.com/192.168.1.x
-```
-
-**Pi-hole:** add under *Local DNS Records*: `aria.fitbit.com → 192.168.1.x`
-
----
 
 ## Registering a Scale
 
 1. Log in and go to **Scales → Register new scale**.
 2. Follow the curl instructions — they give you the exact command to send to the scale's temporary AP (`192.168.240.1`).
-3. After running the curl command, reconnect your computer to your home network and click **Check status** — the page polls automatically until the scale checks in.
+3. After running the curl command, reconnect your computer to your home network and click **Check status**.
+4. Set up your profile under **My profile**, then open the scale settings and assign that profile to the scale. The Aria learns the profile on its next successful upload. Readings from user IDs without an active, assigned profile are stored as guest measurements.
 
 ---
 
@@ -120,8 +104,7 @@ address=/aria.fitbit.com/192.168.1.x
 **Run tests:**
 ```bash
 cd helv_test
-PYTHONPATH=.. ../env/Scripts/python manage.py test helvetic
-# 148 tests, ~1s
+PYTHONPATH=.. ../env/bin/python manage.py test helvetic --settings=helv_test.test_settings
 ```
 
 **Test server** (lightweight stand-in for the FitBit cloud API, for protocol exploration):
@@ -130,10 +113,10 @@ Point a real Aria scale at it via DNS spoof (same setup as Helvetic). It decodes
 
 ```bash
 # Install testserver dependencies (separate from the main app)
-env/Scripts/pip install -r testserver/requirements.txt
+env/bin/pip install -r testserver/requirements.txt
 
 # Must listen on port 80 so the scale can reach it
-env/Scripts/python testserver/testserver.py 0.0.0.0 80
+env/bin/python testserver/testserver.py 0.0.0.0 80
 
 # or via Docker:
 docker build -t helvetictest testserver/
@@ -147,16 +130,13 @@ Configure via env vars: `HEL_USER`, `HEL_HEIGHT`, `HEL_BIRTHYEAR`, `HEL_GENDER`,
 Sends one valid Aria v3 upload to `aria.fitbit.com` (or a specified host). With DNS correctly spoofed, the request reaches your local Helvetic instance. The scale must already exist in the database.
 
 ```bash
-# Requires the testserver dependencies (crcmod)
-env/Scripts/pip install -r testserver/requirements.txt
-
-env/Scripts/python testserver/scaleclient.py \
+env/bin/python testserver/scaleclient.py \
     --mac AABBCCDDEEFF \
     --auth <32-hex-auth-code> \
     --weight 80000
 
 # Override target for local testing (bypasses DNS spoof):
-env/Scripts/python testserver/scaleclient.py \
+env/bin/python testserver/scaleclient.py \
     --host localhost --port 8000 \
     --mac AABBCCDDEEFF --auth <32-hex> --weight 80000
 ```
@@ -168,7 +148,7 @@ env/Scripts/python testserver/scaleclient.py \
 | `--mac` | `HEL_MAC` | *(required)* | Scale MAC, 12 hex chars, no colons |
 | `--auth` | `HEL_AUTH_CODE` | *(required)* | Auth code, 32 hex chars |
 | `--weight` | `HEL_WEIGHT` | `80000` | Weight in grams |
-| `--user-id` | `HEL_USER_ID` | `1` | User slot 1–8 |
+| `--user-id` | `HEL_USER_ID` | `1` | Configured Django user ID, or 0 for a guest |
 | `--body-fat` | `HEL_BODY_FAT` | `0.0` | Body fat % |
 | `--battery` | `HEL_BATTERY` | `80` | Battery % |
 | `--firmware` | `HEL_FIRMWARE` | `0` | Firmware version |

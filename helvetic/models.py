@@ -3,7 +3,8 @@ from dateutil.relativedelta import relativedelta
 from decimal import Decimal
 from django.db import models
 from django.contrib.auth.models import User
-import random, string
+import secrets
+import string
 
 def utcnow():
 	return datetime.now(timezone.utc)
@@ -176,7 +177,7 @@ def _generate_auth_key():
 	"""
 	Generates a pseudorandom key for setting up the scales.
 	"""
-	return ''.join([random.choice(string.ascii_letters) for _ in range(10)])
+	return ''.join(secrets.choice(string.ascii_letters) for _ in range(10))
 
 
 class AuthorisationToken(models.Model):
@@ -210,5 +211,5 @@ class AuthorisationToken(models.Model):
 			# Also sanity-check tokens here, in case delete fails or is not yet
 			# consistent.
 			return cls.objects.get(expires__gt=now, key=key)
-		except cls.DoesNotExist:
+		except (cls.DoesNotExist, cls.MultipleObjectsReturned):
 			return

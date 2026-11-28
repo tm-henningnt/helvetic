@@ -3,6 +3,7 @@ services:
     image: ${HELVETIC_IMAGE:-helvetic:local}
     environment:
       HELVETIC_UI_HOST: ${HELVETIC_UI_HOST:?Set the browser hostname}
+      HELVETIC_TIME_ZONE: ${HELVETIC_TIME_ZONE:-UTC}
       # %(U)s is the path without the query string, which may contain a pairing token.
       GUNICORN_CMD_ARGS: >-
         --access-logfile -

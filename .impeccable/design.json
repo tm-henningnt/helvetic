@@ -1,0 +1,669 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T00:00:00Z",
+  "title": "Design System: helvetic",
+  "extensions": {
+    "colorMeta": {
+      "forecast-navy": {
+        "role": "primary",
+        "displayName": "Forecast Navy",
+        "canonical": "oklch(25.8% 0.048 255)",
+        "tonalRamp": [
+          "#050B15",
+          "#1B2634",
+          "#354356",
+          "#51637A",
+          "#71849D",
+          "#96A7BD",
+          "#BCCBDD",
+          "#E4F0FE"
+        ]
+      },
+      "navy-ink": {
+        "role": "neutral",
+        "displayName": "Navy Ink",
+        "canonical": "oklch(19.9% 0.036 258)",
+        "tonalRamp": [
+          "#070B13",
+          "#1E2630",
+          "#394351",
+          "#556275",
+          "#768397",
+          "#9AA6B7",
+          "#C0CAD8",
+          "#E7EFFB"
+        ]
+      },
+      "sky-text": {
+        "role": "neutral",
+        "displayName": "Sky Text",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "sky-soft": {
+        "role": "neutral",
+        "displayName": "Sky Soft",
+        "canonical": "oklch(82.7% 0.031 254)",
+        "tonalRamp": [
+          "#070C12",
+          "#1E262F",
+          "#39434F",
+          "#566272",
+          "#778494",
+          "#9BA6B5",
+          "#C1CAD6",
+          "#E8EFF9"
+        ]
+      },
+      "sky-fat": {
+        "role": "secondary",
+        "displayName": "Sky Fat",
+        "canonical": "oklch(80.7% 0.083 255)",
+        "tonalRamp": [
+          "#020B1C",
+          "#12263E",
+          "#294364",
+          "#42638C",
+          "#6385B0",
+          "#8AA8CE",
+          "#B3CCEC",
+          "#DDF1FF"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(25.8% 0.048 255)",
+        "tonalRamp": [
+          "#050B15",
+          "#1B2634",
+          "#354356",
+          "#51637A",
+          "#71849D",
+          "#96A7BD",
+          "#BCCBDD",
+          "#E4F0FE"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "oklch(49.2% 0.043 258)",
+        "tonalRamp": [
+          "#060B14",
+          "#1D2533",
+          "#374354",
+          "#536278",
+          "#74839B",
+          "#98A6BB",
+          "#BECADC",
+          "#E6EFFD"
+        ]
+      },
+      "pale-sky-band": {
+        "role": "neutral",
+        "displayName": "Pale Sky Band",
+        "canonical": "oklch(95.7% 0.013 244)",
+        "tonalRamp": [
+          "#090B0E",
+          "#222629",
+          "#3E4347",
+          "#5C6268",
+          "#7D8389",
+          "#A0A6AB",
+          "#C5CACE",
+          "#EBEFF2"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(93.1% 0.011 252)",
+        "tonalRamp": [
+          "#090B0D",
+          "#232529",
+          "#3F4247",
+          "#5D6267",
+          "#7E8389",
+          "#A1A5AB",
+          "#C6C9CE",
+          "#ECEFF2"
+        ]
+      },
+      "temperature-red": {
+        "role": "primary",
+        "displayName": "Temperature Red",
+        "canonical": "oklch(58.7% 0.196 29)",
+        "tonalRamp": [
+          "#280000",
+          "#520000",
+          "#800301",
+          "#B12016",
+          "#DA4A3B",
+          "#F67B6B",
+          "#FFA999",
+          "#FFD7C9"
+        ]
+      },
+      "reading-dot": {
+        "role": "neutral",
+        "displayName": "Reading Dot",
+        "canonical": "rgba(19, 36, 58, 0.42)",
+        "tonalRamp": [
+          "#050B15",
+          "#1B2634",
+          "#354356",
+          "#51637A",
+          "#71849D",
+          "#96A7BD",
+          "#BCCBDD",
+          "#E4F0FE"
+        ]
+      },
+      "rain-blue": {
+        "role": "secondary",
+        "displayName": "Rain Blue",
+        "canonical": "oklch(59.9% 0.153 257)",
+        "tonalRamp": [
+          "#00082A",
+          "#002253",
+          "#0E4080",
+          "#2360B0",
+          "#4682D6",
+          "#73A7EF",
+          "#A0CCFF",
+          "#CFF1FF"
+        ]
+      },
+      "rain-blue-ink": {
+        "role": "secondary",
+        "displayName": "Rain Blue Ink",
+        "canonical": "oklch(54.5% 0.148 257)",
+        "tonalRamp": [
+          "#000829",
+          "#002351",
+          "#10407E",
+          "#2660AD",
+          "#4883D3",
+          "#75A7ED",
+          "#A2CCFF",
+          "#D0F1FF"
+        ]
+      },
+      "field-rule": {
+        "role": "neutral",
+        "displayName": "Field Rule",
+        "canonical": "oklch(60.7% 0.060 256)",
+        "tonalRamp": [
+          "#040B17",
+          "#192637",
+          "#32435B",
+          "#4D6381",
+          "#6D84A4",
+          "#92A7C3",
+          "#BACBE2",
+          "#E2F0FF"
+        ]
+      },
+      "control-ground": {
+        "role": "neutral",
+        "displayName": "Control Ground",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "control-rule": {
+        "role": "neutral",
+        "displayName": "Control Rule",
+        "canonical": "oklch(87.2% 0.022 253)",
+        "tonalRamp": [
+          "#080B10",
+          "#20262C",
+          "#3C434B",
+          "#59626D",
+          "#7A838E",
+          "#9EA6B0",
+          "#C3CAD2",
+          "#EAEFF6"
+        ]
+      },
+      "focus": {
+        "role": "secondary",
+        "displayName": "Focus",
+        "canonical": "oklch(59.9% 0.153 257)",
+        "tonalRamp": [
+          "#00082A",
+          "#002253",
+          "#0E4080",
+          "#2360B0",
+          "#4682D6",
+          "#73A7EF",
+          "#A0CCFF",
+          "#CFF1FF"
+        ]
+      },
+      "forecast-navy-dark": {
+        "role": "primary",
+        "displayName": "Forecast Navy (dark)",
+        "canonical": "oklch(33.0% 0.065 255)",
+        "tonalRamp": [
+          "#030B18",
+          "#172639",
+          "#2F435D",
+          "#4A6383",
+          "#6A84A6",
+          "#90A7C5",
+          "#B8CBE4",
+          "#E1F0FF"
+        ]
+      },
+      "ground-dark": {
+        "role": "neutral",
+        "displayName": "Ground (dark)",
+        "canonical": "oklch(16.7% 0.026 259)",
+        "tonalRamp": [
+          "#080B11",
+          "#20252D",
+          "#3C424D",
+          "#59626F",
+          "#7A8391",
+          "#9EA6B2",
+          "#C3CAD4",
+          "#E9EFF7"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark)",
+        "canonical": "oklch(94.3% 0.013 252)",
+        "tonalRamp": [
+          "#090B0E",
+          "#222529",
+          "#3E4247",
+          "#5C6268",
+          "#7D838A",
+          "#A0A6AB",
+          "#C5CACE",
+          "#EBEFF3"
+        ]
+      },
+      "ink-soft-dark": {
+        "role": "neutral",
+        "displayName": "Ink Soft (dark)",
+        "canonical": "oklch(71.0% 0.036 255)",
+        "tonalRamp": [
+          "#070B12",
+          "#1E2630",
+          "#384351",
+          "#556274",
+          "#758496",
+          "#9AA6B7",
+          "#C0CAD8",
+          "#E7EFFA"
+        ]
+      },
+      "pale-sky-band-dark": {
+        "role": "neutral",
+        "displayName": "Pale Sky Band (dark)",
+        "canonical": "oklch(22.5% 0.039 258)",
+        "tonalRamp": [
+          "#060B13",
+          "#1E2531",
+          "#384353",
+          "#556276",
+          "#758399",
+          "#99A6B9",
+          "#BFCADA",
+          "#E7EFFC"
+        ]
+      },
+      "hairline-dark": {
+        "role": "neutral",
+        "displayName": "Hairline (dark)",
+        "canonical": "oklch(28.3% 0.043 258)",
+        "tonalRamp": [
+          "#060B14",
+          "#1D2533",
+          "#374354",
+          "#536278",
+          "#74839B",
+          "#98A6BB",
+          "#BECADC",
+          "#E6EFFD"
+        ]
+      },
+      "temperature-red-dark": {
+        "role": "primary",
+        "displayName": "Temperature Red (dark)",
+        "canonical": "oklch(70.9% 0.183 28)",
+        "tonalRamp": [
+          "#260000",
+          "#500000",
+          "#7D0F0F",
+          "#AD2823",
+          "#D55045",
+          "#F17F72",
+          "#FFAB9F",
+          "#FFD8CD"
+        ]
+      },
+      "reading-dot-dark": {
+        "role": "neutral",
+        "displayName": "Reading Dot (dark)",
+        "canonical": "rgba(230, 237, 245, 0.45)",
+        "tonalRamp": [
+          "#050B15",
+          "#1B2634",
+          "#354356",
+          "#51637A",
+          "#71849D",
+          "#96A7BD",
+          "#BCCBDD",
+          "#E4F0FE"
+        ]
+      },
+      "rain-blue-dark": {
+        "role": "secondary",
+        "displayName": "Rain Blue (dark)",
+        "canonical": "oklch(68.4% 0.141 256)",
+        "tonalRamp": [
+          "#000927",
+          "#00244F",
+          "#12417B",
+          "#2761AA",
+          "#4983CF",
+          "#76A7E9",
+          "#A3CCFF",
+          "#D0F1FF"
+        ]
+      },
+      "rain-blue-ink-dark": {
+        "role": "secondary",
+        "displayName": "Rain Blue Ink (dark)",
+        "canonical": "oklch(72.3% 0.124 255)",
+        "tonalRamp": [
+          "#000A24",
+          "#04254A",
+          "#194274",
+          "#2F62A1",
+          "#5084C6",
+          "#7BA8E1",
+          "#A7CCFD",
+          "#D4F1FF"
+        ]
+      },
+      "field-rule-dark": {
+        "role": "neutral",
+        "displayName": "Field Rule (dark)",
+        "canonical": "oklch(64.6% 0.055 256)",
+        "tonalRamp": [
+          "#040B16",
+          "#192636",
+          "#334359",
+          "#4E637E",
+          "#6E84A1",
+          "#94A7C0",
+          "#BACBE0",
+          "#E3F0FF"
+        ]
+      },
+      "control-ground-dark": {
+        "role": "neutral",
+        "displayName": "Control Ground (dark)",
+        "canonical": "oklch(19.9% 0.036 258)",
+        "tonalRamp": [
+          "#070B13",
+          "#1E2630",
+          "#394351",
+          "#556275",
+          "#768397",
+          "#9AA6B7",
+          "#C0CAD8",
+          "#E7EFFB"
+        ]
+      },
+      "control-rule-dark": {
+        "role": "neutral",
+        "displayName": "Control Rule (dark)",
+        "canonical": "oklch(35.4% 0.053 258)",
+        "tonalRamp": [
+          "#050B16",
+          "#1B2535",
+          "#344358",
+          "#50627D",
+          "#7084A0",
+          "#95A6BF",
+          "#BCCAE0",
+          "#E4EFFF"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The latest weight in the navy header."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The lowercase helvetic wordmark on the sign-in page."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The trend change figure and the empty-state heading."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The weight in each history row and the user name in the header."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text."
+      },
+      "secondary": {
+        "displayName": "Secondary",
+        "purpose": "Header metadata, the change caption, and captions."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase month heading over each history group."
+      },
+      "axis": {
+        "displayName": "Axis",
+        "purpose": "Chart axis labels, with a 3px ground-colour halo."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Trend curve draw and marker scale-in."
+      },
+      {
+        "name": "curve-draw",
+        "value": "900ms",
+        "purpose": "Trend curve draws from left to right."
+      },
+      {
+        "name": "marker-land",
+        "value": "420ms, 620ms delay",
+        "purpose": "Today and base markers scale in after the curve."
+      },
+      {
+        "name": "state-change",
+        "value": "160ms ease-out",
+        "purpose": "Segment background and text colour changes."
+      },
+      {
+        "name": "view-transition",
+        "value": "@view-transition { navigation: auto; }",
+        "purpose": "Cross-document page transitions. The header has view-transition-name: sky."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "content-max",
+        "value": "400px"
+      }
+    ],
+    "chartGeometry": {
+      "viewBox": "0 0 360 226",
+      "gutter": 24,
+      "plot": [
+        14,
+        168
+      ],
+      "bodyFatBand": [
+        176,
+        204
+      ],
+      "labelY": 220,
+      "dotRadius": 2.6,
+      "baseRadius": 4,
+      "todayRadius": 5,
+      "curveWidth": 3,
+      "gapBreakDays": 21
+    }
+  },
+  "components": [
+    {
+      "name": "Sky Header",
+      "kind": "custom",
+      "refersTo": "sky-header",
+      "description": "Navy header field with the user name, wordmark, latest weight, time, and body fat.",
+      "html": "<header class=\"ds-sky\"><p class=\"ds-sky-top\"><span class=\"ds-who\">Anna</span><span>helvetic</span></p><p class=\"ds-reading\"><span class=\"ds-kg\">75.6</span><span class=\"ds-unit\">kg</span></p><p class=\"ds-meta\"><span>Today 07:35</span><span>Body fat <b>24.1 %</b></span></p></header>",
+      "css": ".ds-sky{background:var(--navy,#13243A);color:#FFFFFF;padding:18px 24px 28px;font-family:var(--font,system-ui,sans-serif);font-variant-numeric:tabular-nums}.ds-sky p{margin:0}.ds-sky-top{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--sky-soft,#B9C8DB)}.ds-who{color:#FFFFFF;font-weight:600;font-size:17px}.ds-reading{margin-top:22px!important;display:flex;align-items:baseline;gap:6px}.ds-kg{font-size:76px;font-weight:600;letter-spacing:-0.04em;line-height:0.9}.ds-unit{font-size:22px;color:var(--sky-soft,#B9C8DB)}.ds-meta{margin-top:14px!important;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--sky-soft,#B9C8DB)}.ds-meta b{color:var(--sky-fat,#9CC3F5);font-weight:600}"
+    },
+    {
+      "name": "Range Control",
+      "kind": "nav",
+      "refersTo": "segmented-control",
+      "description": "Four-segment range switch above the meteogram. The current range is navy.",
+      "html": "<nav class=\"ds-seg\" aria-label=\"Time range\"><a href=\"#\" aria-current=\"page\">1M</a><a href=\"#\">3M</a><a href=\"#\">1Y</a><a href=\"#\">All</a></nav>",
+      "css": ".ds-seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--seg-rule,#CBD6E3);border-radius:10px;overflow:hidden;background:var(--seg-ground,#FFFFFF);font-family:var(--font,system-ui,sans-serif);max-width:360px}.ds-seg a{display:flex;align-items:center;justify-content:center;min-height:40px;font-size:14px;font-weight:600;color:var(--ink-soft,#52627A);text-decoration:none;transition:background-color 160ms ease-out,color 160ms ease-out}.ds-seg a+a{border-left:1px solid var(--seg-rule,#CBD6E3)}.ds-seg a:hover,.ds-seg a:active{background:var(--band,#EAF2F9)}.ds-seg a[aria-current=page]{background:var(--navy,#13243A);color:#FFFFFF}.ds-seg a:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:-3px;border-radius:4px}"
+    },
+    {
+      "name": "Trend Change",
+      "kind": "custom",
+      "refersTo": "title",
+      "description": "The trend change figure in Temperature Red with its caption.",
+      "html": "<p class=\"ds-change\"><b>−0.2 kg</b> <span>trend, last 30 days</span></p>",
+      "css": ".ds-change{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;font-family:var(--font,system-ui,sans-serif);font-size:15px;color:var(--ink-soft,#52627A);font-variant-numeric:tabular-nums}.ds-change b{font-size:22px;font-weight:650;letter-spacing:-0.01em;color:var(--curve,#D83B2D)}"
+    },
+    {
+      "name": "Meteogram",
+      "kind": "custom",
+      "refersTo": "meteogram",
+      "description": "Forecast chart: banded time columns, reading dots, red trend curve, today marker, body-fat bars.",
+      "html": "<svg class=\"ds-meteo\" viewBox=\"0 0 360 226\" role=\"img\" aria-label=\"Example trend\"><rect class=\"b\" x=\"28\" y=\"0\" width=\"80\" height=\"204\"/><rect class=\"b\" x=\"188\" y=\"0\" width=\"80\" height=\"204\"/><line class=\"g\" x1=\"24\" x2=\"360\" y1=\"60\" y2=\"60\"/><line class=\"g\" x1=\"24\" x2=\"360\" y1=\"120\" y2=\"120\"/><line class=\"g\" x1=\"24\" x2=\"360\" y1=\"204\" y2=\"204\"/><g class=\"f\"><rect x=\"50\" y=\"184\" width=\"4\" height=\"20\"/><rect x=\"110\" y=\"188\" width=\"4\" height=\"16\"/><rect x=\"170\" y=\"182\" width=\"4\" height=\"22\"/><rect x=\"230\" y=\"190\" width=\"4\" height=\"14\"/><rect x=\"290\" y=\"186\" width=\"4\" height=\"18\"/></g><g class=\"d\"><circle cx=\"52\" cy=\"70\" r=\"2.6\"/><circle cx=\"112\" cy=\"100\" r=\"2.6\"/><circle cx=\"172\" cy=\"84\" r=\"2.6\"/><circle cx=\"232\" cy=\"118\" r=\"2.6\"/><circle cx=\"292\" cy=\"110\" r=\"2.6\"/></g><path class=\"c\" d=\"M52 80 C92 86 140 92 180 98 S280 112 348 114\"/><circle class=\"t\" cx=\"348\" cy=\"114\" r=\"5\"/><text class=\"a\" x=\"0\" y=\"64\">76</text><text class=\"a\" x=\"0\" y=\"124\">75</text><text class=\"a\" x=\"110\" y=\"222\">Nov 9</text></svg>",
+      "css": ".ds-meteo{display:block;width:100%;max-width:360px;height:auto;overflow:visible}.ds-meteo .b{fill:var(--band,#EAF2F9)}.ds-meteo .g{stroke:var(--rule,#E3E9F0);stroke-width:1}.ds-meteo .f{fill:var(--fat,#3D7FD9);opacity:.78}.ds-meteo .d{fill:var(--dot,rgba(19,36,58,.42))}.ds-meteo .c{fill:none;stroke:var(--curve,#D83B2D);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ds-meteo .t{fill:var(--curve,#D83B2D);stroke:var(--ground,#FFFFFF);stroke-width:2}.ds-meteo .a{fill:var(--ink-soft,#52627A);font-size:11.5px;font-family:var(--font,system-ui,sans-serif);paint-order:stroke;stroke:var(--ground,#FFFFFF);stroke-width:3px;stroke-linejoin:round}"
+    },
+    {
+      "name": "History Row",
+      "kind": "custom",
+      "refersTo": "history-row",
+      "description": "Month heading and reading rows: date and time, body fat, weight.",
+      "html": "<div class=\"ds-hist\"><h3>November 2026</h3><ol><li><time><b>Sat 28</b> 07:35</time><span class=\"ds-fat\">24.1 %</span><span class=\"ds-wt\">75.6</span></li><li><time><b>Fri 27</b> 07:46</time><span class=\"ds-fat\">24.1 %</span><span class=\"ds-wt\">75.7</span></li></ol></div>",
+      "css": ".ds-hist{font-family:var(--font,system-ui,sans-serif);color:var(--ink,#13243A);font-variant-numeric:tabular-nums;max-width:400px}.ds-hist h3{margin:0;padding-bottom:8px;font-size:13px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft,#52627A);border-bottom:1.5px solid var(--ink,#13243A)}.ds-hist ol{list-style:none;margin:0;padding:0}.ds-hist li{display:grid;grid-template-columns:1fr auto 64px;align-items:baseline;gap:12px;min-height:46px;padding:12px 0;border-bottom:1px solid var(--rule,#E3E9F0)}.ds-hist time{font-size:14px;color:var(--ink-soft,#52627A)}.ds-hist time b{font-size:16px;font-weight:500;color:var(--ink,#13243A);margin-right:4px}.ds-fat{font-size:14px;color:var(--fat-ink,#2F6FC4)}.ds-wt{font-size:17px;font-weight:600;text-align:right}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Full-width button that loads older readings.",
+      "html": "<a class=\"ds-more\" href=\"#\">Show 30 older readings</a>",
+      "css": ".ds-more{display:flex;align-items:center;justify-content:center;min-height:46px;max-width:360px;font-family:var(--font,system-ui,sans-serif);font-size:15px;font-weight:600;color:var(--ink,#13243A);border:1px solid var(--seg-rule,#CBD6E3);border-radius:10px;text-decoration:none;transition:background-color 160ms ease-out}.ds-more:hover,.ds-more:active{background:var(--band,#EAF2F9)}.ds-more:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}"
+    },
+    {
+      "name": "Sign-in Field and Button",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field and primary button on the navy sign-in page.",
+      "html": "<form class=\"ds-login\"><label for=\"ds-u\">Username</label><input id=\"ds-u\" type=\"text\"><button type=\"button\">Sign in</button></form>",
+      "css": ".ds-login{display:grid;gap:8px;padding:24px;background:var(--navy,#13243A);font-family:var(--font,system-ui,sans-serif);max-width:400px}.ds-login label{font-size:14px;font-weight:600;color:var(--sky-soft,#B9C8DB)}.ds-login input{min-height:50px;padding:0 14px;font:inherit;font-size:17px;color:#FFFFFF;background:var(--navy-ink,#0B1626);border:1px solid var(--field-rule,#6B84A6);border-radius:10px;caret-color:var(--sky-fat,#9CC3F5)}.ds-login input:focus-visible{outline:2px solid var(--sky-fat,#9CC3F5);outline-offset:2px;border-color:var(--sky-fat,#9CC3F5)}.ds-login button{margin-top:22px;min-height:52px;font:inherit;font-size:17px;font-weight:650;color:var(--navy,#13243A);background:#FFFFFF;border:0;border-radius:10px;cursor:pointer}.ds-login button:hover,.ds-login button:active{background:var(--sky-soft,#B9C8DB)}.ds-login button:focus-visible{outline:2px solid var(--sky-fat,#9CC3F5);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Meteogram",
+    "overview": "**Creative North Star: \"The Meteogram\"**\n\nThe app shows weight as a weather forecast graphic. A navy header field holds the latest reading. Below it, a white ground holds the trend change, a range control, a forecast chart, and the reading history. The chart shows a smoothed red trend curve through raw reading dots, with body-fat bars along its base. Today is pinned at the right edge of the chart.\n\nThe system is flat and dense. Colour comes from flat fills and hairline rules. The app has no shadows, no gradients, and no stacked cards on a grey ground. Figures use tabular numerals so that columns of readings align.\n\nThis world covers the phone surface at `/app/` only: the sign-in page and the main page. The other pages (`/`, `/scales/`, `/measurements/`, `/users/`, and the Django admin) use stock Bootstrap 3. They are not part of this system.",
+    "keyCharacteristics": [
+      "A navy header field over a white ground, in light mode and dark mode.",
+      "One red trend curve per chart, with today marked by a red dot.",
+      "Alternate time columns banded in pale sky.",
+      "Body fat in rain blue, always secondary to weight.",
+      "Tabular figures in every number.",
+      "Flat colour, hairline rules, no shadows."
+    ],
+    "rules": [
+      {
+        "name": "The Trend Owns Red Rule",
+        "body": "Temperature Red marks the trend: the curve, the today marker, and the change figure. The change figure is red for a loss and for a gain. Red does not mean good or bad. The one other use is the sign-in error box.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight Leads Rule",
+        "body": "Weight uses ink, navy, and red. Body fat uses the blue family only (`rain-blue`, `rain-blue-ink`, `sky-fat`) and a smaller size.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every number uses tabular figures. Weight values show one decimal place.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Forecast Rule",
+        "body": "Surfaces are flat fills separated by colour and 1px hairlines. Do not add shadows to show elevation.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put the latest weight in the navy header at 76px, weight 600, with \"kg\" at 22px in Sky Soft.",
+      "**Do** use Temperature Red for the trend curve, the today marker, and the change figure in both directions of change.",
+      "**Do** show body fat in the blue family and at a smaller size than weight.",
+      "**Do** use tabular numerals for every number.",
+      "**Do** separate surfaces with flat colour and 1px hairlines.",
+      "**Do** give every colour token a value in the `prefers-color-scheme: dark` block.",
+      "**Do** respect `prefers-reduced-motion` for the chart animation.",
+      "**Do** add the safe-area insets to the header top padding and the sheet bottom padding."
+    ],
+    "donts": [
+      "**Don't** use `box-shadow` or gradients on any surface.",
+      "**Don't** stack content in cards on a grey ground.",
+      "**Don't** use red to mean a bad result. Red belongs to the trend.",
+      "**Don't** add a second accent hue. The palette is navy, red, and blue on neutral grounds.",
+      "**Don't** load fonts or scripts from a CDN. The app must run offline on the LAN with no build step."
+    ]
+  }
+}

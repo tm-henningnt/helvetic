@@ -1,0 +1,95 @@
+{% extends "helvetic/app/base.html" %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}{% if latest %}{{ latest.weight|floatformat:1 }} kg · {% endif %}helvetic{% endblock %}
+
+{% block body %}
+<header class="sky">
+  <div class="sky-inner">
+    <p class="sky-top"><span class="who">{{ name }}</span><span class="brand">helvetic</span></p>
+    {% if latest %}
+    <p class="reading"><span class="kg">{{ latest.weight|floatformat:1 }}</span><span class="unit">kg</span></p>
+    <p class="meta">
+      <time datetime="{{ latest_local|date:'c' }}">{{ latest_day }} {{ latest_local|time:"H:i" }}</time>
+      {% if latest.body_fat is not None %}<span>Body fat <b>{{ latest.body_fat|floatformat:1 }} %</b></span>{% endif %}
+    </p>
+    {% else %}
+    <p class="reading reading-empty">No weigh-ins yet</p>
+    {% endif %}
+  </div>
+</header>
+
+<main class="sheet">
+  {% if not latest %}
+  <section class="empty">
+    <h2>Step on the scale</h2>
+    <p>Your readings show here after the Aria uploads them. That takes about a minute.</p>
+    <p>No reading after that? Make sure that you have a profile and that your profile is assigned to the scale.</p>
+    <p class="empty-links"><a href="{% url 'profile' %}">My profile</a><a href="{% url 'scale_list' %}">My devices</a></p>
+  </section>
+  {% else %}
+  <section class="trend" aria-labelledby="trend-heading">
+    <h2 id="trend-heading" class="sr-only">Trend</h2>
+    <p class="change">
+      {% if change_text %}<b>{{ change_text }}</b> <span>trend, {{ change_since }}</span>
+      {% elif in_range_count %}<span>One reading in this range. The trend needs two.</span>
+      {% else %}<span>No weigh-ins in the {{ range_text }}.</span>{% endif %}
+    </p>
+
+    <nav class="seg" aria-label="Time range">
+      {% for key, label in ranges %}
+      <a href="?range={{ key }}"{% if key == range_key %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+
+    <figure class="meteogram">
+      <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="{{ chart.summary|default:'No weigh-ins in this range.' }}">
+        {% for x, w in chart.bands %}<rect class="band" x="{{ x }}" y="0" width="{{ w }}" height="{{ chart.fat_bottom }}"/>{% endfor %}
+        <line class="baseline" x1="24" x2="{{ chart.width }}" y1="{{ chart.fat_bottom }}" y2="{{ chart.fat_bottom }}"/>
+        {% for y, label in chart.gridlines %}
+        <line class="grid" x1="24" x2="{{ chart.width }}" y1="{{ y }}" y2="{{ y }}"/>
+        {% endfor %}
+        {% for x, y, h in chart.fat_bars %}<rect class="fat" x="{{ x }}" y="{{ y }}" width="{{ chart.fat_bar_width }}" height="{{ h }}"/>{% endfor %}
+        {% for x, y in chart.dots %}<circle class="dot" cx="{{ x }}" cy="{{ y }}" r="2.6"/>{% endfor %}
+        {% for d in chart.paths %}<path class="curve" d="{{ d }}" pathLength="1"/>{% endfor %}
+        {% if chart.base %}<circle class="base" cx="{{ chart.base.0 }}" cy="{{ chart.base.1 }}" r="4"/>{% endif %}
+        {% if chart.today %}<circle class="today" cx="{{ chart.today.0 }}" cy="{{ chart.today.1 }}" r="5"/>{% endif %}
+        {% for y, label in chart.gridlines %}<text class="axis" x="0" y="{{ y }}" dy="4">{{ label }}</text>{% endfor %}
+        {% for x, label in chart.labels %}<text class="axis" x="{{ x }}" y="222">{{ label }}</text>{% endfor %}
+      </svg>
+      {% if chart.dots %}
+      <figcaption class="legend">
+        <span><svg width="18" height="8" aria-hidden="true"><path class="curve-key" d="M1 6 C6 6 10 2 17 2"/></svg>Trend</span>
+        <span><svg width="8" height="8" aria-hidden="true"><circle class="dot" cx="4" cy="4" r="2.6"/></svg>Weigh-ins</span>
+        {% if chart.fat_range %}<span><svg width="6" height="10" aria-hidden="true"><rect class="fat" x="1" y="0" width="4" height="10"/></svg>Body fat {{ chart.fat_range.0|floatformat:1 }}–{{ chart.fat_range.1|floatformat:1 }} %</span>{% endif %}
+      </figcaption>
+      {% endif %}
+    </figure>
+  </section>
+
+  {% if months %}
+  <section class="history" aria-labelledby="history-heading">
+    <h2 id="history-heading" class="sr-only">History</h2>
+    {% for month, readings in months %}
+    <h3>{{ month }}</h3>
+    <ol>
+      {% for p in readings %}
+      <li>
+        <time datetime="{{ p.when|date:'c' }}"><b>{{ p.when|date:"D j" }}</b> {{ p.when|time:"H:i" }}</time>
+        <span class="row-fat">{% if p.body_fat is not None %}{{ p.body_fat|floatformat:1 }} %{% endif %}</span>
+        <span class="row-kg">{{ p.weight|floatformat:1 }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% endfor %}
+    {% if more %}<a class="more" href="?range={{ range_key }}&amp;limit={{ next_limit }}">Show {{ more }} older reading{{ more|pluralize }}</a>{% endif %}
+  </section>
+  {% endif %}
+  {% endif %}
+
+  <footer class="foot">
+    {% if latest %}<a href="{% url 'measurement_export' %}">Export CSV</a>{% endif %}
+    <a href="{% url 'index' %}">Full site</a>
+    <form action="{% url 'logout' %}" method="post">{% csrf_token %}<input type="hidden" name="next" value="{% url 'app_login' %}"><button type="submit">Sign out</button></form>
+  </footer>
+</main>
+{% endblock %}

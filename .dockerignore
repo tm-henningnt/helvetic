@@ -10,6 +10,12 @@
 !helvetic/
 !helvetic/**/*.py
 !helvetic/**/*.html
+!helvetic/static/
+!helvetic/static/helvetic/
+!helvetic/static/helvetic/app/
+!helvetic/static/helvetic/app/app.css
+!helvetic/static/helvetic/app/manifest.webmanifest
+!helvetic/static/helvetic/app/icon-*.png
 helvetic/tests.py
 helv_test/helv_test/test_settings.py
 **/__pycache__

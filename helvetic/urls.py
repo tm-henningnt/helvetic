@@ -1,6 +1,6 @@
 # -*- mode: python; indent-tabs-mode: nil; tab-width: 2 -*-
 from django.urls import re_path
-from .views import aria_api, measurements, profile, registration, usermgmt, webui
+from .views import app, aria_api, measurements, profile, registration, usermgmt, webui
 
 urlpatterns = [
   re_path(
@@ -109,6 +109,18 @@ urlpatterns = [
     r'^users/(?P<pk>\d+)/deactivate/$',
     usermgmt.UserDeactivateView.as_view(),
     name='user_deactivate'
+  ),
+
+  re_path(
+    r'^app/$',
+    app.AppView.as_view(),
+    name='app'
+  ),
+
+  re_path(
+    r'^app/login/$',
+    app.AppLoginView.as_view(),
+    name='app_login'
   ),
 
   re_path(

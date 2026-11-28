@@ -13,6 +13,7 @@ Helvetic implements the original Wi-Fi Aria protocol v3. The project protocol no
 - **User profiles** — height, DOB, gender (used for BMI/body-fat calculations)
 - **Scale configuration** — assign users to a scale, choose display unit (kg / lbs / stones)
 - **Measurement history** — paginated list and Chart.js graph (last 365 readings)
+- **Phone app** — `/app/` shows the latest weigh-in, a smoothed weight trend, and the history; add it to the iPhone home screen
 - **CSV export** — download your data in helvetic format (`date`, `weight_kg`, `body_fat_pct`)
 - **CSV import** — import history from helvetic exports or Fitbit weight exports (kg or lbs); duplicates skipped automatically
 - **User management** — staff users can create, list, and deactivate accounts
@@ -34,7 +35,10 @@ Use DSM Container Manager and a private LAN. The Aria sends HTTP on port 80. Kee
 
    ```dotenv
    HELVETIC_UI_HOST=helvetic.example.lan
+   HELVETIC_TIME_ZONE=Europe/Oslo
    ```
+
+   `HELVETIC_TIME_ZONE` is optional. It sets the IANA time zone for the times in the web UI. The default is `UTC`.
 
 3. Point your trusted reverse proxy at `http://127.0.0.1:18080`. Keep this backend port unreachable from the LAN, including on older Docker engines. Preserve the incoming `Host` header (or set it to the exact rule hostname) and overwrite `X-Forwarded-Proto` with the frontend scheme. Apply these rules.
 
@@ -84,6 +88,8 @@ HELVETIC_DEBUG=1 PYTHONPATH=.. ../env/bin/python manage.py runserver 127.0.0.1:8
 | URL | What it does |
 |-----|-------------|
 | `/` | Dashboard |
+| `/app/` | Phone app: latest weigh-in, trend, and history |
+| `/app/login/` | Sign-in page for the phone app |
 | `/profile/` | View your profile |
 | `/profile/edit/` | Set height, DOB, gender, display name |
 | `/scales/` | List scales you own or are assigned to |
@@ -96,6 +102,18 @@ HELVETIC_DEBUG=1 PYTHONPATH=.. ../env/bin/python manage.py runserver 127.0.0.1:8
 | `/users/` | User list (staff only) |
 | `/users/create/` | Create a user (staff only) |
 | `/admin/` | Django admin |
+
+### Phone app
+
+The phone app shows the data for the signed-in user only. It shows weight in kg.
+
+1. Open `https://<HELVETIC_UI_HOST>/app/` in Safari on the iPhone.
+2. Sign in.
+3. Tap **Share**, then tap **Add to Home Screen**.
+
+The app opens without browser controls. Use the 1M, 3M, 1Y, and All buttons to set the time range for the chart and the history.
+
+The red line is the trend. It is an exponential moving average with a 10-day time constant. The trend changes slowly, so day-to-day changes in water and food have less effect. The change figure compares the trend at the start of the range with the trend now. The grey dots are the readings from the scale. The blue bars show body fat when the scale measured it. The trend line has a break where there are no readings for more than 21 days.
 
 ---
 

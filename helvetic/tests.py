@@ -1552,3 +1552,175 @@ class ScaleClientIntegrationTest(TestCase):
         self.assertEqual(result['units'], 'kilograms')
         self.assertEqual(len(result['users']), 1)
         self.assertEqual(result['users'][0]['name'], 'ALICE')
+
+
+# ---------------------------------------------------------------------------
+# Phone app: trend smoothing and /app/
+# ---------------------------------------------------------------------------
+
+from . import trend as trend_mod  # noqa: E402
+
+
+class TrendSmoothingTest(TestCase):
+
+    def _readings(self, weights, days_apart=1):
+        start = datetime(2026, 1, 1, 7, 0, tzinfo=timezone.utc)
+        return [(start + timedelta(days=i * days_apart), w, None)
+                for i, w in enumerate(weights)]
+
+    def test_first_point_trend_equals_weight(self):
+        points = trend_mod.smooth(self._readings([80.0]))
+        self.assertEqual(points[0].trend, 80.0)
+
+    def test_trend_lags_a_sudden_jump(self):
+        points = trend_mod.smooth(self._readings([80.0] * 10 + [82.0]))
+        self.assertGreater(points[-1].trend, 80.0)
+        self.assertLess(points[-1].trend, 81.0)
+
+    def test_long_gap_moves_trend_further(self):
+        short = trend_mod.smooth(self._readings([80.0, 82.0], days_apart=1))
+        long = trend_mod.smooth(self._readings([80.0, 82.0], days_apart=30))
+        self.assertGreater(long[-1].trend, short[-1].trend)
+
+    def test_change_compares_trend_values(self):
+        points = trend_mod.smooth(self._readings([80.0 - i * 0.1 for i in range(40)]))
+        start = points[-1].when - timedelta(days=30)
+        change, base_when = trend_mod.trend_change(points, start)
+        self.assertLess(change, 0)
+        self.assertLessEqual(base_when, start)
+
+    def test_change_needs_two_points(self):
+        points = trend_mod.smooth(self._readings([80.0]))
+        self.assertEqual(trend_mod.trend_change(points, None), (None, None))
+
+    def test_chart_breaks_line_on_long_gap(self):
+        readings = self._readings([80.0, 80.2, 80.1]) + [
+            (datetime(2026, 3, 1, 7, tzinfo=timezone.utc), 79.0, None),
+            (datetime(2026, 3, 2, 7, tzinfo=timezone.utc), 79.1, None),
+        ]
+        points = trend_mod.smooth(readings)
+        chart = trend_mod.build_chart(points, points[0].when, points[-1].when, timezone.utc)
+        self.assertEqual(len(chart.paths), 2)
+        self.assertEqual(len(chart.dots), 5)
+
+    def test_chart_body_fat_bars_only_for_readings_with_fat(self):
+        start = datetime(2026, 1, 1, 7, tzinfo=timezone.utc)
+        readings = [(start, 80.0, 24.0), (start + timedelta(days=1), 80.1, None),
+                    (start + timedelta(days=2), 80.0, 24.4)]
+        points = trend_mod.smooth(readings)
+        chart = trend_mod.build_chart(points, start, start + timedelta(days=3), timezone.utc)
+        self.assertEqual(len(chart.fat_bars), 2)
+        self.assertEqual(chart.fat_range, (24.0, 24.4))
+
+    def test_chart_points_stay_inside_canvas(self):
+        start = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        readings = [(start + timedelta(days=i), 70 + (i % 7) * 0.3, 20.0) for i in range(400)]
+        points = trend_mod.smooth(readings)
+        chart = trend_mod.build_chart(points, points[0].when, points[-1].when, timezone.utc)
+        for x, y in chart.dots:
+            self.assertTrue(0 <= x <= trend_mod.WIDTH)
+            self.assertTrue(trend_mod.PLOT_TOP <= y <= trend_mod.PLOT_BOTTOM)
+
+
+class AppViewTest(TestCase):
+
+    def setUp(self):
+        self.client = Client()
+        self.user = make_user()
+        self.other = make_user(username='other')
+        self.scale = make_scale(self.user)
+        self.url = reverse('app')
+
+    def _measure(self, user, days_ago, grams, fat=None):
+        return Measurement.objects.create(
+            user=user, scale=self.scale,
+            when=utcnow() - timedelta(days=days_ago),
+            weight=grams, body_fat=fat,
+        )
+
+    def test_unauthenticated_redirects_to_app_login(self):
+        resp = self.client.get(self.url)
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(resp['Location'].startswith(reverse('app_login')))
+
+    def test_empty_state(self):
+        self.client.force_login(self.user)
+        resp = self.client.get(self.url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'No weigh-ins yet')
+        self.assertContains(resp, 'Step on the scale')
+
+    def test_shows_latest_weight_and_body_fat(self):
+        self._measure(self.user, 3, 75200)
+        self._measure(self.user, 0, 74600, Decimal('24.1'))
+        self.client.force_login(self.user)
+        resp = self.client.get(self.url)
+        self.assertContains(resp, '<span class="kg">74.6</span>', html=True)
+        self.assertContains(resp, '24.1 %')
+        self.assertContains(resp, 'Today')
+
+    def test_change_figure_uses_unicode_minus(self):
+        for i in range(20):
+            self._measure(self.user, 20 - i, 80000 - i * 100)
+        self.client.force_login(self.user)
+        resp = self.client.get(self.url)
+        self.assertContains(resp, '−')
+        self.assertContains(resp, 'trend,')
+
+    def test_only_own_measurements(self):
+        self._measure(self.other, 0, 99900)
+        self._measure(self.user, 0, 70000)
+        self.client.force_login(self.user)
+        resp = self.client.get(self.url)
+        self.assertNotContains(resp, '<span class="kg">99.9</span>', html=True)
+        self.assertContains(resp, '<span class="kg">70.0</span>', html=True)
+
+    def test_range_filters_history(self):
+        self._measure(self.user, 0, 70000)
+        self._measure(self.user, 200, 81200)
+        self.client.force_login(self.user)
+        resp = self.client.get(self.url, {'range': '1m'})
+        self.assertNotContains(resp, '<span class="row-kg">81.2</span>', html=True)
+        self.assertNotContains(resp, 'trend,')
+        self.assertContains(resp, 'One reading in this range')
+        resp = self.client.get(self.url, {'range': '1y'})
+        self.assertContains(resp, '<span class="row-kg">81.2</span>', html=True)
+
+    def test_unknown_range_falls_back_to_default(self):
+        self._measure(self.user, 0, 70000)
+        self.client.force_login(self.user)
+        resp = self.client.get(self.url, {'range': 'bogus', 'limit': 'x'})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.context['range_key'], trend_mod.DEFAULT_RANGE)
+
+    def test_no_readings_in_range_keeps_latest(self):
+        self._measure(self.user, 60, 72000)
+        self.client.force_login(self.user)
+        resp = self.client.get(self.url, {'range': '1m'})
+        self.assertContains(resp, '<span class="kg">72.0</span>', html=True)
+        self.assertContains(resp, 'No weigh-ins in the last 30 days')
+
+    def test_history_is_paged(self):
+        for i in range(70):
+            self._measure(self.user, i * 0.4, 70000 + i)
+        self.client.force_login(self.user)
+        resp = self.client.get(self.url)
+        self.assertContains(resp, 'Show 10 older readings')
+        resp = self.client.get(self.url, {'limit': '200'})
+        self.assertNotContains(resp, 'older reading')
+
+    def test_links_manifest_and_icon(self):
+        self.client.force_login(self.user)
+        resp = self.client.get(self.url)
+        self.assertContains(resp, 'manifest.webmanifest')
+        self.assertContains(resp, 'apple-touch-icon')
+
+    def test_app_login_redirects_to_app(self):
+        resp = self.client.post(reverse('app_login'), {
+            'username': 'testuser', 'password': 'testpass', 'next': '/app/'})
+        self.assertRedirects(resp, self.url, fetch_redirect_response=False)
+
+    def test_app_login_error_message(self):
+        resp = self.client.post(reverse('app_login'), {
+            'username': 'testuser', 'password': 'wrong'})
+        self.assertContains(resp, 'do not match')

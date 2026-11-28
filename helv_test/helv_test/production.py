@@ -24,6 +24,7 @@ MIDDLEWARE = (
     'whitenoise.middleware.WhiteNoiseMiddleware',
     *MIDDLEWARE[1:],
 )
+WHITENOISE_MIMETYPES = {'.webmanifest': 'application/manifest+json'}
 
 # The backend is published on host loopback. The HTTPS proxy must overwrite this header.
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

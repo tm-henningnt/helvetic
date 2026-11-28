@@ -46,7 +46,8 @@ DATABASES = {
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+# Times in the web UI use this zone. Set it to the household's IANA zone.
+TIME_ZONE = os.environ.get('HELVETIC_TIME_ZONE', 'UTC')
 
 USE_I18N = True
 

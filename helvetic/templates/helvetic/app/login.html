@@ -1,0 +1,22 @@
+{% extends "helvetic/app/base.html" %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Sign in · helvetic{% endblock %}
+{% block body_class %}login-page{% endblock %}
+
+{% block body %}
+<main class="login">
+  <h1 class="brand-big">helvetic</h1>
+  <form method="post" action="{% url 'app_login' %}" class="login-form" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <p class="login-error" role="alert">That username and password do not match. Try again.</p>
+    {% endif %}
+    <label for="{{ form.username.id_for_label }}">Username</label>
+    <input type="text" name="username" id="{{ form.username.id_for_label }}" value="{{ form.username.value|default:'' }}" autocomplete="username" autocapitalize="none" autocorrect="off" required{% if not form.username.value %} autofocus{% endif %}>
+    <label for="{{ form.password.id_for_label }}">Password</label>
+    <input type="password" name="password" id="{{ form.password.id_for_label }}" autocomplete="current-password" required{% if form.username.value %} autofocus{% endif %}>
+    <input type="hidden" name="next" value="{{ next|default:'/app/' }}">
+    <button type="submit">Sign in</button>
+  </form>
+</main>
+{% endblock %}

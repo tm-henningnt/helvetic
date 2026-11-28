@@ -56,6 +56,43 @@
     <button type="submit" class="btn-primary">Save</button>
   </form>
 
+  <section id="scales" class="scales" aria-labelledby="scales-heading">
+    <h2 id="scales-heading">Scales</h2>
+    {% include "helvetic/app/_messages.html" %}
+    {% if scales %}
+    <ul class="scale-list">
+      {% for s in scales %}
+      <li class="is-{{ s.state }}">
+        <div class="scale-main">
+          <span class="scale-name">{{ s.name }}</span>
+          <span class="scale-note">{% if s.last_contact %}Last upload {{ s.last_contact|date:"j M, H:i" }}{% else %}No uploads yet{% endif %}</span>
+          {% if s.needs_attention %}<span class="scale-warn">{{ s.short }}</span>{% endif %}
+          <form class="scale-alert-form" method="post" action="{% url 'scale_alert_setting' s.scale.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'app_settings' %}#scales">
+            {% if s.muted %}
+            <span class="scale-alert-state">Warnings off</span>
+            <button type="submit" name="action" value="unmute">Turn on warnings</button>
+            {% elif s.snoozed_until %}
+            <span class="scale-alert-state">Snoozed until {{ s.snoozed_until|date:"j M" }}</span>
+            <button type="submit" name="action" value="unmute">Turn on now</button>
+            {% else %}
+            <button type="submit" name="action" value="mute">Turn off warnings</button>
+            {% endif %}
+          </form>
+        </div>
+        <span class="scale-battery">
+          {% include "helvetic/app/_battery.html" %}
+          {% if s.battery is None %}–{% elif s.battery_current %}{{ s.battery }}&nbsp;%{% else %}<span class="scale-stale">{{ s.battery }}&nbsp;%<small>on {{ s.last_contact|date:"j M" }}</small></span>{% endif %}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="quiet">You are not assigned to a scale yet. <a href="{% url 'scale_list' %}">My devices</a></p>
+    {% endif %}
+  </section>
+
   <form action="{% url 'logout' %}" method="post" class="signout">
     {% csrf_token %}
     <input type="hidden" name="next" value="{% url 'app_login' %}">

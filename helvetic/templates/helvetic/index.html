@@ -11,7 +11,7 @@
     <p class="reading"><span class="kg">{{ latest.weight|floatformat:1 }}</span><span class="unit">kg</span></p>
     <p class="reading-meta">
       <time datetime="{{ latest_local|date:'c' }}">{{ latest_day }} {{ latest_local|time:"H:i" }}</time>
-      {% if latest.body_fat is not None %}<span>Body fat <b>{{ latest.body_fat|floatformat:1 }} %</b></span>{% endif %}
+      {% if latest.body_fat is not None %}<span>Body fat <b>{{ latest.body_fat|floatformat:1 }}&nbsp;%</b></span>{% endif %}
     </p>
   </div>
   {% else %}
@@ -23,6 +23,9 @@
 {% block content %}
 <div class="split">
   <div>
+    {% for a in scale_alerts %}
+      {% url 'scale_list' as alert_link %}{% include "helvetic/_scale_alert.html" with link=alert_link %}
+    {% endfor %}
     {% if latest %}
     <section class="section" aria-labelledby="trend-heading">
       <div class="section-bar">
@@ -101,7 +104,7 @@
         <li>
           <a href="{% if s.owner_id == user.pk %}{% url 'scale_edit' s.pk %}{% else %}{% url 'scale_list' %}{% endif %}">
             <span class="link-name">{{ s.ssid|default:s.hw_address }}</span>
-            <span class="link-note">{% if s.last_upload %}Last upload {{ s.last_upload|date:"j M Y, H:i" }}{% else %}No uploads yet{% endif %}{% if s.battery_percent is not None %} · Battery {{ s.battery_percent }} %{% endif %}</span>
+            <span class="link-note">{% if s.status.last_contact %}Last upload {{ s.status.last_contact|date:"j M Y, H:i" }}{% else %}No uploads yet{% endif %}{% if s.battery_percent is not None %} · {% if s.status.battery_current %}Battery{% else %}Last battery{% endif %} {{ s.battery_percent }}&nbsp;%{% endif %}</span>{% if s.status.needs_attention %}<span class="link-warn">{% if s.status.state == 'low' %}Battery low{% else %}Not uploading{% endif %}</span>{% endif %}
           </a>
         </li>
         {% endfor %}

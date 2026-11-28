@@ -142,6 +142,12 @@ urlpatterns = [
   ),
 
   re_path(
+    r'^scales/(?P<pk>\d+)/alerts/$',
+    app.ScaleAlertSettingView.as_view(),
+    name='scale_alert_setting'
+  ),
+
+  re_path(
     r'^app/login/$',
     app.AppLoginView.as_view(),
     name='app_login'

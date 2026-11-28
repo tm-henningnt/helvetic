@@ -116,7 +116,7 @@ class OverviewTest(TestCase):
     _readings(self.user, scale, [76.0, 75.8, 75.6, 75.2])
     resp = self.client.get(self.url)
     self.assertContains(resp, '<span class="kg">75.2</span>', html=True)
-    self.assertContains(resp, '24.0 %')
+    self.assertContains(resp, '24.0&nbsp;%')
     self.assertContains(resp, 'class="meteogram')
     self.assertContains(resp, 'trend,')
     self.assertContains(resp, 'aria-current="page">3M')
@@ -151,7 +151,7 @@ class OverviewTest(TestCase):
     _readings(self.user, scale, [75.0])
     resp = self.client.get(self.url)
     self.assertContains(resp, 'Home')
-    self.assertContains(resp, '64 %')
+    self.assertContains(resp, '64&nbsp;%')
     self.assertContains(resp, 'Last upload')
 
   def test_household_section_only_for_staff(self):
@@ -310,4 +310,4 @@ class SiteReviewFixesTest(TestCase):
 
     def test_overview_labels_battery(self):
         resp = self.client.get(reverse('index'))
-        self.assertContains(resp, 'Battery 72 %')
+        self.assertContains(resp, 'Battery 72&nbsp;%')

@@ -5,17 +5,21 @@ app.py - the phone app: latest weigh-in, trend, goals, history and settings.
 from datetime import timedelta
 from itertools import groupby
 
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.http import HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.generic import TemplateView, View
 
-from .. import projection, trend
+from .. import devices, projection, trend
 from ..forms import AppNameForm, GoalForm, ManualWeighInForm
-from ..models import Goal, Measurement, UserProfile
+from ..models import Goal, Measurement, Scale, ScaleAlertSetting, UserProfile
 from .webui import user_points
 
 HISTORY_PAGE = 60
@@ -71,6 +75,7 @@ class AppView(AppMixin, TemplateView):
       'range_key': range_key,
       'range_label': range_label,
       'range_text': range_text,
+      'scale_alerts': [s for s in devices.scale_statuses(user, now) if s.show_alert],
     })
     if not points:
       return ctx
@@ -274,6 +279,7 @@ class AppSettingsView(AppMixin, View):
     return render(request, self.template_name, {
       'profile': profile,
       'name': _display_name(request.user, profile),
+      'scales': devices.scale_statuses(request.user, timezone.now()),
       'name_form': name_form,
       'goal_forms': goal_forms,
       'saved': saved,
@@ -340,3 +346,44 @@ def _change_since(change_from, start, range_text, tz):
     day = timezone.localtime(change_from, tz)
     return f'since {day.day} {day.strftime("%b %Y")}'
   return range_text
+
+
+class ScaleAlertSettingView(LoginRequiredMixin, View):
+  """
+  Snooze, turn off, or turn on the warnings for one scale, for the
+  signed-in user. Redirects to the page in "next".
+  """
+  http_method_names = ['post']
+  ACTIONS = ('snooze', 'mute', 'unmute')
+
+  def post(self, request, pk):
+    scale = get_object_or_404(Scale, pk=pk)
+    if not devices.can_use(request.user, scale):
+      raise PermissionDenied
+    action = request.POST.get('action')
+    if action not in self.ACTIONS:
+      return HttpResponseBadRequest('Unknown action')
+    setting, _ = ScaleAlertSetting.objects.get_or_create(user=request.user, scale=scale)
+    name = scale.ssid or scale.hw_address
+    undo = f'undo-{scale.pk}'
+    if action == 'snooze':
+      setting.snoozed_until = timezone.now() + devices.SNOOZE_FOR
+      until = timezone.localtime(setting.snoozed_until)
+      messages.success(request, f'Warnings for {name} are snoozed until {until.day} {until:%b}.',
+                       extra_tags=undo)
+    elif action == 'mute':
+      setting.muted = True
+      text = f'Warnings for {name} are off.'
+      if not request.POST.get('next', '').startswith(reverse('app_settings')):
+        text += ' You can turn them on in Profile.'
+      messages.success(request, text, extra_tags=undo)
+    else:
+      setting.muted = False
+      setting.snoozed_until = None
+      messages.success(request, f'Warnings for {name} are on.')
+    setting.save()
+    target = request.POST.get('next', '')
+    if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()},
+                                           require_https=request.is_secure()):
+      target = reverse('app')
+    return redirect(target)

@@ -25,7 +25,7 @@
       <div><dt>Trend</dt><dd>{{ summary.first.trend|floatformat:1 }} <span class="soft">to</span> {{ summary.last.trend|floatformat:1 }} <span class="soft">kg</span></dd></div>
       <div><dt>Lowest</dt><dd>{{ summary.low.weight|floatformat:1 }} <span class="soft">kg, {{ summary.low.when|date:"j M Y" }}</span></dd></div>
       <div><dt>Highest</dt><dd>{{ summary.high.weight|floatformat:1 }} <span class="soft">kg, {{ summary.high.when|date:"j M Y" }}</span></dd></div>
-      <div><dt>Body fat</dt>{% if summary.fat_low is not None %}<dd class="is-fat">{{ summary.fat_low|floatformat:1 }}–{{ summary.fat_high|floatformat:1 }} %</dd>{% else %}<dd class="is-empty">No readings</dd>{% endif %}</div>
+      <div><dt>Body fat</dt>{% if summary.fat_low is not None %}<dd class="is-fat">{{ summary.fat_low|floatformat:1 }}–{{ summary.fat_high|floatformat:1 }}&nbsp;%</dd>{% else %}<dd class="is-empty">No readings</dd>{% endif %}</div>
     </dl>
     {% else %}
     <p class="quiet">No weigh-ins in the {{ range_text }}. Choose a longer range.</p>

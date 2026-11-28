@@ -34,6 +34,12 @@ class Scale(models.Model):
 		blank=True
 	)
 
+	last_seen = models.DateTimeField(
+		'Time of the last upload from the scale',
+		null=True,
+		blank=True
+	)
+
 	auth_code = models.CharField(
 		'Authorisation code, in base16 encoding',
 		max_length=32,
@@ -141,6 +147,39 @@ class UserProfile(models.Model):
 
 	def short_name_formatted(self):
 		return str(self.short_name)[:20].upper().ljust(20)
+
+class ScaleAlertSetting(models.Model):
+	"""
+	How one user wants warnings for one scale. A user can snooze the
+	warnings until a time, or turn them off.
+	"""
+	user = models.ForeignKey(
+		User,
+		on_delete=models.CASCADE,
+		related_name='scale_alert_settings',
+	)
+
+	scale = models.ForeignKey(
+		'Scale',
+		on_delete=models.CASCADE,
+		related_name='alert_settings',
+	)
+
+	snoozed_until = models.DateTimeField(
+		null=True,
+		blank=True,
+		help_text='No warnings for this scale until this time.'
+	)
+
+	muted = models.BooleanField(
+		default=False,
+		help_text='No warnings for this scale until the user turns them on again.'
+	)
+
+	class Meta:
+		constraints = [
+			models.UniqueConstraint(fields=['user', 'scale'], name='one_alert_setting_per_scale'),
+		]
 
 class Goal(models.Model):
 	"""

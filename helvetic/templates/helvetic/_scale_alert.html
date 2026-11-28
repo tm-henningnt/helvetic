@@ -1,0 +1,14 @@
+{# One scale warning. Needs: a (a devices.ScaleStatus), link (the URL the message opens). #}
+<div class="alert is-{{ a.state }}">
+  <a class="alert-main" href="{{ link }}">
+    {% include "helvetic/app/_battery.html" with s=a %}
+    <span>{{ a.message }}</span>
+    <svg class="alert-chevron" width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5l5 5.5-5 5.5"/></svg>
+  </a>
+  <form class="alert-actions" method="post" action="{% url 'scale_alert_setting' a.scale.pk %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" name="action" value="snooze">Snooze 1 week</button>
+    <button type="submit" name="action" value="mute">Turn off warnings</button>
+  </form>
+</div>

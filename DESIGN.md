@@ -28,6 +28,9 @@ colors:
   control-rule: "#CBD6E3"
   tab-on: "#13243A"
   error: "#B3261E"
+  warn: "#8F5400"
+  warn-bg: "#FFF3DF"
+  warn-rule: "#F0C27A"
   focus: "#3D7FD9"
   forecast-navy-dark: "#1D3656"
   sky-top-dark: "#0A1426"
@@ -51,6 +54,9 @@ colors:
   control-rule-dark: "#2A3C57"
   tab-on-dark: "#FFFFFF"
   error-dark: "#FF8A80"
+  warn-dark: "#F5BC66"
+  warn-bg-dark: "#2A2526"
+  warn-rule-dark: "#6B5233"
 typography:
   display:
     fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif"
@@ -325,6 +331,45 @@ components:
     typography: "{typography.mono}"
     rounded: "{rounded.control}"
     padding: "14px 16px"
+  alert:
+    backgroundColor: "{colors.warn-bg}"
+    textColor: "{colors.ink}"
+    typography: "{typography.detail}"
+    rounded: "{rounded.control}"
+    padding: "0"
+  alert-desktop:
+    backgroundColor: "{colors.warn-bg}"
+    textColor: "{colors.ink}"
+    typography: "{typography.secondary}"
+    rounded: "{rounded.control}"
+    padding: "0"
+  alert-main:
+    textColor: "{colors.ink}"
+    padding: "10px 12px 6px"
+  alert-action:
+    textColor: "{colors.warn}"
+    typography: "{typography.label}"
+    padding: "0"
+    height: "36px"
+  scale-alert-action:
+    textColor: "{colors.ink-soft}"
+    typography: "{typography.label}"
+    padding: "0"
+    height: "36px"
+  battery-glyph:
+    width: "22px"
+    height: "12px"
+  scale-row:
+    textColor: "{colors.ink}"
+    typography: "{typography.figure}"
+    padding: "12px 0"
+    height: "56px"
+  scale-warn:
+    textColor: "{colors.warn}"
+    typography: "{typography.detail}"
+  link-warn:
+    textColor: "{colors.warn}"
+    typography: "{typography.label}"
 ---
 
 # Design System: optim
@@ -350,7 +395,7 @@ The system is dense and has no shadows. The sky field is a pre-dawn sky: a navy-
 
 ## Colors
 
-The palette is a weather-chart palette: navy, blue, white, pale sky, a warm glow, temperature red, and rain blue. The frontmatter keys with the `-dark` suffix are the values under `prefers-color-scheme: dark`. The tokens that sit only on the sky field (`navy-ink`, `sky-text`, `sky-soft`, `sky-fat`, `sky-rule`), `warm-glow`, and `focus` have one value for both modes. In CSS, the gradients are the custom properties `--sky-grad`, `--btn-grad`, `--rule-grad`, and `--ground-grad`. The chart gradient stops are `--warm`, `--fill-top`, `--fat-top`, and `--fat-bottom`. Each property has a dark value.
+The palette is a weather-chart palette: navy, blue, white, pale sky, a warm glow, temperature red, and rain blue. Amber is the one status hue. The frontmatter keys with the `-dark` suffix are the values under `prefers-color-scheme: dark`. The tokens that sit only on the sky field (`navy-ink`, `sky-text`, `sky-soft`, `sky-fat`, `sky-rule`), `warm-glow`, and `focus` have one value for both modes. In CSS, the gradients are the custom properties `--sky-grad`, `--btn-grad`, `--rule-grad`, and `--ground-grad`. The chart gradient stops are `--warm`, `--fill-top`, `--fat-top`, and `--fat-bottom`. Each property has a dark value.
 
 ### Primary
 - **Forecast Navy** (`forecast-navy`): The middle stop of the sky gradient, the start of the button gradient, the flat current range segment on desktop, and the text of the Sign in button. It is also the light-mode text colour (`ink`) and the light-mode current tab (`tab-on`). In dark mode it lifts to `forecast-navy-dark` so that it separates from the near-black ground.
@@ -366,6 +411,9 @@ The palette is a weather-chart palette: navy, blue, white, pale sky, a warm glow
 
 ### Tertiary
 - **Warm Glow** (`warm-glow`): The start of the trend stroke and the centre of the horizon glow in the sky field. The glow is a radial gradient at the lower right: Warm Glow at 0.7 opacity, then Temperature Red at 0.28, then transparent at 64%.
+- **Warn Amber** (`warn`): The text and glyph colour of a scale that needs attention: the alert glyph and chevron, the short message in the Scales list, a low battery level, and the desktop device-row mark. In dark mode it is `warn-dark`. The CSS property is `--warn`.
+- **Warn Band** (`warn-bg`): The flat fill of the alert. In dark mode it is `warn-bg-dark`, a solid dark warm grey. The CSS property is `--warn-bg`.
+- **Warn Rule** (`warn-rule`): The 1px border of the alert. In dark mode it is `warn-rule-dark`. The CSS property is `--warn-rule`.
 
 ### Neutral
 - **Ground** (`ground`): The sheet below the tint, the tab bar, the range menu, and the text fields.
@@ -384,13 +432,15 @@ The palette is a weather-chart palette: navy, blue, white, pale sky, a warm glow
 - **Error** (`error`): The border of an invalid field or file control, the field error text, and the error notice.
 
 ### Named Rules
-**The Trend Owns Red Rule.** Temperature Red marks the trend and its forecast: the curve, the area fill, the forecast dots, the today marker and its halo, the ETA ring, and the change figure. The change figure is red for a loss and for a gain. Red does not mean good or bad. Form validation uses the separate Error token. The sign-in error box uses Temperature Red at 22% opacity with a Temperature Red border.
+**The Trend Owns Red Rule.** Temperature Red marks the trend and its forecast: the curve, the area fill, the forecast dots, the today marker and its halo, the ETA ring, and the change figure. The change figure is red for a loss and for a gain. Red does not mean good or bad. Form validation uses the separate Error token. A scale that needs attention uses the Warn tokens. The sign-in error box uses Temperature Red at 22% opacity with a Temperature Red border.
+
+**The Amber Warns Rule.** Amber is the only warning hue. It marks a scale that needs attention: a low battery or a silent scale. Do not use amber for the trend, for validation, or for decoration. Do not use red or Error for a scale warning.
 
 **The Warm Lead Rule.** Warm Glow appears only where it leads into red: the start of the trend stroke and the horizon glow in the sky field. Do not use it as a flat fill, a text colour, or a state colour.
 
 **The Weight Leads Rule.** Weight uses ink, navy, and red. Body fat uses the blue family (`rain-blue`, `rain-blue-ink`, `sky-fat`) and a smaller size than weight.
 
-**The Validation Only Rule.** The Error token marks invalid input and error messages only. Destructive actions (Deactivate) use the neutral outline button.
+**The Validation Only Rule.** The Error token marks invalid input and error messages only. Destructive actions (Deactivate) use the neutral outline button. A scale warning uses the Warn tokens.
 
 ## Typography
 
@@ -426,12 +476,12 @@ The shell (`body.shell`) is fixed to the screen edges (`position: fixed; inset: 
 
 The Today header has two lines: the display name, then a row with the weight on the left and the time and body fat stacked and right-aligned on the right. The Weigh-ins, Add weigh-in, and Profile headers are compact: the page name on the left and an optional `.sky-action` button on the right, on one baseline.
 
-The order on Today is: header, the "Trend" section bar with the range button in its right corner, the meteogram, the change figure and the legend below the chart, then the "Goals" section bar with an "Edit" link and the goal blocks. Weigh-ins holds a count line, then the history grouped by month. Add weigh-in holds the date-and-time field, the weight and body-fat pair, an optional scale select, and two buttons. Profile holds the display-name field, the goal fieldsets, the Save button, and the Sign out button below a hairline.
+The order on Today is: header, the scale alerts (only when a scale needs attention, at the top of the sheet), the "Trend" section bar with the range button in its right corner, the meteogram, the change figure and the legend below the chart, then the "Goals" section bar with an "Edit" link and the goal blocks. Weigh-ins holds a count line, then the history grouped by month. Add weigh-in holds the date-and-time field, the weight and body-fat pair, an optional scale select, and two buttons. Profile holds the display-name field, the goal fieldsets, the Save button, the Scales section (32px below the form), and the Sign out button below a hairline.
 
 The sheet padding is 18px at the top and 28px at the bottom. Sections start 28px apart (`section`). Section bars are 36px minimum (`bar`). The chart, the change figure, and the projection table sit 10px below the element above them (`stack`). Rows use 12px vertical padding (`row`). History rows are 46px minimum in a three-column grid (date, body fat, weight at 64px). Touch targets are 36px minimum for the range button, `.sky-action`, and the section-bar link, 44px for range-menu items, 46px to 52px for buttons, and 49px for tabs.
 
 ### Desktop pages
-The content sits in a `.wrap` of 1120px maximum (`wrap`) with 32px side padding (`gutter-wide`). Below 640px the side padding is 20px. The sky field (`header.top`) holds the top bar (52px) and the page heading (26px top and bottom padding, 18px and 20px below 640px). The sheet (`.page`) has 32px top padding and 64px bottom padding.
+The content sits in a `.wrap` of 1120px maximum (`wrap`) with 32px side padding (`gutter-wide`). Below 640px the side padding is 20px. The sky field (`header.top`) holds the top bar (52px) and the page heading (26px top and bottom padding, 18px and 20px below 640px). The sheet (`.page`) has 32px top padding and 64px bottom padding. On Overview, the scale alerts sit at the top of the main column above the Trend section, 18px apart.
 
 The ground tint runs the full window width under the sky field. A `main::before` layer is 100vw wide and 260px tall and carries the ground gradient. The body clips sideways overflow (`overflow-x: clip`) because 100vw includes a classic scrollbar. The sign-in page has no tint layer.
 
@@ -460,13 +510,13 @@ The system uses no `box-shadow`. Depth comes from two tonal planes: the sky fiel
 
 ## Shapes
 
-Controls use a 10px radius: buttons, text fields, selects, the file control, the range button, `.sky-action`, the segment group, notices, the command box, and the sign-in error box. The range menu uses 12px. Range-menu items and the file button use 8px. Segment buttons use 9px inside the 10px group. The just-added history row uses 6px. The scrollbar thumb on desktop uses 6px. The focus ring and `code` use 4px. The current-tab and current-link rules have a 3px radius on the corners away from the edge. The sky field, the tab bar, the rows, the goal blocks, and the chart have square edges. Step numbers are 30px circles.
+Controls use a 10px radius: buttons, text fields, selects, the file control, the range button, `.sky-action`, the segment group, notices, the alert, the command box, and the sign-in error box. The range menu uses 12px. Range-menu items and the file button use 8px. Segment buttons use 9px inside the 10px group. The just-added history row uses 6px. The scrollbar thumb on desktop uses 6px. The focus ring and `code` use 4px. The current-tab and current-link rules have a 3px radius on the corners away from the edge. The sky field, the tab bar, the rows, the goal blocks, and the chart have square edges. Step numbers are 30px circles.
 
-Borders are 1px. The goal blocks have a 2px gradient rule on top (`--rule-grad`, Ink to Rain Blue, left to right). The month headings on Weigh-ins, data-table headers, label/value lists, link-row lists, and the first registration step use a 1.5px ink rule. The step-number ring is 1.5px. The file control has a 1.5px dashed Input Rule border. The current phone tab has a 3px rule across the top of its cell, inset 22% from each side, with a gradient from Rain Blue to Tab On. The current desktop link and the current section tab have a 3px Sky Text rule along the bottom.
+Borders are 1px. The goal blocks have a 2px gradient rule on top (`--rule-grad`, Ink to Rain Blue, left to right). The month headings on Weigh-ins, the Scales list, data-table headers, label/value lists, link-row lists, and the first registration step use a 1.5px ink rule. The step-number ring is 1.5px. The file control has a 1.5px dashed Input Rule border. The current phone tab has a 3px rule across the top of its cell, inset 22% from each side, with a gradient from Rain Blue to Tab On. The current desktop link and the current section tab have a 3px Sky Text rule along the bottom.
 
 Chart marks are round. Reading dots have a 2.6 radius. The base point is a 4-radius ring. The today marker is a 5-radius red dot with a 2px ground-colour stroke, over an 11-radius halo. The ETA mark is a 4.5-radius ring with a 2.5 red stroke and a ground fill. The curve is 3 units wide with round caps and joins. The forecast is a row of round red dots (dash `0.1 6`, round caps, 0.75 opacity). The goal line is a dashed ink rule (`5 4`, 1.5 wide, 0.7 opacity). The Today and target-date rules are dotted (`2 3`, 1 wide).
 
-Icons are line drawings in inline SVG: `currentColor` stroke at 1.8, round caps and joins, no fill. The phone tab icons use a 24-unit viewBox, and the current tab icon uses stroke 2.4. The range chevron, the menu icons, the goal chevron, and the select chevron use the same stroke style. The `.sky-action` plus uses stroke 2. The home-screen icon is a generated raster set (`icon-32.png`, `icon-180.png`, `icon-192.png`, `icon-512.png`): a white scale with a red trend curve on a sky gradient.
+Icons are line drawings in inline SVG: `currentColor` stroke at 1.8, round caps and joins, no fill. The phone tab icons use a 24-unit viewBox, and the current tab icon uses stroke 2.4. The range chevron, the menu icons, the goal chevron, and the select chevron use the same stroke style. The `.sky-action` plus uses stroke 2. The alert chevron uses stroke 1.8 in Warn Amber. The battery glyph is the one status glyph with filled parts: see Components. The home-screen icon is a generated raster set (`icon-32.png`, `icon-180.png`, `icon-192.png`, `icon-512.png`): a white scale with a red trend curve on a sky gradient.
 
 ### Generated art
 The illustrations are in `helvetic/static/helvetic/art/`. They are generated with Codex image generation, and each file carries its prompt. Use them in these places only:
@@ -552,7 +602,45 @@ Headers use the 12px Label style in Ink Soft over a 1.5px ink rule. Cells are 15
 
 ### Label/value lists and link rows (desktop)
 - **Label/value list (`.facts`):** A 1.5px ink rule on top, then rows with 11px vertical padding and a 1px Hairline rule below. The label is 14px in Ink Soft. The value is 16px at weight 600.
-- **Link rows (`.links`):** A 1.5px ink rule on top, then rows with 12px vertical padding and a 1px Hairline rule below. Each row has a name (16px, 600), a note below it (14px, Ink Soft), and an optional count on the right (17px, 600; a zero count is 400 in Ink Soft). Hover underlines the name. The Overview device rows use the note for "Last upload … · Battery 72 %".
+- **Link rows (`.links`):** A 1.5px ink rule on top, then rows with 12px vertical padding and a 1px Hairline rule below. Each row has a name (16px, 600), a note below it (14px, Ink Soft), and an optional count on the right (17px, 600; a zero count is 400 in Ink Soft). Hover underlines the name. The Overview device rows use the note for "Last upload … · Battery 72 %". When the scale is silent, the note says "Last battery 72 %". A device row for a scale that needs attention adds a mark (`.link-warn`) that spans the full row grid: "Battery low" or "Not uploading", 13px at weight 650 in Warn Amber.
+
+### Scale alert
+An alert tells the user that a scale needs attention. It sits at the top of the phone Today sheet and at the top of the desktop Overview main column. There is one alert for each scale that shows an alert (see Scale status). Both surfaces render the alert from `helvetic/templates/helvetic/_scale_alert.html`. The alert is a `div` with no ARIA role. It holds a message link and an action row.
+- **Shape:** Flat Warn Band fill, 1px Warn Rule border, 10px radius (`control`). The alert is a column with no padding.
+- **Phone:** 14px text, line-height 1.35, 10px below each alert.
+- **Desktop:** 15px text, line-height 1.35, 18px below each alert.
+- **Message link (`.alert-main`):** A flex row with a 12px gap and 10px 12px 6px padding on both surfaces. On the phone it opens Profile at `#scales`. On desktop it opens My devices. The battery glyph comes first in Warn Amber, 3px from the top. The message follows in Ink and fills the row. A drawn chevron (8 × 14) ends the row, centred, with a Warn Amber stroke at 1.8 and round caps and joins.
+- **Actions (`.alert-actions`):** A form row below the message link, with 0 12px 4px 46px padding and an 18px gap. The 46px left padding aligns the buttons with the message. It holds two text buttons: "Snooze 1 week" and "Turn off warnings". The Profile list uses the same "Turn off warnings" label. On the phone each text button is 44px tall. After either action, a one-line confirmation in Ink Soft names the result, with an Undo button.
+- **Text button:** 13px at weight 650 in Warn Amber, 36px tall, no padding, no fill, and no border. It has a 1px underline at a 3px offset. The Scales list uses the same button in Ink Soft at weight 600.
+- **Message:** The message names the scale. A low scale reads "<name> battery is at 15 %. Replace the batteries soon." A silent scale reads "<name> has not uploaded for 9 days. Its batteries may be empty, or it may be off the Wi‑Fi." When the last known level is low, the silent message adds "The last battery level was 15 %."
+
+### Battery glyph
+The battery glyph (`helvetic/templates/helvetic/app/_battery.html`) is a 22 × 12 inline SVG in `currentColor`, with `aria-hidden="true"`. Both surfaces use it.
+- **Case:** An 18 × 10.5 rectangle with a 2.5 corner radius, a 1.5 stroke, no fill, at 0.7 opacity.
+- **Cap:** A filled 2 × 4.5 rectangle on the right, at 0.7 opacity.
+- **Fill:** A filled rectangle, 7 tall, with a 1.2 corner radius. Its width is 16 × the level, with a minimum of 1.5. A scale with no level has no fill.
+- **Stale (`.is-stale`):** A silent scale draws a dashed case (`2.5 2`) and no fill. The level is the last one known, not the current one.
+
+### Scales list (phone)
+The Scales section on the Profile tab (`.scales`) lists the scales of the user. It starts 32px below the form.
+- **Heading:** "Scales" in the Label style, 10px above the list.
+- **List (`.scale-list`):** A 1.5px ink rule on top. Each row is 56px minimum with 12px vertical padding and a 1px Hairline rule below.
+- **Left:** The scale name at 17px weight 600, then "Last upload <date>" at 14px in Ink Soft. A scale with no contact shows "No uploads yet". A scale that needs attention adds the short message (`.scale-warn`) at 14px weight 600 in Warn Amber, 4px below.
+- **Warning setting (`.scale-alert-form`):** A form row below the note, 2px down, with a 12px gap. It always shows the warning state of the scale. On: a "Turn off warnings" button. Muted: "Warnings off" and a "Turn on warnings" button. Snoozed: "Snoozed until <date>" and a "Turn on now" button. The state label is 13px at weight 600 in Ink Soft. The buttons use the text-button style in Ink Soft at weight 600.
+- **Right:** The battery glyph and the level at 15px weight 600 in Ink, 8px apart. A low row (`li.is-low`) shows both in Warn Amber. A scale with no level shows a dash.
+- **Silent:** The right side shows the last known level in Ink Soft at weight 500, with "on <date>" at 12px stacked under it, aligned right.
+- **No scale:** A quiet line with a link to My devices.
+
+### Scale status
+`helvetic/devices.py` sets the state of each scale. The templates show only this state.
+- **Contact:** The later of `Scale.last_seen` and the newest reading. Every upload sets `last_seen`.
+- **New:** The scale has no contact. It gets no alert.
+- **Silent:** The last contact is 7 days ago or more. The Aria sends no signal when its batteries are empty. Thus a silent scale may have empty batteries, or it may be off the Wi‑Fi.
+- **Low:** The battery level is 20 % or less, and the scale is not silent.
+- **Warning setting:** Each user has a setting for each scale (`ScaleAlertSetting`: `snoozed_until`, `muted`). A snooze lasts 7 days (`devices.SNOOZE_FOR`). A mute holds until the user turns warnings on again. "Turn on" clears the mute and the snooze.
+- **Alert:** A scale shows an alert only when it needs attention and is not muted or snoozed. The Profile Scales list always shows the warning state.
+- **Endpoint:** `POST /scales/<pk>/alerts/` with `action` set to `snooze`, `mute`, or `unmute`. The view returns to the `next` URL.
+- **Text:** Messages use a non-breaking space before "%" and a non-breaking hyphen in "Wi‑Fi". Templates write `&nbsp;` before every "%".
 
 ### Registration steps (desktop)
 The steps are a numbered list. Each step has a 1px Hairline rule on top (1.5px ink on the first step) and a 48px left indent. The number sits in a 30px circle with a 1.5px ink ring, 15px at weight 650. The step heading is 17px at weight 650. The text is Ink Soft at 64ch maximum. The command box (`.command`) is mono 14px on a Pale Sky Band fill with 14px by 16px padding and a 10px radius; values to replace are Temperature Red. Inline `code` is mono on Pale Sky Band with a 4px radius and does not wrap. The status page shows a 10px Rain Blue waiting dot that pulses over 1.6s. The pulse is off under reduced motion.
@@ -568,6 +656,9 @@ The steps are a numbered list. Each step has a 1px Hairline rule on top (1.5px i
 - **Do** use Temperature Red for the trend curve, the forecast, the today marker, and the change figure in both directions of change.
 - **Do** use the Error token for form validation and error messages only.
 - **Do** use the neutral outline button for destructive actions.
+- **Do** use the Warn tokens only for a scale that needs attention: a battery at 20 % or less, or no contact for 7 days or more.
+- **Do** put a non-breaking space before every "%".
+- **Do** give every scale alert the Snooze and Don't-warn actions, and show the warning state of every scale in the Profile Scales list.
 - **Do** show body fat in the blue family and at a smaller size than weight.
 - **Do** use tabular numerals for every number.
 - **Do** use the 13px uppercase Label style in Ink Soft for every section label.
@@ -586,6 +677,7 @@ The steps are a numbered list. Each step has a 1px Hairline rule on top (1.5px i
 - **Don't** use Warm Glow as a flat fill, a text colour, or a state colour.
 - **Don't** stack content in cards on a grey ground.
 - **Don't** use red to mean a bad result. Red belongs to the trend.
-- **Don't** add an accent hue outside the palette. The palette is navy, blue, warm glow, red, and rain blue on neutral grounds.
+- **Don't** use red or Error for a scale warning. A scale warning uses amber.
+- **Don't** add an accent hue outside the palette. The palette is navy, blue, warm glow, red, and rain blue on neutral grounds, with amber for scale warnings only.
 - **Don't** put the wordmark in a header. The wordmark appears only on the sign-in pages.
 - **Don't** load fonts, stylesheets, or scripts from a CDN. Both surfaces must run offline on the LAN with no build step.

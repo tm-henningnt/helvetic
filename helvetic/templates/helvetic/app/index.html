@@ -13,7 +13,7 @@
       <p class="reading"><span class="kg">{{ latest.weight|floatformat:1 }}</span><span class="unit">kg</span></p>
       <p class="reading-meta">
         <time datetime="{{ latest_local|date:'c' }}">{{ latest_day }} {{ latest_local|time:"H:i" }}</time>
-        {% if latest.body_fat is not None %}<span>Body fat <b>{{ latest.body_fat|floatformat:1 }} %</b></span>{% endif %}
+        {% if latest.body_fat is not None %}<span>Body fat <b>{{ latest.body_fat|floatformat:1 }}&nbsp;%</b></span>{% endif %}
       </p>
     </div>
     {% else %}
@@ -23,6 +23,10 @@
 </header>
 
 <main class="sheet">
+  {% include "helvetic/app/_messages.html" %}
+  {% for a in scale_alerts %}
+    {% url 'app_settings' as alert_link %}{% include "helvetic/_scale_alert.html" with link=alert_link|add:'#scales' %}
+  {% endfor %}
   {% if not latest %}
   <section class="empty">
     <img class="empty-art" src="{% static 'helvetic/art/empty.png' %}" alt="" width="220" height="220"><img class="empty-art empty-art-dark" src="{% static 'helvetic/art/empty-dark.png' %}" alt="" width="220" height="220">
@@ -88,7 +92,7 @@
           <span><svg width="8" height="8" aria-hidden="true"><circle class="dot" cx="4" cy="4" r="2.6"/></svg>Weigh-ins</span>
           {% if chart.forecast_path %}<span><svg width="18" height="8" aria-hidden="true"><path class="forecast" d="M1 4 L17 4"/></svg>Forecast</span>{% endif %}
           {% if chart.goal_y %}<span><svg width="18" height="8" aria-hidden="true"><path class="goal-line" d="M1 4 L17 4"/></svg>Goal</span>{% endif %}
-          {% if chart.fat_range %}<span><svg width="6" height="10" aria-hidden="true"><rect class="fat" x="1" y="0" width="4" height="10"/></svg>Body fat {{ chart.fat_range.0|floatformat:1 }}–{{ chart.fat_range.1|floatformat:1 }} %</span>{% endif %}
+          {% if chart.fat_range %}<span><svg width="6" height="10" aria-hidden="true"><rect class="fat" x="1" y="0" width="4" height="10"/></svg>Body fat {{ chart.fat_range.0|floatformat:1 }}–{{ chart.fat_range.1|floatformat:1 }}&nbsp;%</span>{% endif %}
         </p>
         {% endif %}
       </figcaption>

@@ -25,7 +25,7 @@
       {% for p in readings %}
       <li{% if added and p.when == added.when %} class="is-new"{% endif %}>
         <time datetime="{{ p.when|date:'c' }}"><b>{{ p.when|date:"D j" }}</b> {{ p.when|time:"H:i" }}</time>
-        <span class="row-fat">{% if p.body_fat is not None %}{{ p.body_fat|floatformat:1 }} %{% endif %}</span>
+        <span class="row-fat">{% if p.body_fat is not None %}{{ p.body_fat|floatformat:1 }}&nbsp;%{% endif %}</span>
         <span class="row-kg">{{ p.weight|floatformat:1 }}</span>
       </li>
       {% endfor %}

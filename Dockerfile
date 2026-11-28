@@ -30,7 +30,7 @@ COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/helvetic-entrypoint
 
 USER 10001:10001
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
+HEALTHCHECK --interval=5m --timeout=5s --start-period=30s --retries=3 \
     CMD ["python", "-c", "from urllib.request import Request, urlopen; print(urlopen(Request('http://127.0.0.1:8000/scale/validate', headers={'Host':'aria.fitbit.com'}), timeout=3).read().decode())"]
 ENTRYPOINT ["helvetic-entrypoint"]
 CMD ["python", "-m", "gunicorn", "--bind=0.0.0.0:8000", "--workers=1", "--threads=2", "--no-control-socket", "helv_test.wsgi:application"]

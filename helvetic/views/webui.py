@@ -19,7 +19,7 @@ from django.views.generic import TemplateView, View
 from django.views.generic.edit import UpdateView
 from django.views.generic.list import ListView
 
-from .. import projection, trend
+from .. import devices, projection, trend
 from ..forms import MeasurementImportForm, ScaleConfigForm
 from ..importers.base import CsvParseError
 from ..importers.registry import registry
@@ -216,12 +216,13 @@ class IndexView(LoginRequiredMixin, TemplateView):
     points = user_points(user)
     goals = goal_summaries(user, profile, points, timezone.localdate()) if points else []
     ctx.update(trend_context(self.request, points, goals))
-    scales = (Scale.objects
-              .filter(Q(owner=user) | Q(users__user=user))
-              .distinct()
-              .annotate(last_upload=Max('measurement__when'))
-              .order_by('ssid', 'hw_address'))
+    now = timezone.now()
+    scales = list(devices.user_scales(user))
+    statuses = devices.apply_settings([devices.scale_status(s, now) for s in scales], user, now)
+    for s, st in zip(scales, statuses):
+      s.status = st
     ctx.update({
+      'scale_alerts': [st for st in statuses if st.show_alert],
       'name': display_name(user, profile),
       'profile': profile,
       'goals': goals,

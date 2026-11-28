@@ -913,3 +913,174 @@ html:has(.login-page) { background: var(--navy-ink); }
   .empty-art { display: none; }
   .empty-art-dark { display: block; }
 }
+
+/* Scale status. Amber marks a scale that needs attention. Red stays with
+   the trend and with form errors. */
+:root { --warn: #8F5400; --warn-bg: #FFF3DF; --warn-rule: #F0C27A; }
+
+@media (prefers-color-scheme: dark) {
+  :root { --warn: #F5BC66; --warn-bg: #2A2526; --warn-rule: #6B5233; }
+}
+
+.battery { flex: none; display: block; }
+.battery-case { fill: none; stroke: currentColor; stroke-width: 1.5; opacity: 0.7; }
+.battery-cap { fill: currentColor; opacity: 0.7; }
+.battery-fill { fill: currentColor; }
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--warn);
+  text-decoration: none;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-rule);
+  border-radius: 10px;
+}
+
+.alert-main .battery { margin-top: 3px; }
+.alert-main span { flex: 1; color: var(--ink); }
+
+.scales { margin-top: 32px; }
+.scales h2 {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.scale-list { list-style: none; margin: 0; padding: 0; }
+
+.scale-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.scale-main { display: grid; gap: 2px; min-width: 0; }
+.scale-name { font-size: 17px; font-weight: 600; }
+.scale-note { font-size: 14px; color: var(--ink-soft); }
+.scale-warn { margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--warn); }
+
+.scale-battery {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.scale-list li.is-low .scale-battery { color: var(--warn); }
+
+.alert-chevron {
+  flex: none;
+  align-self: center;
+  fill: none;
+  stroke: var(--warn);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A silent scale's battery level is the last one known, not the current one. */
+.battery.is-stale .battery-case { stroke-dasharray: 2.5 2; }
+.scale-stale {
+  display: grid;
+  justify-items: end;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+.scale-stale small { font-size: 12px; }
+
+/* Warning banner: the message links to the scale list; the actions sit
+   on their own row under it. */
+.alert { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+
+.alert-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px 6px;
+  color: var(--warn);
+  text-decoration: none;
+}
+
+.alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: 0;
+  padding: 0 12px 4px 46px;
+}
+
+.alert-actions button, .scale-alert-form button {
+  min-height: 36px;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--warn);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+
+.scale-alert-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  margin: 2px 0 0;
+}
+
+.scale-alert-form button { color: var(--ink-soft); font-weight: 600; }
+.scale-alert-state { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+
+/* iOS touch targets: 44px for the warning actions. */
+.alert-actions button, .scale-alert-form button { min-height: 44px; }
+.alert-actions { gap: 0 22px; padding-bottom: 0; }
+
+/* Confirmation after a warning action. */
+.confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.confirm form { margin: 0; }
+
+.confirm button {
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  font-weight: 650;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

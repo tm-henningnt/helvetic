@@ -40,7 +40,7 @@
       <span><svg width="8" height="8" aria-hidden="true"><circle class="dot" cx="4" cy="4" r="2.6"/></svg>Weigh-ins</span>
       {% if chart.forecast_path %}<span><svg width="18" height="8" aria-hidden="true"><path class="forecast" d="M1 4 L17 4"/></svg>Forecast</span>{% endif %}
       {% if chart.goal_y %}<span><svg width="18" height="8" aria-hidden="true"><path class="goal-line" d="M1 4 L17 4"/></svg>Goal</span>{% endif %}
-      {% if chart.fat_range %}<span><svg width="6" height="10" aria-hidden="true"><rect class="fat" x="1" y="0" width="4" height="10"/></svg>Body fat {{ chart.fat_range.0|floatformat:1 }}–{{ chart.fat_range.1|floatformat:1 }} %</span>{% endif %}
+      {% if chart.fat_range %}<span><svg width="6" height="10" aria-hidden="true"><rect class="fat" x="1" y="0" width="4" height="10"/></svg>Body fat {{ chart.fat_range.0|floatformat:1 }}–{{ chart.fat_range.1|floatformat:1 }}&nbsp;%</span>{% endif %}
     </p>
     {% endif %}
   </figcaption>

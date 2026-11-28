@@ -20,6 +20,10 @@ services:
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
+    # The image checks its health every 5 minutes. Each check writes one line
+    # to the access log. Change the interval here if you need it.
+    healthcheck:
+      interval: 5m
 
 volumes:
   helvetic_data:

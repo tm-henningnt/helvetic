@@ -1725,7 +1725,7 @@ class AppViewTest(TestCase):
         self.client.force_login(self.user)
         resp = self.client.get(self.url)
         self.assertContains(resp, '<span class="kg">74.6</span>', html=True)
-        self.assertContains(resp, '24.1 %')
+        self.assertContains(resp, '24.1&nbsp;%')
         self.assertContains(resp, 'Today')
 
     def test_change_figure_uses_unicode_minus(self):
@@ -2179,3 +2179,180 @@ class ZeroBodyFatTest(TestCase):
         scale = make_scale(user)
         Measurement.objects.create(user=user, scale=scale, when=utcnow(), weight=70000, body_fat=Decimal('0'))
         self.assertIsNone(user_points(user)[0].body_fat)
+
+
+class ScaleStatusTest(TestCase):
+
+    def setUp(self):
+        from . import devices
+        self.devices = devices
+        self.user = make_user()
+        self.scale = make_scale(self.user)
+        self.now = utcnow()
+
+    def _status(self):
+        s = self.devices.user_scales(self.user).get(pk=self.scale.pk)
+        return self.devices.scale_status(s, self.now)
+
+    def test_new_scale_needs_no_attention(self):
+        st = self._status()
+        self.assertEqual(st.state, self.devices.NEW)
+        self.assertFalse(st.needs_attention)
+
+    def test_ok(self):
+        self.scale.last_seen = self.now - timedelta(days=1)
+        self.scale.battery_percent = 80
+        self.scale.save()
+        self.assertEqual(self._status().state, self.devices.OK)
+
+    def test_low_battery(self):
+        self.scale.last_seen = self.now - timedelta(hours=2)
+        self.scale.battery_percent = 15
+        self.scale.save()
+        st = self._status()
+        self.assertEqual(st.state, self.devices.LOW)
+        self.assertIn('15\u00a0%', st.message)
+
+    def test_silent_after_a_week_uses_newest_contact(self):
+        self.scale.last_seen = self.now - timedelta(days=9)
+        self.scale.battery_percent = 8
+        self.scale.save()
+        st = self._status()
+        self.assertEqual(st.state, self.devices.SILENT)
+        self.assertIn('9 days', st.message)
+        self.assertIn('8\u00a0%', st.message)
+        self.assertFalse(st.battery_current)
+        self.assertEqual(st.battery_fill, 0)
+        self.assertTrue(st.short.startswith('No upload for 9 days'))
+        # A newer reading counts as contact too.
+        Measurement.objects.create(user=self.user, scale=self.scale,
+                                   when=self.now - timedelta(days=1), weight=70000)
+        self.assertEqual(self._status().state, self.devices.LOW)
+
+    def test_battery_fill_is_bounded(self):
+        self.scale.last_seen = self.now
+        for pct, width in ((100, 16.0), (0, 1.5), (50, 8.0)):
+            self.scale.battery_percent = pct
+            self.scale.save()
+            self.assertEqual(self._status().battery_fill, width)
+
+    def test_upload_sets_last_seen(self):
+        self.assertIsNone(self.scale.last_seen)
+        self.scale.auth_code = 'A' * 32
+        self.scale.save()
+        body = build_upload_body(self.scale.hw_address, 'A' * 32, battery_pc=40)
+        resp = self.client.post(reverse('scaleapi_upload'), body,
+                                content_type='application/octet-stream', HTTP_HOST='aria.fitbit.com')
+        self.assertEqual(resp.status_code, 200)
+        self.scale.refresh_from_db()
+        self.assertIsNotNone(self.scale.last_seen)
+        self.assertEqual(self.scale.battery_percent, 40)
+
+    def test_app_shows_alert_and_scale_list(self):
+        self.scale.last_seen = self.now - timedelta(hours=1)
+        self.scale.battery_percent = 12
+        self.scale.save()
+        self.client.force_login(self.user)
+        resp = self.client.get(reverse('app'))
+        self.assertContains(resp, 'class="alert is-low"')
+        self.assertContains(resp, 'battery is at 12\u00a0%')
+        resp = self.client.get(reverse('app_settings'))
+        self.assertContains(resp, 'id="scales"')
+        self.assertContains(resp, 'Battery at 12\u00a0%. Replace the batteries soon.')
+
+    def test_app_no_alert_when_ok(self):
+        self.scale.last_seen = self.now
+        self.scale.battery_percent = 90
+        self.scale.save()
+        self.client.force_login(self.user)
+        self.assertNotContains(self.client.get(reverse('app')), 'class="alert')
+
+    def test_overview_marks_silent_scale(self):
+        self.scale.last_seen = self.now - timedelta(days=12)
+        self.scale.save()
+        self.client.force_login(self.user)
+        resp = self.client.get(reverse('index'))
+        self.assertContains(resp, 'Not uploading')
+        self.assertContains(resp, 'has not uploaded for 12 days')
+
+
+class ScaleAlertSettingTest(TestCase):
+
+    def setUp(self):
+        from .models import ScaleAlertSetting
+        self.Setting = ScaleAlertSetting
+        self.user = make_user()
+        self.other = make_user(username='other')
+        self.scale = make_scale(self.user)
+        self.scale.users.add(make_profile(self.other))
+        self.scale.last_seen = utcnow() - timedelta(hours=1)
+        self.scale.battery_percent = 10
+        self.scale.save()
+        self.url = reverse('scale_alert_setting', args=[self.scale.pk])
+        self.client.force_login(self.user)
+
+    def _banner(self):
+        return 'class="alert is-low"' in self.client.get(reverse('app')).content.decode()
+
+    def test_banner_has_actions(self):
+        resp = self.client.get(reverse('app'))
+        self.assertContains(resp, 'Snooze 1 week')
+        self.assertContains(resp, 'Turn off warnings')
+
+    def test_confirmation_with_undo(self):
+        resp = self.client.post(self.url, {'action': 'mute', 'next': '/app/'}, follow=True)
+        self.assertContains(resp, 'Warnings for TestNet are off.')
+        self.assertContains(resp, '>Undo</button>')
+        self.client.post(self.url, {'action': 'unmute', 'next': '/app/'})
+        self.assertTrue(self._banner())
+        resp = self.client.post(self.url, {'action': 'snooze', 'next': '/app/'}, follow=True)
+        self.assertContains(resp, 'Warnings for TestNet are snoozed until')
+
+    def test_confirmation_on_profile_sits_in_scales(self):
+        nxt = reverse('app_settings') + '#scales'
+        resp = self.client.post(self.url, {'action': 'mute', 'next': nxt}, follow=True)
+        html = resp.content.decode()
+        self.assertIn('Warnings for TestNet are off.', html)
+        self.assertNotIn('turn them on in Profile', html)
+        self.assertLess(html.index('id="scales-heading"'), html.index('class="confirm"'))
+
+    def test_snooze_hides_banner_for_a_week(self):
+        resp = self.client.post(self.url, {'action': 'snooze', 'next': '/app/'})
+        self.assertRedirects(resp, '/app/', fetch_redirect_response=False)
+        self.assertFalse(self._banner())
+        setting = self.Setting.objects.get(user=self.user, scale=self.scale)
+        self.assertGreater(setting.snoozed_until, utcnow() + timedelta(days=6))
+        resp = self.client.get(reverse('app_settings'))
+        self.assertContains(resp, 'Snoozed until')
+
+    def test_expired_snooze_shows_banner_again(self):
+        self.Setting.objects.create(user=self.user, scale=self.scale,
+                                    snoozed_until=utcnow() - timedelta(minutes=1))
+        self.assertTrue(self._banner())
+
+    def test_mute_and_unmute(self):
+        self.client.post(self.url, {'action': 'mute'})
+        self.assertFalse(self._banner())
+        self.assertContains(self.client.get(reverse('app_settings')), 'Warnings off')
+        self.assertNotContains(self.client.get(reverse('index')), 'class="alert')
+        self.client.post(self.url, {'action': 'unmute'})
+        self.assertTrue(self._banner())
+
+    def test_setting_is_per_user(self):
+        self.client.post(self.url, {'action': 'mute'})
+        self.client.force_login(self.other)
+        self.assertTrue(self._banner())
+
+    def test_unknown_action_and_foreign_scale(self):
+        self.assertEqual(self.client.post(self.url, {'action': 'nope'}).status_code, 400)
+        stranger = make_user(username='stranger')
+        self.client.force_login(stranger)
+        self.assertEqual(self.client.post(self.url, {'action': 'mute'}).status_code, 403)
+        self.assertFalse(self.Setting.objects.filter(user=stranger).exists())
+
+    def test_unsafe_next_falls_back_to_app(self):
+        resp = self.client.post(self.url, {'action': 'snooze', 'next': 'https://evil.example/'})
+        self.assertRedirects(resp, reverse('app'), fetch_redirect_response=False)
+
+    def test_get_not_allowed(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)

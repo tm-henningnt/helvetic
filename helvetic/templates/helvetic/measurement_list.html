@@ -1,6 +1,6 @@
 {% extends "helvetic/base.html" %}
 {# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
-{% block title %}Measurements · helvetic{% endblock %}
+{% block title %}Measurements · optim{% endblock %}
 {% block heading %}Measurements{% endblock %}
 {% block sky_meta %}{% if total_count %}<p class="sky-meta">{{ total_count }} reading{{ total_count|pluralize }}</p>{% endif %}{% endblock %}
 {% block sky_actions %}{% if total_count %}<div class="sky-actions"><a class="sky-btn" href="{% url 'measurement_export' %}">Export CSV</a></div>{% endif %}{% endblock %}
@@ -25,7 +25,7 @@
         <td class="when"><time datetime="{{ m.when|date:'c' }}"><b>{{ m.when|date:"D j M Y" }}</b><span>{{ m.when|time:"H:i" }}</span></time></td>
         <td class="num kg-cell">{{ m.weight_kg|floatformat:1 }}</td>
         <td class="num soft hide-narrow">{% if m.trend_kg is not None %}{{ m.trend_kg|floatformat:1 }}{% endif %}</td>
-        <td class="num fat-cell">{% if m.body_fat is not None %}{{ m.body_fat|floatformat:1 }}{% else %}<span class="soft">–</span>{% endif %}</td>
+        <td class="num fat-cell">{% if m.body_fat %}{{ m.body_fat|floatformat:1 }}{% else %}<span class="soft">–</span>{% endif %}</td>
         <td class="hide-narrow soft">{{ m.scale.ssid|default:m.scale.hw_address }}</td>
       </tr>
       {% endfor %}

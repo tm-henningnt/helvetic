@@ -1,6 +1,8 @@
 /* helvetic desktop pages. The same Meteogram world as the phone app:
    a navy field over a flat ground, hairline rules, tabular figures. */
 
+@view-transition { navigation: auto; }
+
 :root {
   --navy: #13243A;
   --navy-ink: #0B1626;
@@ -884,28 +886,61 @@ p, h1, h2, h3, dl, dd, figure { margin: 0; }
 .field input[type="date"] { min-width: 0; }
 .field input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
 
-.field input[type="file"] {
-  width: 100%;
-  padding: 7px;
-  font: inherit;
-  font-size: 15px;
-  color: var(--ink);
-  border: 1px dashed var(--input-rule);
+/* Drawn file control. The real input covers the area, so a click,
+   a tap or a dropped file reaches it, and it keeps keyboard focus. */
+.file-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 1.5px dashed var(--input-rule);
   border-radius: 10px;
+  cursor: pointer;
 }
 
-.field input[type="file"]::file-selector-button {
-  margin-right: 12px;
-  min-height: 34px;
+.file-drop:hover { background: var(--band); }
+
+.file-drop input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-drop:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.file-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   padding: 0 14px;
-  font: inherit;
   font-size: 14px;
   font-weight: 650;
   color: var(--ink);
-  background: transparent;
   border: 1px solid var(--input-rule);
   border-radius: 8px;
-  cursor: pointer;
+}
+
+.file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.field.has-error .file-drop { border-color: var(--error); }
+
+.field .field-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 
 .field.has-error input,
@@ -1286,3 +1321,160 @@ html:has(.login-page) { background: var(--navy); }
 }
 
 .goal-chevron { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The navy field stays in place between pages. */
+.top { view-transition-name: top; }
+
+/* Scrollbars in the world's colours. */
+html {
+  scrollbar-color: var(--input-rule) var(--ground);
+}
+
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--ground); }
+::-webkit-scrollbar-thumb {
+  background: var(--seg-rule);
+  border: 3px solid var(--ground);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--input-rule); }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Colour and light. The navy field is a pre-dawn sky: deep navy that
+   lifts to blue, with a warm glow on the horizon and an isobar texture.
+   The trend keeps red; the warm glow leads into it.
+   ------------------------------------------------------------------ */
+
+:root {
+  --warm: #F08A5D;
+  --sky-grad:
+    radial-gradient(55% 170% at 100% 130%, rgba(240, 138, 93, 0.66) 0%, rgba(216, 59, 45, 0.26) 34%, transparent 64%),
+    linear-gradient(172deg, #0B1830 0%, #13243A 36%, #284E8C 100%);
+  --btn-grad: linear-gradient(135deg, #13243A 0%, #2B4F86 100%);
+  --rule-grad: linear-gradient(90deg, var(--ink) 0%, var(--fat) 100%);
+  --ground-grad: linear-gradient(180deg, #F4F8FC 0%, #FFFFFF 220px);
+  --fill-top: rgba(216, 59, 45, 0.2);
+  --fat-top: #3D7FD9;
+  --fat-bottom: #9CC3F5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sky-grad:
+      radial-gradient(55% 170% at 100% 130%, rgba(240, 138, 93, 0.5) 0%, rgba(255, 107, 94, 0.2) 34%, transparent 64%),
+      linear-gradient(172deg, #0A1426 0%, #182F50 46%, #2B4E86 100%);
+    --btn-grad: linear-gradient(135deg, #1D3656 0%, #3A64A6 100%);
+    --ground-grad: linear-gradient(180deg, #0D1828 0%, #080F1A 240px);
+    --fill-top: rgba(255, 107, 94, 0.24);
+    --fat-top: #5B9BEF;
+    --fat-bottom: #2A4F86;
+  }
+}
+
+.top {
+  position: relative;
+  isolation: isolate;
+  background: var(--sky-grad);
+}
+
+.top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../art/texture.webp") right 35% / cover no-repeat;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+/* The ground tint runs the full width under the navy field. */
+/* 100vw includes a classic scrollbar, so clip the sideways overflow. */
+body:not(.login-page) { overflow-x: clip; }
+body:not(.login-page) main { position: relative; isolation: isolate; }
+body:not(.login-page) main::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  height: 260px;
+  transform: translateX(-50%);
+  background: var(--ground-grad);
+  pointer-events: none;
+}
+
+.stop-warm { stop-color: var(--warm); }
+.stop-curve { stop-color: var(--curve); }
+.stop-fill-top { stop-color: var(--fill-top); }
+.stop-fill-bottom { stop-color: var(--curve); stop-opacity: 0; }
+.stop-fat-top { stop-color: var(--fat-top); }
+.stop-fat-bottom { stop-color: var(--fat-bottom); }
+
+.meteogram .curve { stroke: url(#trend-stroke); }
+.area { fill: url(#trend-fill); }
+.meteogram .fat { fill: url(#fat-fill); opacity: 1; }
+.today-halo { fill: var(--curve); opacity: 0.18; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .area { animation: rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .today-halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: halo 2.4s ease-in-out 1s 2 both;
+  }
+}
+
+@keyframes rise { from { opacity: 0; } to { opacity: 1; } }
+@keyframes halo {
+  0%, 100% { transform: scale(0.85); opacity: 0.22; }
+  50% { transform: scale(1.25); opacity: 0.06; }
+}
+
+.btn.is-primary { background: var(--btn-grad); border-color: transparent; }
+
+.goal {
+  border-top: 0;
+  background: var(--rule-grad) top left / 100% 2px no-repeat;
+}
+
+/* Sign-in: the hero illustration fills the right side on wide screens
+   and the top of the screen on narrow ones. */
+.login-page {
+  min-height: 100vh;
+  background: url("../art/hero.jpg") center bottom / cover no-repeat, var(--navy-ink);
+}
+
+html:has(.login-page) { background: var(--navy-ink); }
+
+@media (min-width: 900px) {
+  .login-page {
+    background:
+      /* The image is 2:3, so at full height it is 66.7vh wide. The fade
+         starts at its left edge and ends a third of the way in. */
+      linear-gradient(90deg, var(--navy-ink) calc(100% - 66.7vh), rgba(11, 22, 38, 0) calc(100% - 44vh)),
+      url("../art/hero.jpg") right center / auto 100% no-repeat,
+      var(--navy-ink);
+  }
+  .login { margin-left: max(8vw, 40px); padding-top: 18vh; }
+}
+
+.empty-art {
+  display: block;
+  width: 200px;
+  height: auto;
+  margin-bottom: 18px;
+}
+
+.empty-art-dark { display: none; }
+
+@media (prefers-color-scheme: dark) {
+  .empty-art { display: none; }
+  .empty-art-dark { display: block; }
+}

@@ -1,6 +1,6 @@
 {% extends "helvetic/base.html" %}
 {# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
-{% block title %}Import · Measurements · helvetic{% endblock %}
+{% block title %}Import · Measurements · optim{% endblock %}
 {% block heading %}Measurements{% endblock %}
 {% block sky_meta %}<p class="sky-meta">Add readings from a CSV file.</p>{% endblock %}
 {% block subnav %}{% include "helvetic/_measure_subnav.html" %}{% endblock %}
@@ -16,7 +16,15 @@
     {% if not form.scale.field.queryset %}<p class="hint form-note">You own no scale to import into. <a href="{% url 'register_index' %}">Register an Aria</a> first.</p>{% endif %}
     {% include "helvetic/_field.html" with field=form.format %}
     {% include "helvetic/_field.html" with field=form.fitbit_weight_unit field_id="fitbit-unit-group" %}
-    {% include "helvetic/_field.html" with field=form.file %}
+    <div class="field{% if form.file.errors %} has-error{% endif %}">
+      <span class="field-label" id="file-label">{{ form.file.label }}</span>
+      <label class="file-drop" for="{{ form.file.id_for_label }}">
+        <input type="file" name="{{ form.file.html_name }}" id="{{ form.file.id_for_label }}" accept=".csv,text/csv" required aria-labelledby="file-label"{% if form.file.errors %} aria-invalid="true" aria-describedby="{{ form.file.auto_id }}-error"{% endif %}>
+        <span class="file-button" aria-hidden="true">Choose CSV file</span>
+        <span class="file-name" id="file-name">No file selected</span>
+      </label>
+      {% if form.file.errors %}<p class="field-error" id="{{ form.file.auto_id }}-error">{{ form.file.errors|join:" " }}</p>{% endif %}
+    </div>
     <div class="actions">
       <button type="submit" class="btn is-primary" id="import-btn">Import</button>
       <a href="{% url 'measurement_list' %}" class="btn">Cancel</a>
@@ -50,6 +58,15 @@
   if (formatSel && unitGroup) {
     formatSel.addEventListener('change', function () { keepUnit = false; toggleUnit(); });
     toggleUnit();
+  }
+
+  // Show the chosen file name in the drawn file control.
+  var fileInput = document.getElementById('{{ form.file.id_for_label }}');
+  var fileName = document.getElementById('file-name');
+  if (fileInput && fileName) {
+    fileInput.addEventListener('change', function () {
+      fileName.textContent = fileInput.files.length ? fileInput.files[0].name : 'No file selected';
+    });
   }
 
   form.addEventListener('submit', function () {

@@ -69,5 +69,5 @@ class MeasurementDataView(LoginRequiredMixin, View):
     for m in reversed(list(qs)):
       labels.append(m['when'].strftime('%Y-%m-%d'))
       weight.append(round(m['weight'] / 1000, 3))
-      body_fat.append(float(m['body_fat']) if m['body_fat'] is not None else None)
+      body_fat.append(float(m['body_fat']) if m['body_fat'] else None)
     return JsonResponse({'labels': labels, 'weight': weight, 'body_fat': body_fat})

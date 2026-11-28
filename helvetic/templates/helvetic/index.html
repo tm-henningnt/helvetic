@@ -1,6 +1,7 @@
 {% extends "helvetic/base.html" %}
+{% load static %}
 {# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
-{% block title %}{% if latest %}{{ latest.weight|floatformat:1 }} kg · {% endif %}Overview · helvetic{% endblock %}
+{% block title %}{% if latest %}{{ latest.weight|floatformat:1 }} kg · {% endif %}Overview · optim{% endblock %}
 
 {% block sky %}
 <div class="sky wrap">
@@ -68,6 +69,7 @@
     </section>
     {% else %}
     <section class="empty">
+      <img class="empty-art" src="{% static 'helvetic/art/empty.png' %}" alt="" width="220" height="220"><img class="empty-art empty-art-dark" src="{% static 'helvetic/art/empty-dark.png' %}" alt="" width="220" height="220">
       <h2>Step on the scale</h2>
       <p>Your readings show here after the Aria uploads them. That takes about a minute.</p>
       {% if not profile %}

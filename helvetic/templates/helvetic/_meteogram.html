@@ -1,6 +1,11 @@
 {# The trend chart from helvetic.trend.build_chart. Needs chart, change_text, change_since, in_range_count, range_text. #}
 <figure class="meteogram{% if wide %} meteogram-wide{% endif %}">
   <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="{{ chart.summary|default:'No weigh-ins in this range.' }}">
+    <defs>
+      <linearGradient id="trend-stroke" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="360" y2="0"><stop offset="0" class="stop-warm"/><stop offset="1" class="stop-curve"/></linearGradient>
+      <linearGradient id="trend-fill" x1="0" y1="0" x2="0" y2="0.4"><stop offset="0" class="stop-fill-top"/><stop offset="1" class="stop-fill-bottom"/></linearGradient>
+      <linearGradient id="fat-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="stop-fat-top"/><stop offset="1" class="stop-fat-bottom"/></linearGradient>
+    </defs>
     {% for x, w in chart.bands %}<rect class="band" x="{{ x }}" y="0" width="{{ w }}" height="{{ chart.fat_bottom }}"/>{% endfor %}
     <line class="baseline" x1="30" x2="{{ chart.width }}" y1="{{ chart.fat_bottom }}" y2="{{ chart.fat_bottom }}"/>
     {% for y, label in chart.gridlines %}<line class="grid" x1="30" x2="{{ chart.width }}" y1="{{ y }}" y2="{{ y }}"/>{% endfor %}
@@ -9,10 +14,12 @@
     {% if chart.goal_y %}<line class="goal-line" x1="30" x2="{{ chart.width }}" y1="{{ chart.goal_y }}" y2="{{ chart.goal_y }}"/>{% endif %}
     {% for x, y, h in chart.fat_bars %}<rect class="fat" x="{{ x }}" y="{{ y }}" width="{{ chart.fat_bar_width }}" height="{{ h }}"/>{% endfor %}
     {% for x, y in chart.dots %}<circle class="dot" cx="{{ x }}" cy="{{ y }}" r="2.6"/>{% endfor %}
+    {% for d in chart.areas %}<path class="area" d="{{ d }}"/>{% endfor %}
     {% for d in chart.paths %}<path class="curve" d="{{ d }}" pathLength="1"/>{% endfor %}
     {% if chart.forecast_path %}<path class="forecast" d="{{ chart.forecast_path }}"/>{% endif %}
     {% if chart.eta_point %}<circle class="eta" cx="{{ chart.eta_point.0 }}" cy="{{ chart.eta_point.1 }}" r="4.5"/>{% endif %}
     {% if chart.base %}<circle class="base" cx="{{ chart.base.0 }}" cy="{{ chart.base.1 }}" r="4"/>{% endif %}
+    {% if chart.today %}<circle class="today-halo" cx="{{ chart.today.0 }}" cy="{{ chart.today.1 }}" r="11"/>{% endif %}
     {% if chart.today %}<circle class="today" cx="{{ chart.today.0 }}" cy="{{ chart.today.1 }}" r="5"/>{% endif %}
     {% for y, label in chart.gridlines %}<text class="axis" x="0" y="{{ y }}" dy="4">{{ label }}</text>{% endfor %}
     {% if chart.now_x %}<text class="axis axis-mark" x="{{ chart.now_x }}" y="10" text-anchor="middle">Today</text>{% endif %}

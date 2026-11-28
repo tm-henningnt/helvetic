@@ -1,6 +1,6 @@
 {
-  "name": "helvetic",
-  "short_name": "helvetic",
+  "name": "optim",
+  "short_name": "optim",
   "description": "Weigh-ins from the Aria scale.",
   "start_url": "/app/",
   "scope": "/app/",

@@ -132,7 +132,8 @@ class ScaleUploadView(View):
 				scale=scale,
 				when=now - timedelta(seconds=scale_now - ts),
 				weight=weight,
-				body_fat=Decimal(fat) / 1000,
+				# The scale sends 0 when it cannot measure body fat.
+				body_fat=Decimal(fat) / 1000 if fat else None,
 			)
 			for _, _, weight, ts, uid, fat, _, _ in readings
 		])

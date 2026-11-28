@@ -1,8 +1,10 @@
-# helvetic
+# optim
 
-*helvetic* replaces the FitBit cloud service for the Aria Wi-Fi Smart Scale. It intercepts the scale's HTTP traffic locally, stores weight and body-fat measurements in a SQLite database, and provides a web UI for viewing data, managing users, and exporting/importing history.
+*optim* replaces the FitBit cloud service for the Aria Wi-Fi Smart Scale. It intercepts the scale's HTTP traffic locally, stores weight and body-fat measurements in a SQLite database, and provides a web UI for viewing data, managing users, and exporting/importing history.
 
-Helvetic implements the original Wi-Fi Aria protocol v3. The project protocol notes record testing on firmware 35. Aria 2 and Aria Air compatibility has not been verified.
+The repository, the Django app, and the Docker image use the name `helvetic`. The web UI and the phone app show the name optim.
+
+The server implements the original Wi-Fi Aria protocol v3. The project protocol notes record testing on firmware 35. Aria 2 and Aria Air compatibility has not been verified.
 
 ---
 

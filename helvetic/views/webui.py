@@ -52,7 +52,8 @@ def user_points(user):
           .order_by('when', 'pk')
           .values_list('when', 'weight', 'body_fat'))
   return trend.smooth(
-    (when, weight / 1000, float(fat) if fat is not None else None)
+    # A stored 0 means that the scale did not measure body fat.
+    (when, weight / 1000, float(fat) if fat else None)
     for when, weight, fat in rows
   )
 

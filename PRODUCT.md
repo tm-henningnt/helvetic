@@ -58,7 +58,7 @@ Constraints:
 
 ## Brand Commitments
 
-The product name is `helvetic`, written in lowercase. The home-screen icon is the owner's bathroom-scale icon set in `helvetic/static/helvetic/app/icon-*.png`. DESIGN.md holds the palette.
+The product name is `optim`, written in lowercase. The name continues a font joke. The Aria scale is Arial without the last letter, and the original name `helvetic` was Helvetica without the last letter. `optim` is Optima without the last letter. Optima is the typeface known for balance, and the name also points at goals. The repository, the Django app, and the Docker image keep the name `helvetic`. The home-screen icon is the generated scale-and-trend icon set in `helvetic/static/helvetic/app/icon-*.png`. DESIGN.md holds the palette.
 
 ## Evidence on Hand
 

@@ -147,6 +147,8 @@ class Chart:
   gridlines: list = field(default_factory=list)
   dots: list = field(default_factory=list)
   paths: list = field(default_factory=list)
+  # Closed paths under each trend segment, for the gradient fill.
+  areas: list = field(default_factory=list)
   fat_bars: list = field(default_factory=list)
   fat_bar_width: float = 4
   fat_range: tuple | None = None
@@ -297,7 +299,10 @@ def build_chart(points, t0, t1, tz, base_when=None, forecast=None):
       kept = p.when
     if len(coords) == 1:
       continue
-    chart.paths.append(smooth_path(coords))
+    path = smooth_path(coords)
+    chart.paths.append(path)
+    chart.areas.append(
+      f'{path} L{coords[-1][0]} {PLOT_BOTTOM} L{coords[0][0]} {PLOT_BOTTOM} Z')
 
   chart.today = (_x(last.when, t0, t1), y(last.trend))
   base = next((p for p in visible if p.when == base_when), None)

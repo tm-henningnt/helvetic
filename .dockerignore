@@ -18,6 +18,10 @@
 !helvetic/static/helvetic/app/icon-*.png
 !helvetic/static/helvetic/site/
 !helvetic/static/helvetic/site/site.css
+!helvetic/static/helvetic/art/
+!helvetic/static/helvetic/art/*.png
+!helvetic/static/helvetic/art/*.jpg
+!helvetic/static/helvetic/art/*.webp
 helvetic/tests.py
 helvetic/tests_site.py
 helv_test/helv_test/test_settings.py

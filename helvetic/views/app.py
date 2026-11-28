@@ -16,6 +16,7 @@ from django.views.generic import TemplateView, View
 from .. import projection, trend
 from ..forms import AppNameForm, GoalForm, ManualWeighInForm
 from ..models import Goal, Measurement, UserProfile
+from .webui import user_points
 
 HISTORY_PAGE = 60
 
@@ -34,14 +35,7 @@ def _display_name(user, profile):
 
 
 def _points(user):
-  rows = (Measurement.objects
-          .filter(user=user)
-          .order_by('when', 'pk')
-          .values_list('when', 'weight', 'body_fat'))
-  return trend.smooth(
-    (when, weight / 1000, float(fat) if fat is not None else None)
-    for when, weight, fat in rows
-  )
+  return user_points(user)
 
 
 class AppLoginView(LoginView):

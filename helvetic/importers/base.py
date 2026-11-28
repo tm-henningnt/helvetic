@@ -58,6 +58,7 @@ class CsvImporter(abc.ABC):
             fat = Decimal(value)
             if not fat.is_finite() or not 0 <= fat <= 100:
                 raise InvalidOperation
-            return fat.quantize(Decimal('0.001'))
+            # Fitbit and the scale use 0 for 'not measured'.
+            return fat.quantize(Decimal('0.001')) if fat else None
         except InvalidOperation as error:
             raise CsvParseError(f'Row {row}: bad body fat: {value!r}') from error

@@ -257,6 +257,16 @@ class ScaleUploadViewTest(TestCase):
         self.assertEqual([u['user_id'] for u in parse_response(response.content)['users']],
                          [self.owner.pk])
 
+    def test_zero_body_fat_is_stored_as_none(self):
+        body = build_upload_body(self.MAC, self.AUTH, measurements=[
+            {'weight': 70000, 'fat1': 0},
+            {'weight': 71000, 'fat1': 20500},
+        ])
+        self.assertEqual(self._post(body).status_code, 200)
+        fats = dict(Measurement.objects.values_list('weight', 'body_fat'))
+        self.assertIsNone(fats[70000])
+        self.assertEqual(fats[71000], Decimal('20.5'))
+
     def test_unknown_scale_returns_400(self):
         body = build_upload_body('FFFFFFFFFFFF', self.AUTH)
         resp = self._post(body)
@@ -1601,6 +1611,8 @@ class TrendSmoothingTest(TestCase):
         points = trend_mod.smooth(readings)
         chart = trend_mod.build_chart(points, points[0].when, points[-1].when, timezone.utc)
         self.assertEqual(len(chart.paths), 2)
+        self.assertEqual(len(chart.areas), 2)
+        self.assertTrue(all(a.endswith('Z') for a in chart.areas))
         self.assertEqual(len(chart.dots), 5)
 
     def test_chart_body_fat_bars_only_for_readings_with_fat(self):
@@ -2151,3 +2163,19 @@ class AppAddWeighInViewTest(TestCase):
         resp = self.client.get(self.url, {'added': m.pk})
         self.assertContains(resp, 'Added 81.4 kg on Mon 5 Jan 2026.')
         self.assertContains(resp, 'value="2026-01-04T07:30"')
+
+
+class ZeroBodyFatTest(TestCase):
+
+    def test_importer_treats_zero_as_missing(self):
+        from .importers.base import CsvImporter
+        self.assertIsNone(CsvImporter._body_fat('0', 1))
+        self.assertIsNone(CsvImporter._body_fat('0.0', 1))
+        self.assertEqual(CsvImporter._body_fat('21.5', 1), Decimal('21.500'))
+
+    def test_points_treat_stored_zero_as_missing(self):
+        from .views.webui import user_points
+        user = make_user()
+        scale = make_scale(user)
+        Measurement.objects.create(user=user, scale=scale, when=utcnow(), weight=70000, body_fat=Decimal('0'))
+        self.assertIsNone(user_points(user)[0].body_fat)

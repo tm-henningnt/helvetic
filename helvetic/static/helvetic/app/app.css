@@ -91,9 +91,12 @@ p, h1, h2, h3 { margin: 0; }
 
 /* App shell: the header and the tab bar stay fixed. Only the sheet scrolls. */
 
+/* Pin the shell to the screen edges. On an iPhone home-screen app with a
+   translucent status bar, 100dvh leaves out the status bar height. */
 body.shell {
-  height: 100vh;
-  height: 100dvh;
+  position: fixed;
+  inset: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -655,7 +658,8 @@ body.shell {
 .tabbar {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding-bottom: env(safe-area-inset-bottom);
+  /* iOS tab bars sit their labels partly in the home-indicator area. */
+  padding-bottom: max(env(safe-area-inset-bottom) - 12px, 4px);
   background: var(--ground);
   border-top: 1px solid var(--rule);
 }
@@ -667,8 +671,9 @@ body.shell {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 54px;
-  font-size: 11px;
+  min-height: 49px;
+  padding-top: 3px;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--ink-soft);
   text-decoration: none;
@@ -780,3 +785,131 @@ html:has(.login-page) { background: var(--navy); }
 .field input[type="number"] { -moz-appearance: textfield; }
 .field input::-webkit-inner-spin-button,
 .field input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Scrollbars in the world's colours. */
+.sheet, html { scrollbar-color: var(--seg-rule) var(--ground); }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Colour and light. The header field is a pre-dawn sky: deep navy that
+   lifts to blue, with a warm glow on the horizon and an isobar texture.
+   The trend keeps red; the warm glow leads into it.
+   ------------------------------------------------------------------ */
+
+:root {
+  --warm: #F08A5D;
+  --sky-grad:
+    radial-gradient(80% 150% at 100% 125%, rgba(240, 138, 93, 0.7) 0%, rgba(216, 59, 45, 0.28) 34%, transparent 64%),
+    linear-gradient(168deg, #0B1830 0%, #13243A 38%, #284E8C 100%);
+  --btn-grad: linear-gradient(135deg, #13243A 0%, #2B4F86 100%);
+  --rule-grad: linear-gradient(90deg, var(--ink) 0%, var(--fat) 100%);
+  --ground-grad: linear-gradient(180deg, #F4F8FC 0%, #FFFFFF 140px);
+  --fill-top: rgba(216, 59, 45, 0.22);
+  --fat-top: #3D7FD9;
+  --fat-bottom: #9CC3F5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sky-grad:
+      radial-gradient(80% 150% at 100% 125%, rgba(240, 138, 93, 0.55) 0%, rgba(255, 107, 94, 0.22) 34%, transparent 64%),
+      linear-gradient(168deg, #0A1426 0%, #182F50 48%, #2B4E86 100%);
+    --btn-grad: linear-gradient(135deg, #1D3656 0%, #3A64A6 100%);
+    --ground-grad: linear-gradient(180deg, #0D1828 0%, #080F1A 160px);
+    --fill-top: rgba(255, 107, 94, 0.26);
+    --fat-top: #5B9BEF;
+    --fat-bottom: #2A4F86;
+  }
+}
+
+.sky {
+  position: relative;
+  isolation: isolate;
+  background: var(--sky-grad);
+}
+
+/* Isobar texture over the sky. */
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../art/texture.webp") right 30% / cover no-repeat;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.sheet { background: var(--ground-grad); }
+
+.stop-warm { stop-color: var(--warm); }
+.stop-curve { stop-color: var(--curve); }
+.stop-fill-top { stop-color: var(--fill-top); }
+.stop-fill-bottom { stop-color: var(--curve); stop-opacity: 0; }
+.stop-fat-top { stop-color: var(--fat-top); }
+.stop-fat-bottom { stop-color: var(--fat-bottom); }
+
+.meteogram .curve { stroke: url(#trend-stroke); }
+.area { fill: url(#trend-fill); }
+.meteogram .fat { fill: url(#fat-fill); opacity: 1; }
+.today-halo { fill: var(--curve); opacity: 0.18; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .area { animation: rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .today-halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: halo 2.4s ease-in-out 1s 2 both;
+  }
+}
+
+@keyframes rise { from { opacity: 0; } to { opacity: 1; } }
+@keyframes halo {
+  0%, 100% { transform: scale(0.85); opacity: 0.22; }
+  50% { transform: scale(1.25); opacity: 0.06; }
+}
+
+.btn-primary { background: var(--btn-grad); }
+
+.range-menu a[aria-current="page"] { background: var(--btn-grad); }
+
+.goal {
+  border-top: 0;
+  background: var(--rule-grad) top left / 100% 2px no-repeat;
+}
+
+.tabbar a[aria-current="page"]::before {
+  background: linear-gradient(90deg, var(--fat) 0%, var(--tab-on) 100%);
+}
+
+.notice { background: linear-gradient(90deg, var(--band) 0%, transparent 140%); }
+
+/* Sign-in: the hero illustration fills the top of the screen. */
+.login-page {
+  /* The illustration's scale and glow sit low in the image, so it is
+     anchored to the bottom and the form floats in the sky above it. */
+  background: url("../art/hero.jpg") center bottom / cover no-repeat, var(--navy-ink);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+html:has(.login-page) { background: var(--navy-ink); }
+
+/* Empty states carry a small illustration. */
+.empty-art {
+  display: block;
+  width: min(220px, 60%);
+  height: auto;
+  margin: 4px auto 18px;
+}
+
+.empty-art-dark { display: none; }
+
+@media (prefers-color-scheme: dark) {
+  .empty-art { display: none; }
+  .empty-art-dark { display: block; }
+}

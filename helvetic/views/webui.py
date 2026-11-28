@@ -329,6 +329,7 @@ class MeasurementImportView(LoginRequiredMixin, View):
           when=row['when'],
           weight=row['weight_grams'],
           body_fat=row['body_fat'],
+          source=Measurement.IMPORT,
         ))
       Measurement.objects.bulk_create(new_objs)
     skipped = len(rows) - len(new_objs)

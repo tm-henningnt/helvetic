@@ -186,7 +186,9 @@ class AppHistoryView(AppMixin, TemplateView):
   def get_context_data(self, **kwargs):
     ctx = super().get_context_data(**kwargs)
     tz = timezone.get_current_timezone()
-    history = list(reversed(_points(self.request.user)))
+    history = list(Measurement.objects
+                   .filter(user=self.request.user)
+                   .order_by('-when', '-pk'))
     try:
       limit = max(HISTORY_PAGE, int(self.request.GET.get('limit', HISTORY_PAGE)))
     except ValueError:
@@ -239,6 +241,7 @@ class AppAddWeighInView(AppMixin, View):
       when=d['when'],
       weight=int(d['weight'] * 1000),
       body_fat=d['body_fat'],
+      source=Measurement.MANUAL,
     )
     target = 'app_add' if 'another' in request.POST else 'app_history'
     return redirect(f'{reverse_lazy(target)}?added={m.pk}')

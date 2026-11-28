@@ -240,6 +240,22 @@ class Measurement(models.Model):
 
 	when = models.DateTimeField()
 
+	SCALE = 'scale'
+	MANUAL = 'manual'
+	IMPORT = 'import'
+	SOURCE_CHOICES = (
+		(SCALE, 'Scale'),
+		(MANUAL, 'Manual'),
+		(IMPORT, 'Imported'),
+	)
+
+	source = models.CharField(
+		max_length=6,
+		choices=SOURCE_CHOICES,
+		default=SCALE,
+		help_text='Where the reading came from. Only manual readings can be edited.'
+	)
+
 	weight = models.PositiveIntegerField(
 		help_text='Weight measured, in grams.'
 	)
@@ -254,6 +270,10 @@ class Measurement(models.Model):
 	@property
 	def weight_kg(self):
 		return round(self.weight / 1000, 3)
+
+	@property
+	def editable(self):
+		return self.source == self.MANUAL
 
 def _generate_auth_expiry():
 	"""

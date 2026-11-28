@@ -73,7 +73,7 @@ class ScaleConfigForm(forms.ModelForm):
 
 
 class MeasurementImportForm(forms.Form):
-  scale = forms.ModelChoiceField(queryset=Scale.objects.none(), label='Target scale')
+  scale = forms.ModelChoiceField(queryset=Scale.objects.none(), label='Assigned to')
   format = forms.ChoiceField(choices=[], label='File format')
   file = forms.FileField(label='CSV file')
   fitbit_weight_unit = forms.ChoiceField(
@@ -232,19 +232,32 @@ class ManualWeighInForm(forms.Form):
     required=False,
     widget=forms.NumberInput(attrs={'inputmode': 'decimal', 'step': '0.1'}),
   )
-  scale = forms.ModelChoiceField(queryset=Scale.objects.none(), empty_label=None)
+  scale = forms.ModelChoiceField(queryset=Scale.objects.none(), empty_label=None, label='Assigned to')
 
-  def __init__(self, *args, user, **kwargs):
+  def __init__(self, *args, user, instance=None, **kwargs):
+    bound = bool(args and args[0] is not None) or kwargs.get('data') is not None
+    if instance is not None and 'initial' not in kwargs and not bound:
+      kwargs['initial'] = {
+        'when': timezone.localtime(instance.when).replace(second=0, microsecond=0),
+        'weight': round(instance.weight / 1000, 1),
+        'body_fat': round(instance.body_fat, 1) if instance.body_fat else None,
+        'scale': instance.scale_id,
+      }
     super().__init__(*args, **kwargs)
     self.user = user
+    self.instance = instance
     self.fields['scale'].queryset = (
       Scale.objects.filter(models.Q(owner=user) | models.Q(users__user=user))
       .distinct().order_by('pk'))
+    self.fields['scale'].label_from_instance = lambda scale: scale.ssid or scale.hw_address
 
   def clean_when(self):
     when = self.cleaned_data['when']
     if when > timezone.now() + timedelta(minutes=5):
       raise forms.ValidationError('Enter a time that is not in the future.')
-    if Measurement.objects.filter(user=self.user, when=when).exists():
+    others = Measurement.objects.filter(user=self.user, when=when)
+    if self.instance is not None:
+      others = others.exclude(pk=self.instance.pk)
+    if others.exists():
       raise forms.ValidationError('You already have a weigh-in at this time.')
     return when

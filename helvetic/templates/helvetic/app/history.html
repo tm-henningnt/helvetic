@@ -13,8 +13,16 @@
 </header>
 
 <main class="sheet">
-  {% if added %}<p class="notice" role="status">Added {{ added.weight_kg|floatformat:1 }} kg on {{ added.when|date:"D j M Y" }}.</p>{% endif %}
-  {% if total_count %}<p class="count-line">{{ total_count }} reading{{ total_count|pluralize }}</p>{% endif %}
+  {% include "helvetic/app/_messages.html" %}
+  {% if added %}<p class="notice" role="status">Added {{ added.weight_kg|floatformat:1 }}&nbsp;kg on {{ added.when|date:"D j M Y" }}.</p>{% endif %}
+  {% if total_count %}
+  <p class="count-line">
+    <span>{{ total_count }} reading{{ total_count|pluralize }}</span>
+    <span class="source-key">{% include "helvetic/_source_icon.html" with source="scale" %}Scale</span>
+    <span class="source-key">{% include "helvetic/_source_icon.html" with source="manual" %}Manual</span>
+    <span class="source-key">{% include "helvetic/_source_icon.html" with source="import" %}Imported</span>
+  </p>
+  {% endif %}
   {% if not months %}
   <p class="quiet">No weigh-ins yet.</p>
   {% else %}
@@ -22,11 +30,15 @@
     {% for month, readings in months %}
     <h2>{{ month }}</h2>
     <ol>
-      {% for p in readings %}
-      <li{% if added and p.when == added.when %} class="is-new"{% endif %}>
-        <time datetime="{{ p.when|date:'c' }}"><b>{{ p.when|date:"D j" }}</b> {{ p.when|time:"H:i" }}</time>
-        <span class="row-fat">{% if p.body_fat is not None %}{{ p.body_fat|floatformat:1 }}&nbsp;%{% endif %}</span>
-        <span class="row-kg">{{ p.weight|floatformat:1 }}</span>
+      {% for m in readings %}
+      <li{% if added and m.pk == added.pk %} class="is-new"{% endif %}>
+        <a href="{% url 'app_reading' m.pk %}">
+          <time datetime="{{ m.when|date:'c' }}"><b>{{ m.when|date:"D j" }}</b> {{ m.when|time:"H:i" }}</time>
+          <span class="row-source" title="{{ m.get_source_display }}">{% include "helvetic/_source_icon.html" with source=m.source %}<span class="sr-only">{{ m.get_source_display }}</span></span>
+          <span class="row-fat">{% if m.body_fat %}{{ m.body_fat|floatformat:1 }}&nbsp;%{% endif %}</span>
+          <span class="row-kg">{{ m.weight_kg|floatformat:1 }}</span>
+          <svg class="row-chevron" width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5"/></svg>
+        </a>
       </li>
       {% endfor %}
     </ol>

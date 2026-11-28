@@ -1,0 +1,19 @@
+{% extends "helvetic/base.html" %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Delete weigh-in · Measurements · optim{% endblock %}
+{% block heading %}Delete weigh-in{% endblock %}
+
+{% block content %}
+<form method="post" class="form">
+  {% csrf_token %}
+  <p class="notice" role="alert">Delete this weigh-in? You cannot undo this.</p>
+  <dl class="facts">
+    <div><dt>Date and time</dt><dd>{{ m.when|date:"l j F Y, H:i" }}</dd></div>
+    <div><dt>Weight</dt><dd>{{ m.weight_kg|floatformat:1 }}&nbsp;kg</dd></div>
+    <div><dt>Body fat</dt><dd>{% if m.body_fat %}{{ m.body_fat|floatformat:1 }}&nbsp;%{% else %}Not measured{% endif %}</dd></div>
+    <div><dt>Source</dt><dd>{{ m.get_source_display }}</dd></div>
+    <div><dt>Assigned to</dt><dd>{{ m.scale.ssid|default:m.scale.hw_address }}</dd></div>
+  </dl>
+  <p class="actions"><a class="btn is-primary" href="{{ cancel_url }}">Keep it</a><button type="submit" class="btn">Delete weigh-in</button></p>
+</form>
+{% endblock %}

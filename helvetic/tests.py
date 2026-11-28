@@ -2144,7 +2144,7 @@ class AppAddWeighInViewTest(TestCase):
         self.client.post(self.url, {'when': '2026-01-05T07:30', 'weight': '81.4', 'scale': self.scale.pk})
         m = Measurement.objects.get(user=self.user)
         resp = self.client.get(reverse('app_history'), {'added': m.pk})
-        self.assertContains(resp, 'Added 81.4 kg on Mon 5 Jan 2026.')
+        self.assertContains(resp, 'Added 81.4&nbsp;kg on Mon 5 Jan 2026.')
         self.assertContains(resp, 'class="is-new"')
 
     def test_added_ignores_other_users_measurement(self):
@@ -2161,7 +2161,7 @@ class AppAddWeighInViewTest(TestCase):
         m = Measurement.objects.get(user=self.user)
         self.assertRedirects(resp, self.url + f'?added={m.pk}', fetch_redirect_response=False)
         resp = self.client.get(self.url, {'added': m.pk})
-        self.assertContains(resp, 'Added 81.4 kg on Mon 5 Jan 2026.')
+        self.assertContains(resp, 'Added 81.4&nbsp;kg on Mon 5 Jan 2026.')
         self.assertContains(resp, 'value="2026-01-04T07:30"')
 
 
@@ -2356,3 +2356,103 @@ class ScaleAlertSettingTest(TestCase):
 
     def test_get_not_allowed(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
+
+
+class ReadingSourceEditDeleteTest(TestCase):
+
+    def setUp(self):
+        self.user = make_user()
+        self.other = make_user(username='other')
+        self.scale = make_scale(self.user)
+        self.client.force_login(self.user)
+
+    def _m(self, source, user=None, grams=70000):
+        return Measurement.objects.create(user=user or self.user, scale=self.scale, when=utcnow(),
+                                          weight=grams, source=source)
+
+    def test_sources_are_set(self):
+        self.client.post(reverse('app_add'), {'when': '2026-01-05T07:30', 'weight': '80', 'scale': self.scale.pk})
+        self.assertEqual(Measurement.objects.get().source, Measurement.MANUAL)
+        body = build_upload_body(self.scale.hw_address, 'A' * 32, measurements=[{'weight': 71000}])
+        self.scale.auth_code = 'A' * 32
+        self.scale.save()
+        self.client.post(reverse('scaleapi_upload'), body, content_type='application/octet-stream',
+                         HTTP_HOST='aria.fitbit.com')
+        self.assertEqual(Measurement.objects.get(weight=71000).source, Measurement.SCALE)
+
+    def test_history_shows_source_and_links(self):
+        m = self._m(Measurement.MANUAL)
+        resp = self.client.get(reverse('app_history'))
+        self.assertContains(resp, reverse('app_reading', args=[m.pk]))
+        self.assertContains(resp, '<span class="sr-only">Manual</span>', html=True)
+
+    def test_detail_offers_edit_only_for_manual(self):
+        manual, scale = self._m(Measurement.MANUAL), self._m(Measurement.SCALE, grams=71000)
+        resp = self.client.get(reverse('app_reading', args=[manual.pk]))
+        self.assertContains(resp, 'Edit weigh-in')
+        resp = self.client.get(reverse('app_reading', args=[scale.pk]))
+        self.assertNotContains(resp, 'Edit weigh-in')
+        self.assertContains(resp, 'cannot be edited')
+        self.assertEqual(self.client.get(reverse('app_reading_edit', args=[scale.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse('measurement_edit', args=[scale.pk])).status_code, 404)
+
+    def test_edit_form_is_prefilled(self):
+        m = self._m(Measurement.MANUAL, grams=72400)
+        m.body_fat = Decimal('24.100')
+        m.save()
+        for name in ('app_reading_edit', 'measurement_edit'):
+            resp = self.client.get(reverse(name, args=[m.pk]))
+            self.assertContains(resp, 'value="72.4"', msg_prefix=name)
+            self.assertContains(resp, 'value="24.1"', msg_prefix=name)
+
+    def test_edit_manual(self):
+        m = self._m(Measurement.MANUAL)
+        resp = self.client.post(reverse('app_reading_edit', args=[m.pk]), {
+            'when': '2026-02-01T08:00', 'weight': '72.4', 'body_fat': '21.0', 'scale': self.scale.pk})
+        self.assertRedirects(resp, reverse('app_reading', args=[m.pk]), fetch_redirect_response=False)
+        m.refresh_from_db()
+        self.assertEqual(m.weight, 72400)
+        self.assertEqual(m.body_fat, Decimal('21.0'))
+
+    def test_edit_allows_keeping_own_time(self):
+        m = self._m(Measurement.MANUAL)
+        from django.utils import timezone as dj_tz
+        when = dj_tz.localtime(m.when).strftime('%Y-%m-%dT%H:%M')
+        m.when = m.when.replace(second=0, microsecond=0)
+        m.save()
+        resp = self.client.post(reverse('measurement_edit', args=[m.pk]), {
+            'when': when, 'weight': '71', 'scale': self.scale.pk})
+        self.assertEqual(resp.status_code, 302)
+
+    def test_delete_any_source_with_confirm(self):
+        for source in (Measurement.SCALE, Measurement.MANUAL, Measurement.IMPORT):
+            m = self._m(source)
+            resp = self.client.get(reverse('app_reading_delete', args=[m.pk]))
+            self.assertContains(resp, 'You cannot undo this')
+            self.assertTrue(Measurement.objects.filter(pk=m.pk).exists())
+            resp = self.client.post(reverse('app_reading_delete', args=[m.pk]), follow=True)
+            self.assertFalse(Measurement.objects.filter(pk=m.pk).exists())
+            self.assertContains(resp, 'Deleted the weigh-in')
+
+    def test_desktop_delete_and_list(self):
+        m = self._m(Measurement.IMPORT)
+        resp = self.client.get(reverse('measurement_list'))
+        self.assertContains(resp, 'Imported')
+        self.assertContains(resp, reverse('measurement_delete', args=[m.pk]))
+        self.assertNotContains(resp, reverse('measurement_edit', args=[m.pk]))
+        self.client.post(reverse('measurement_delete', args=[m.pk]))
+        self.assertFalse(Measurement.objects.filter(pk=m.pk).exists())
+
+    def test_other_users_reading_is_404(self):
+        m = self._m(Measurement.MANUAL, user=self.other)
+        for name in ('app_reading', 'app_reading_edit', 'app_reading_delete', 'measurement_edit', 'measurement_delete'):
+            self.assertEqual(self.client.get(reverse(name, args=[m.pk])).status_code, 404, name)
+        self.client.post(reverse('app_reading_delete', args=[m.pk]))
+        self.assertTrue(Measurement.objects.filter(pk=m.pk).exists())
+
+    def test_import_marks_source(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        csv = b'date,weight_kg,body_fat_pct\n2026-01-01T07:00:00+00:00,80.0,\n'
+        f = SimpleUploadedFile('d.csv', csv, content_type='text/csv')
+        self.client.post(reverse('measurement_import'), {'scale': self.scale.pk, 'format': 'auto', 'file': f})
+        self.assertEqual(Measurement.objects.get().source, Measurement.IMPORT)

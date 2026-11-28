@@ -16,7 +16,9 @@
         <th scope="col" class="num">Weight (kg)</th>
         <th scope="col" class="num hide-narrow">Trend (kg)</th>
         <th scope="col" class="num">Body fat (%)</th>
-        <th scope="col" class="hide-narrow">Scale</th>
+        <th scope="col" class="hide-narrow">Assigned to</th>
+        <th scope="col">Source</th>
+        <th scope="col"><span class="sr-only">Actions</span></th>
       </tr>
     </thead>
     <tbody>
@@ -27,6 +29,8 @@
         <td class="num soft hide-narrow">{% if m.trend_kg is not None %}{{ m.trend_kg|floatformat:1 }}{% endif %}</td>
         <td class="num fat-cell">{% if m.body_fat %}{{ m.body_fat|floatformat:1 }}{% else %}<span class="soft">–</span>{% endif %}</td>
         <td class="hide-narrow soft">{{ m.scale.ssid|default:m.scale.hw_address }}</td>
+        <td class="source-cell soft">{% include "helvetic/_source_icon.html" with source=m.source %} {{ m.get_source_display }}</td>
+        <td class="row-actions">{% if m.editable %}<a href="{% url 'measurement_edit' m.pk %}">Edit<span class="sr-only"> weigh-in of {{ m.when|date:"j M Y H:i" }}</span></a>{% endif %}<a href="{% url 'measurement_delete' m.pk %}">Delete<span class="sr-only"> weigh-in of {{ m.when|date:"j M Y H:i" }}</span></a></td>
       </tr>
       {% endfor %}
     </tbody>

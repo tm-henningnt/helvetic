@@ -1,6 +1,6 @@
 # -*- mode: python; indent-tabs-mode: nil; tab-width: 2 -*-
 from django.urls import re_path
-from .views import app, aria_api, measurements, profile, registration, usermgmt, webui
+from .views import app, aria_api, measurements, readings, profile, registration, usermgmt, webui
 
 urlpatterns = [
   re_path(
@@ -127,6 +127,36 @@ urlpatterns = [
     r'^app/history/$',
     app.AppHistoryView.as_view(),
     name='app_history'
+  ),
+
+  re_path(
+    r'^app/history/(?P<pk>\d+)/$',
+    readings.AppReadingView.as_view(),
+    name='app_reading'
+  ),
+
+  re_path(
+    r'^app/history/(?P<pk>\d+)/edit/$',
+    readings.AppReadingEditView.as_view(),
+    name='app_reading_edit'
+  ),
+
+  re_path(
+    r'^app/history/(?P<pk>\d+)/delete/$',
+    readings.AppReadingDeleteView.as_view(),
+    name='app_reading_delete'
+  ),
+
+  re_path(
+    r'^measurements/(?P<pk>\d+)/edit/$',
+    readings.SiteReadingEditView.as_view(),
+    name='measurement_edit'
+  ),
+
+  re_path(
+    r'^measurements/(?P<pk>\d+)/delete/$',
+    readings.SiteReadingDeleteView.as_view(),
+    name='measurement_delete'
   ),
 
   re_path(

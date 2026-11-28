@@ -1,0 +1,27 @@
+{% extends "helvetic/app/base.html" %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Delete weigh-in · optim{% endblock %}
+{% block body_class %}shell{% endblock %}
+
+{% block body %}
+<header class="sky sky-compact">
+  <div class="sky-inner">
+    <h1>Delete weigh-in</h1>
+    <a class="sky-action" href="{{ cancel_url }}">Cancel</a>
+  </div>
+</header>
+
+<main class="sheet">
+  <section class="reading-detail">
+    <p class="detail-question">Delete this weigh-in? You cannot undo this.</p>
+    <p class="detail-kg"><span>{{ m.weight_kg|floatformat:1 }}</span> kg</p>
+    <p class="quiet">{{ m.when|date:"D j M Y, H:i" }} · {{ m.get_source_display }}</p>
+    <form method="post" class="detail-actions">
+      {% csrf_token %}
+      <a class="btn-primary btn-link" href="{{ cancel_url }}">Keep it</a>
+      <button type="submit" class="btn-outline">Delete weigh-in</button>
+    </form>
+  </section>
+</main>
+{% include "helvetic/app/_tabbar.html" with tab="history" %}
+{% endblock %}

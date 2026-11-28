@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T22:59:53+00:00",
+  "generatedAt": "2026-11-28T23:19:27+00:00",
   "title": "Design System: optim",
   "extensions": {
     "colorMeta": {
@@ -1047,17 +1047,49 @@
       "name": "History Row",
       "kind": "custom",
       "refersTo": "history-row",
-      "description": "Month heading and reading rows on Weigh-ins: date and time, body fat, weight.",
+      "description": "Month heading and reading rows on Weigh-ins. See Weigh-in Row for the full row with the source icon and chevron.",
       "html": "<section class=\"ds-hist\"><h2>November 2026</h2><ol><li><time><b>Sat 28</b> 07:35</time><span class=\"ds-fat\">24.1 %</span><span class=\"ds-wt\">75.6</span></li><li><time><b>Fri 27</b> 07:46</time><span class=\"ds-fat\">24.1 %</span><span class=\"ds-wt\">75.7</span></li></ol></section>",
       "css": ".ds-hist{font-family:var(--font,system-ui,sans-serif);color:var(--ink,#13243A);font-variant-numeric:tabular-nums;max-width:400px}.ds-hist h2{margin:0;padding-bottom:8px;font-size:13px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft,#52627A);border-bottom:1.5px solid var(--ink,#13243A)}.ds-hist ol{list-style:none;margin:0;padding:0}.ds-hist li{display:grid;grid-template-columns:1fr auto 64px;align-items:baseline;gap:12px;min-height:46px;padding:12px 0;border-bottom:1px solid var(--rule,#E3E9F0)}.ds-hist time{font-size:14px;color:var(--ink-soft,#52627A)}.ds-hist time b{font-size:16px;font-weight:500;color:var(--ink,#13243A);margin-right:4px}.ds-fat{font-size:14px;color:var(--fat-ink,#2F6FC4)}.ds-wt{font-size:17px;font-weight:600;text-align:right}"
+    },
+    {
+      "name": "Source Icon",
+      "kind": "custom",
+      "refersTo": "source-icon",
+      "description": "14px line icons for how a weigh-in was made: Scale, Manual, Imported. Shown as the key in the Weigh-ins count line.",
+      "html": "<p class=\"ds-srckey\"><span>245 readings</span><span><svg class=\"ds-src\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><rect x=\"1\" y=\"3\" width=\"12\" height=\"8.5\" rx=\"2\"/><path d=\"M4.2 7.6a2.8 2.8 0 0 1 5.6 0\"/><path d=\"M7 7.6l1.4-1.7\"/><path d=\"M3.5 11.5v1.2M10.5 11.5v1.2\"/></svg>Scale</span><span><svg class=\"ds-src\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M2 12l.6-2.8L9.4 2.4a1.3 1.3 0 0 1 1.9 0l.3.3a1.3 1.3 0 0 1 0 1.9L4.8 11.4z\"/><path d=\"M8.4 3.4l2.2 2.2\"/></svg>Manual</span><span><svg class=\"ds-src\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M7 1.5v7\"/><path d=\"M4.2 5.8L7 8.6l2.8-2.8\"/><path d=\"M1.8 9v2.3c0 .7.5 1.2 1.2 1.2h8c.7 0 1.2-.5 1.2-1.2V9\"/></svg>Imported</span></p>",
+      "css": ".ds-srckey{font-family:var(--font,system-ui,sans-serif);display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0;font-size:14px;color:var(--ink-soft,#52627A)}.ds-srckey span{display:inline-flex;align-items:center;gap:5px}.ds-srckey span+span{font-size:13px}.ds-src{display:inline-block;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}"
+    },
+    {
+      "name": "Weigh-in Row",
+      "kind": "custom",
+      "refersTo": "history-row",
+      "description": "Phone Weigh-ins row as a link: time, source icon, body fat, weight, chevron. Tints with the band when pressed.",
+      "html": "<ol class=\"ds-wrow\"><li><a href=\"#\"><time><b>Sat 28</b> 07:35</time><span class=\"src\"><svg class=\"ds-src\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><rect x=\"1\" y=\"3\" width=\"12\" height=\"8.5\" rx=\"2\"/><path d=\"M4.2 7.6a2.8 2.8 0 0 1 5.6 0\"/><path d=\"M7 7.6l1.4-1.7\"/><path d=\"M3.5 11.5v1.2M10.5 11.5v1.2\"/></svg></span><span class=\"fat\">24.1&nbsp;%</span><span class=\"kg\">75.6</span><svg class=\"ds-chev\" width=\"7\" height=\"12\" viewBox=\"0 0 7 12\" aria-hidden=\"true\"><path d=\"M1 1l5 5-5 5\"/></svg></a></li><li><a href=\"#\"><time><b>Fri 27</b> 07:46</time><span class=\"src\"><svg class=\"ds-src\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M2 12l.6-2.8L9.4 2.4a1.3 1.3 0 0 1 1.9 0l.3.3a1.3 1.3 0 0 1 0 1.9L4.8 11.4z\"/><path d=\"M8.4 3.4l2.2 2.2\"/></svg></span><span class=\"fat\">24.1&nbsp;%</span><span class=\"kg\">75.7</span><svg class=\"ds-chev\" width=\"7\" height=\"12\" viewBox=\"0 0 7 12\" aria-hidden=\"true\"><path d=\"M1 1l5 5-5 5\"/></svg></a></li><li><a href=\"#\"><time><b>Thu 19</b> 07:23</time><span class=\"src\"><svg class=\"ds-src\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M7 1.5v7\"/><path d=\"M4.2 5.8L7 8.6l2.8-2.8\"/><path d=\"M1.8 9v2.3c0 .7.5 1.2 1.2 1.2h8c.7 0 1.2-.5 1.2-1.2V9\"/></svg></span><span class=\"fat\">24.9&nbsp;%</span><span class=\"kg\">75.3</span><svg class=\"ds-chev\" width=\"7\" height=\"12\" viewBox=\"0 0 7 12\" aria-hidden=\"true\"><path d=\"M1 1l5 5-5 5\"/></svg></a></li></ol>",
+      "css": ".ds-wrow{font-family:var(--font,system-ui,sans-serif);list-style:none;margin:0;padding:0;max-width:400px;color:var(--ink,#13243A);font-variant-numeric:tabular-nums;border-top:1.5px solid var(--ink,#13243A)}.ds-wrow li{border-bottom:1px solid var(--rule,#E3E9F0)}.ds-wrow a{display:grid;grid-template-columns:1fr 18px 64px 56px 10px;align-items:baseline;gap:12px;min-height:46px;padding:12px 0;color:inherit;text-decoration:none}.ds-wrow a:active{background:var(--band,#EAF2F9)}.ds-wrow a:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}.ds-wrow time{font-size:14px;color:var(--ink-soft,#52627A)}.ds-wrow time b{font-size:16px;font-weight:500;color:var(--ink,#13243A);margin-right:4px}.ds-wrow .src{color:var(--ink-soft,#52627A);justify-self:center}.ds-wrow .fat{font-size:14px;color:var(--fat-ink,#2F6FC4);text-align:right}.ds-wrow .kg{font-size:17px;font-weight:600;text-align:right}.ds-chev{justify-self:end;align-self:center;fill:none;stroke:var(--ink-soft,#52627A);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.ds-src{display:inline-block;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}"
+    },
+    {
+      "name": "Weigh-in Detail",
+      "kind": "custom",
+      "refersTo": "detail-list-row",
+      "description": "Phone detail of one weigh-in: back-link header, 48px weight, detail list with an ink top rule, Edit (manual only) and Delete actions.",
+      "html": "<div class=\"ds-detail\"><header><a class=\"back\" href=\"#\"><svg width=\"8\" height=\"14\" viewBox=\"0 0 8 14\" aria-hidden=\"true\"><path d=\"M7 1L1 7l6 6\"/></svg>Weigh-ins</a><h1>Weigh-in</h1><span></span></header><section><p class=\"kg\"><span>75.7</span> kg</p><dl><div><dt>Date and time</dt><dd>Fri 27 Nov 2026, 07:46</dd></div><div><dt>Body fat</dt><dd>24.1&nbsp;%</dd></div><div><dt>Source</dt><dd class=\"src\"><svg class=\"ds-src\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M2 12l.6-2.8L9.4 2.4a1.3 1.3 0 0 1 1.9 0l.3.3a1.3 1.3 0 0 1 0 1.9L4.8 11.4z\"/><path d=\"M8.4 3.4l2.2 2.2\"/></svg>Manual</dd></div><div><dt>Assigned to</dt><dd>Home</dd></div></dl><a class=\"primary\" href=\"#\">Edit weigh-in</a><a class=\"outline\" href=\"#\">Delete weigh-in</a></section></div>",
+      "css": ".ds-detail{font-family:var(--font,system-ui,sans-serif);max-width:400px;color:var(--ink,#13243A);font-variant-numeric:tabular-nums}.ds-detail header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 20px;background:linear-gradient(168deg,#0B1830,#13243A 55%,#284E8C);color:#fff}.ds-detail h1{margin:0;font-size:17px;font-weight:650;text-align:center}.ds-detail .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:16px;font-weight:600;color:#fff;text-decoration:none}.ds-detail .back svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ds-detail section{display:grid;gap:14px;padding:18px 20px}.ds-detail .kg{margin:0;font-size:19px;color:var(--ink-soft,#52627A)}.ds-detail .kg span{font-size:48px;font-weight:600;letter-spacing:-.04em;color:var(--ink,#13243A)}.ds-detail dl{margin:0;border-top:1.5px solid var(--ink,#13243A)}.ds-detail dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule,#E3E9F0)}.ds-detail dt{font-size:15px;color:var(--ink-soft,#52627A)}.ds-detail dd{margin:0;font-size:15px;font-weight:600;text-align:right}.ds-detail .src{display:inline-flex;align-items:center;gap:6px}.ds-detail .primary,.ds-detail .outline{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;font-size:17px;font-weight:650;text-decoration:none}.ds-detail .primary{background:linear-gradient(135deg,#13243A,#2B4F86);color:#fff;margin-top:8px}.ds-detail .primary:active{opacity:.85}.ds-detail .outline{color:var(--ink,#13243A);border:1px solid var(--input-rule,#7D8FA8)}.ds-detail .outline:active{background:var(--band,#EAF2F9)}.ds-detail a:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}.ds-src{display:inline-block;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}"
+    },
+    {
+      "name": "Delete Confirm",
+      "kind": "custom",
+      "refersTo": "button-primary",
+      "description": "Delete confirmation: the caution first, the reading, the safe action Keep it as primary, Delete weigh-in as the neutral outline button.",
+      "html": "<div class=\"ds-del\"><p class=\"q\">Delete this weigh-in? You cannot undo this.</p><p class=\"kg\"><span>75.7</span> kg</p><p class=\"quiet\">Fri 27 Nov 2026, 07:46 · Manual</p><a class=\"primary\" href=\"#\">Keep it</a><button type=\"button\" class=\"outline\">Delete weigh-in</button></div>",
+      "css": ".ds-del{font-family:var(--font,system-ui,sans-serif);display:grid;gap:14px;max-width:360px;color:var(--ink,#13243A);font-variant-numeric:tabular-nums}.ds-del p{margin:0}.ds-del .q{font-size:17px;font-weight:600}.ds-del .kg{font-size:19px;color:var(--ink-soft,#52627A)}.ds-del .kg span{font-size:48px;font-weight:600;letter-spacing:-.04em;color:var(--ink,#13243A)}.ds-del .quiet{font-size:15px;color:var(--ink-soft,#52627A)}.ds-del .primary,.ds-del .outline{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;font-family:var(--font,system-ui,sans-serif);font-size:17px;font-weight:650;text-decoration:none;cursor:pointer}.ds-del .primary{background:linear-gradient(135deg,#13243A,#2B4F86);color:#fff;margin-top:8px}.ds-del .primary:active{opacity:.85}.ds-del .outline{background:transparent;color:var(--ink,#13243A);border:1px solid var(--input-rule,#7D8FA8)}.ds-del .outline:active{background:var(--band,#EAF2F9)}.ds-del .primary:focus-visible,.ds-del .outline:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}"
     },
     {
       "name": "Data Table",
       "kind": "custom",
       "refersTo": "data-header",
-      "description": "Desktop table: 12px uppercase headers over a 1.5px ink rule, hairline rows, a band on hover, numbers right-aligned.",
-      "html": "<table class=\"ds-data\"><thead><tr><th>When</th><th class=\"num\">Body fat</th><th class=\"num\">Weight</th></tr></thead><tbody><tr><td><b>Sat 28 Nov</b> <span>07:35</span></td><td class=\"num fat\">24.1 %</td><td class=\"num kg\">75.6 kg</td></tr><tr><td><b>Fri 27 Nov</b> <span>07:41</span></td><td class=\"num fat\">24.3 %</td><td class=\"num kg\">75.8 kg</td></tr></tbody></table>",
-      "css": ".ds-data{width:100%;max-width:560px;border-collapse:collapse;font-size:15px;font-family:var(--font,system-ui,sans-serif);font-variant-numeric:tabular-nums;color:var(--ink,#13243A)}.ds-data th,.ds-data td{padding:11px 14px;text-align:left;vertical-align:baseline;border-bottom:1px solid var(--rule,#E3E9F0)}.ds-data th:first-child,.ds-data td:first-child{padding-left:0}.ds-data th:last-child,.ds-data td:last-child{padding-right:0}.ds-data thead th{padding-top:0;padding-bottom:8px;font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft,#52627A);white-space:nowrap;border-bottom:1.5px solid var(--ink,#13243A)}.ds-data tbody tr:hover{background:var(--band,#EAF2F9)}.ds-data .num{text-align:right;white-space:nowrap}.ds-data .kg{font-size:16px;font-weight:600}.ds-data .fat{color:var(--fat-ink,#2F6FC4)}.ds-data td b{font-weight:500}.ds-data td span{margin-left:8px;color:var(--ink-soft,#52627A)}"
+      "description": "Desktop table: 12px uppercase headers over a 1.5px ink rule, hairline rows, a band on hover, numbers right-aligned. The Measurements table adds a Source column and right-aligned Edit and Delete row actions in Ink Soft.",
+      "html": "<table class=\"ds-data\"><thead><tr><th>Date</th><th class=\"num\">Weight (kg)</th><th class=\"num\">Body fat (%)</th><th>Source</th><th><span class=\"sr\">Actions</span></th></tr></thead><tbody><tr><td><b>Sat 28 Nov</b> <span>07:35</span></td><td class=\"num kg\">75.6</td><td class=\"num fat\">24.1</td><td class=\"soft\"><svg class=\"ds-src\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><rect x=\"1\" y=\"3\" width=\"12\" height=\"8.5\" rx=\"2\"/><path d=\"M4.2 7.6a2.8 2.8 0 0 1 5.6 0\"/><path d=\"M7 7.6l1.4-1.7\"/><path d=\"M3.5 11.5v1.2M10.5 11.5v1.2\"/></svg> Scale</td><td class=\"acts\"><a href=\"#\">Delete</a></td></tr><tr><td><b>Fri 27 Nov</b> <span>07:46</span></td><td class=\"num kg\">75.7</td><td class=\"num fat\">24.1</td><td class=\"soft\"><svg class=\"ds-src\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M2 12l.6-2.8L9.4 2.4a1.3 1.3 0 0 1 1.9 0l.3.3a1.3 1.3 0 0 1 0 1.9L4.8 11.4z\"/><path d=\"M8.4 3.4l2.2 2.2\"/></svg> Manual</td><td class=\"acts\"><a href=\"#\">Edit</a><a href=\"#\">Delete</a></td></tr></tbody></table>",
+      "css": ".ds-data{width:100%;max-width:720px;border-collapse:collapse;font-size:15px;font-family:var(--font,system-ui,sans-serif);font-variant-numeric:tabular-nums;color:var(--ink,#13243A)}.ds-data th,.ds-data td{padding:11px 14px;text-align:left;vertical-align:baseline;border-bottom:1px solid var(--rule,#E3E9F0)}.ds-data th:first-child,.ds-data td:first-child{padding-left:0}.ds-data th:last-child,.ds-data td:last-child{padding-right:0}.ds-data thead th{padding-top:0;padding-bottom:8px;font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft,#52627A);white-space:nowrap;border-bottom:1.5px solid var(--ink,#13243A)}.ds-data tbody tr:hover{background:var(--band,#EAF2F9)}.ds-data .num{text-align:right;white-space:nowrap}.ds-data .kg{font-size:16px;font-weight:600}.ds-data .fat{color:var(--fat-ink,#2F6FC4)}.ds-data td b{font-weight:500}.ds-data td span{margin-left:8px;color:var(--ink-soft,#52627A)}.ds-data .soft{color:var(--ink-soft,#52627A);white-space:nowrap}.ds-data .acts{white-space:nowrap;text-align:right}.ds-data .acts a{display:inline-flex;align-items:center;min-height:32px;margin-left:14px;font-size:14px;font-weight:500;color:var(--ink-soft,#52627A)}.ds-data .acts a:hover,.ds-data .acts a:focus-visible{color:var(--ink,#13243A)}.ds-data .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ds-src{display:inline-block;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}"
     },
     {
       "name": "Primary Button",
@@ -1071,7 +1103,7 @@
       "name": "Outline Button",
       "kind": "button",
       "refersTo": "button-outline",
-      "description": "Full-width phone outline button: Sign out on Profile, Add and enter another on Add weigh-in.",
+      "description": "Full-width phone outline button: Sign out on Profile, Add and enter another on Add weigh-in, Delete weigh-in on the detail and delete screens.",
       "html": "<button type=\"button\" class=\"ds-btn-outline\">Sign out</button>",
       "css": ".ds-btn-outline{width:100%;max-width:360px;min-height:50px;font-family:var(--font,system-ui,sans-serif);font-size:17px;font-weight:650;color:var(--ink,#13243A);background:transparent;border:1px solid var(--input-rule,#7D8FA8);border-radius:10px;cursor:pointer}.ds-btn-outline:active{background:var(--band,#EAF2F9)}.ds-btn-outline:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}"
     },
@@ -1175,7 +1207,7 @@
       },
       {
         "name": "The Validation Only Rule",
-        "body": "The Error token marks invalid input and error messages only. Destructive actions (Deactivate) use the neutral outline button. A scale warning uses the Warn tokens.",
+        "body": "The Error token marks invalid input and error messages only. Destructive actions (Deactivate, Delete weigh-in) use the neutral outline button. A scale warning uses the Warn tokens.",
         "section": "colors"
       },
       {
@@ -1197,6 +1229,11 @@
         "name": "The No Shadow Rule",
         "body": "Do not use `box-shadow` or `drop-shadow` to show elevation. This includes the range menu. The today halo is a filled circle in Temperature Red, not a shadow.",
         "section": "elevation"
+      },
+      {
+        "name": "The One Term Rule",
+        "body": "Each concept has one term. \"Source\" is how a reading was made. \"Assigned to\" is the scale that a reading belongs to. The phone detail, the desktop table header, and both edit forms use these terms.",
+        "section": "components"
       }
     ],
     "dos": [
@@ -1208,6 +1245,12 @@
       "Do use Temperature Red for the trend curve, the forecast, the today marker, and the change figure in both directions of change.",
       "Do use the Error token for form validation and error messages only.",
       "Do use the neutral outline button for destructive actions.",
+      "Do put the caution first on a delete confirmation, and make the safe action (\"Keep it\") the primary button.",
+      "Do name the deleted or saved reading in the confirmation notice.",
+      "Do show the source of every weigh-in with its 14px source icon and its label: Scale, Manual, or Imported.",
+      "Do offer Edit only for manual weigh-ins, and offer Delete for every weigh-in.",
+      "Do use \"Assigned to\" for the scale that a reading belongs to, and \"Source\" for how the reading was made.",
+      "Do give a phone screen pushed from a list a back link (`.sky-back`) with the list name.",
       "Do use the Warn tokens only for a scale that needs attention: a battery at 20 % or less, or no contact for 7 days or more.",
       "Do put a non-breaking space before every \"%\".",
       "Do give every scale alert the Snooze and Don't-warn actions, and show the warning state of every scale in the Profile Scales list.",

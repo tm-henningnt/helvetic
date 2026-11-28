@@ -1,0 +1,35 @@
+{% extends "helvetic/app/base.html" %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Weigh-in · optim{% endblock %}
+{% block body_class %}shell{% endblock %}
+
+{% block body %}
+<header class="sky sky-compact">
+  <div class="sky-inner">
+    <a class="sky-back" href="{% url 'app_history' %}"><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6"/></svg>Weigh-ins</a>
+    <h1>Weigh-in</h1>
+    <span class="sky-back-spacer" aria-hidden="true"></span>
+  </div>
+</header>
+
+<main class="sheet">
+  {% include "helvetic/app/_messages.html" %}
+  <section class="reading-detail">
+    <p class="detail-kg"><span>{{ m.weight_kg|floatformat:1 }}</span> kg</p>
+    <dl class="detail-list">
+      <div><dt>Date and time</dt><dd><time datetime="{{ m.when|date:'c' }}">{{ m.when|date:"D j M Y, H:i" }}</time></dd></div>
+      <div><dt>Body fat</dt><dd>{% if m.body_fat %}{{ m.body_fat|floatformat:1 }}&nbsp;%{% else %}Not measured{% endif %}</dd></div>
+      <div><dt>Source</dt><dd class="detail-source">{% include "helvetic/_source_icon.html" with source=m.source %}{{ m.get_source_display }}</dd></div>
+      <div><dt>Assigned to</dt><dd>{{ m.scale.ssid|default:m.scale.hw_address }}</dd></div>
+    </dl>
+    {% if not m.editable %}
+    <p class="hint">{% if m.source == 'import' %}Imported readings{% else %}Readings from the scale{% endif %} cannot be edited. You can delete this weigh-in.</p>
+    {% endif %}
+    <div class="detail-actions">
+      {% if m.editable %}<a class="btn-primary btn-link" href="{% url 'app_reading_edit' m.pk %}">Edit weigh-in</a>{% endif %}
+      <a class="btn-outline btn-link" href="{% url 'app_reading_delete' m.pk %}">Delete weigh-in</a>
+    </div>
+  </section>
+</main>
+{% include "helvetic/app/_tabbar.html" with tab="history" %}
+{% endblock %}

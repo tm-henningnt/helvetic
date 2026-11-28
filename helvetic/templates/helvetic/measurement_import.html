@@ -1,32 +1,38 @@
 {% extends "helvetic/base.html" %}
-{% block title %}Import measurements — helvetic{% endblock %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Import · Measurements · helvetic{% endblock %}
+{% block heading %}Measurements{% endblock %}
+{% block sky_meta %}<p class="sky-meta">Add readings from a CSV file.</p>{% endblock %}
+{% block subnav %}{% include "helvetic/_measure_subnav.html" %}{% endblock %}
+
 {% block content %}
-<h2>Import measurements</h2>
-<p class="text-muted">Supported formats: Helvetic CSV (round-trip) and Fitbit weight export. Duplicates (same scale + timestamp) are skipped.</p>
-<form method="post" enctype="multipart/form-data" id="import-form">
-  {% csrf_token %}
-  {% for field in form %}
-  <div class="form-group{% if field.errors %} has-error{% endif %}"
-       {% if field.html_name == 'fitbit_weight_unit' %}id="fitbit-unit-group" style="display:none"{% endif %}>
-    <label class="control-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-    {{ field }}
-    {% for error in field.errors %}
-    <span class="help-block">{{ error }}</span>
-    {% endfor %}
-    {% if field.help_text %}
-    <span class="help-block">{{ field.help_text }}</span>
+<div class="split">
+  <form method="post" enctype="multipart/form-data" id="import-form" class="form" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="notices">{% for error in form.non_field_errors %}<p class="notice is-error" role="alert">{{ error }}</p>{% endfor %}</div>
     {% endif %}
-  </div>
-  {% endfor %}
+    {% include "helvetic/_field.html" with field=form.scale %}
+    {% if not form.scale.field.queryset %}<p class="hint form-note">You own no scale to import into. <a href="{% url 'register_index' %}">Register an Aria</a> first.</p>{% endif %}
+    {% include "helvetic/_field.html" with field=form.format %}
+    {% include "helvetic/_field.html" with field=form.fitbit_weight_unit field_id="fitbit-unit-group" %}
+    {% include "helvetic/_field.html" with field=form.file %}
+    <div class="actions">
+      <button type="submit" class="btn is-primary" id="import-btn">Import</button>
+      <a href="{% url 'measurement_list' %}" class="btn">Cancel</a>
+      <p id="import-progress" class="quiet" role="status" hidden>Importing. Large files take a few seconds.</p>
+    </div>
+  </form>
 
-  <div id="import-progress" class="progress" style="display:none">
-    <div class="progress-bar progress-bar-striped active" style="width:100%">Importing…</div>
-  </div>
+  <aside>
+    <div class="section-bar"><h2>About the import</h2></div>
+    <p class="quiet measure">Helvetic reads its own CSV export and the Fitbit weight export. Auto-detect picks the format from the header row.</p>
+    <p class="quiet measure">A reading with the same scale and time as an existing one is skipped, so you can import the same file again.</p>
+  </aside>
+</div>
+{% endblock %}
 
-  <button type="submit" class="btn btn-primary" id="import-btn">Import</button>
-  <a href="{% url 'measurement_list' %}" class="btn btn-default">Cancel</a>
-</form>
-
+{% block scripts %}
 <script>
 (function () {
   var formatSel = document.getElementById('id_format');
@@ -34,32 +40,23 @@
   var form = document.getElementById('import-form');
   var btn = document.getElementById('import-btn');
   var progress = document.getElementById('import-progress');
+  var keepUnit = {% if form.fitbit_weight_unit.errors %}true{% else %}false{% endif %};
 
+  // Show the unit field only for a Fitbit file.
   function toggleUnit() {
-    var val = formatSel ? formatSel.value : '';
-    if (val === 'FitbitCsvImporter') {
-      unitGroup.style.display = '';
-    } else {
-      unitGroup.style.display = 'none';
-    }
+    unitGroup.hidden = !(keepUnit || formatSel.value === 'FitbitCsvImporter');
   }
 
-  // Show unit field if there were server-side errors and Fitbit was selected
-  {% if form.fitbit_weight_unit.errors %}
-  if (unitGroup) unitGroup.style.display = '';
-  {% endif %}
-
-  if (formatSel) {
-    formatSel.addEventListener('change', toggleUnit);
+  if (formatSel && unitGroup) {
+    formatSel.addEventListener('change', function () { keepUnit = false; toggleUnit(); });
     toggleUnit();
   }
 
-  if (form) {
-    form.addEventListener('submit', function () {
-      btn.disabled = true;
-      progress.style.display = '';
-    });
-  }
+  form.addEventListener('submit', function () {
+    btn.disabled = true;
+    btn.textContent = 'Importing…';
+    progress.hidden = false;
+  });
 }());
 </script>
 {% endblock %}

@@ -1,0 +1,59 @@
+{% extends "helvetic/app/base.html" %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Add weigh-in · helvetic{% endblock %}
+{% block body_class %}shell{% endblock %}
+
+{% block body %}
+<header class="sky sky-compact">
+  <div class="sky-inner">
+    <h1>Add weigh-in</h1>
+    <a class="sky-action" href="{% url 'app_history' %}">Cancel</a>
+  </div>
+</header>
+
+<main class="sheet">
+  {% if added %}<p class="notice" role="status">Added {{ added.weight_kg|floatformat:1 }} kg on {{ added.when|date:"D j M Y" }}. The date below is one day earlier.</p>{% endif %}
+  {% if not has_scale %}
+  <p class="quiet">A weigh-in belongs to a scale. You are not assigned to a scale yet. <a href="{% url 'scale_list' %}">My devices</a></p>
+  {% else %}
+  <form method="post" class="settings" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="field-error" role="alert">{{ form.non_field_errors.0 }}</p>{% endif %}
+
+    <div class="field">
+      <label for="{{ form.when.id_for_label }}">Date and time</label>
+      <input type="datetime-local" name="{{ form.when.html_name }}" id="{{ form.when.id_for_label }}" value="{{ form.when.value|date:'Y-m-d\TH:i'|default:form.when.value|default_if_none:'' }}" required{% if form.when.errors %} aria-invalid="true" aria-describedby="when-error"{% endif %}>
+      {% if form.when.errors %}<p class="field-error" id="when-error">{{ form.when.errors.0 }}</p>{% endif %}
+    </div>
+
+    <div class="add-pair">
+      <div class="field">
+        <label for="{{ form.weight.id_for_label }}">Weight (kg)</label>
+        <input type="number" name="{{ form.weight.html_name }}" id="{{ form.weight.id_for_label }}" value="{{ form.weight.value|default_if_none:'' }}" inputmode="decimal" step="0.1" required autofocus{% if form.weight.errors %} aria-invalid="true" aria-describedby="weight-error"{% endif %}>
+        {% if form.weight.errors %}<p class="field-error" id="weight-error">{{ form.weight.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="field">
+        <label for="{{ form.body_fat.id_for_label }}">Body fat (%)</label>
+        <input type="number" name="{{ form.body_fat.html_name }}" id="{{ form.body_fat.id_for_label }}" value="{{ form.body_fat.value|default_if_none:'' }}" inputmode="decimal" step="0.1" placeholder="Optional"{% if form.body_fat.errors %} aria-invalid="true" aria-describedby="fat-error"{% endif %}>
+        {% if form.body_fat.errors %}<p class="field-error" id="fat-error">{{ form.body_fat.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+
+    {% if form.fields.scale.queryset.count > 1 %}
+    <div class="field add-scale">
+      <label for="{{ form.scale.id_for_label }}">Scale</label>
+      <select name="{{ form.scale.html_name }}" id="{{ form.scale.id_for_label }}">
+        {% for s in form.fields.scale.queryset %}<option value="{{ s.pk }}"{% if form.scale.value|stringformat:'s' == s.pk|stringformat:'s' %} selected{% endif %}>{{ s.ssid|default:s.hw_address }}</option>{% endfor %}
+      </select>
+    </div>
+    {% else %}
+    <input type="hidden" name="{{ form.scale.html_name }}" value="{{ form.fields.scale.queryset.first.pk }}">
+    {% endif %}
+
+    <button type="submit" class="btn-primary">Add weigh-in</button>
+    <button type="submit" name="another" value="1" class="btn-outline btn-another">Add and enter another</button>
+  </form>
+  {% endif %}
+</main>
+{% include "helvetic/app/_tabbar.html" with tab="history" %}
+{% endblock %}

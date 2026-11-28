@@ -1,0 +1,66 @@
+{% extends "helvetic/app/base.html" %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Profile · helvetic{% endblock %}
+
+{% block body_class %}shell{% endblock %}
+
+{% block body %}
+<header class="sky sky-compact">
+  <div class="sky-inner">
+    <h1>Profile</h1>
+  </div>
+</header>
+
+<main class="sheet">
+  {% if saved %}<p class="notice" role="status">Saved.</p>{% endif %}
+
+  <form method="post" class="settings" novalidate>
+    {% csrf_token %}
+
+    <section>
+      {% if profile %}
+      <div class="field">
+        <label for="{{ name_form.display_name.id_for_label }}">Display name</label>
+        <input type="text" name="{{ name_form.display_name.html_name }}" id="{{ name_form.display_name.id_for_label }}" value="{{ name_form.display_name.value|default:'' }}" maxlength="40" autocomplete="nickname" placeholder="{{ user.get_username }}"{% if name_form.display_name.errors %} aria-invalid="true" aria-describedby="name-error"{% endif %}>
+        {% if name_form.display_name.errors %}<p class="field-error" id="name-error">{{ name_form.display_name.errors.0 }}</p>{% endif %}
+        <p class="hint">Shown in the app. Leave it empty to use your login name, {{ user.get_username }}.</p>
+      </div>
+      {% else %}
+      <p class="quiet">Create your profile before you set a display name. <a href="{% url 'profile_edit' %}">Create profile</a></p>
+      {% endif %}
+    </section>
+
+    <section id="goals" aria-labelledby="goals-heading">
+      <h2 id="goals-heading">Goals</h2>
+      <p class="hint">Leave a target empty to remove that goal. The target date is optional.</p>
+      {% for metric, label, unit, form in goal_forms %}
+      <fieldset class="goal-field">
+        <legend>{{ label }}</legend>
+        <div class="field-pair">
+          <div class="field">
+            <label for="{{ form.target.id_for_label }}">Target{% if unit %} ({{ unit }}){% endif %}</label>
+            <input type="number" name="{{ form.target.html_name }}" id="{{ form.target.id_for_label }}" value="{{ form.target.value|default_if_none:'' }}" inputmode="decimal" step="0.1"{% if form.target.errors %} aria-invalid="true" aria-describedby="{{ metric }}-target-error"{% endif %}>
+          </div>
+          <div class="field">
+            <label for="{{ form.target_date.id_for_label }}">Target date</label>
+            <input type="date" name="{{ form.target_date.html_name }}" id="{{ form.target_date.id_for_label }}" value="{{ form.target_date.value|date:'Y-m-d'|default:form.target_date.value|default_if_none:'' }}"{% if form.target_date.errors %} aria-invalid="true" aria-describedby="{{ metric }}-date-error"{% endif %}>
+          </div>
+        </div>
+        {% if form.target.errors %}<p class="field-error" id="{{ metric }}-target-error">{{ form.target.errors.0 }}</p>{% endif %}
+        {% if form.target_date.errors %}<p class="field-error" id="{{ metric }}-date-error">{{ form.target_date.errors.0 }}</p>{% endif %}
+        {% if metric == 'bmi' and not profile.height %}<p class="hint">A BMI goal needs your height. <a href="{% url 'profile_edit' %}">Set your height</a></p>{% endif %}
+      </fieldset>
+      {% endfor %}
+    </section>
+
+    <button type="submit" class="btn-primary">Save</button>
+  </form>
+
+  <form action="{% url 'logout' %}" method="post" class="signout">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'app_login' %}">
+    <button type="submit" class="btn-outline">Sign out</button>
+  </form>
+</main>
+{% include "helvetic/app/_tabbar.html" with tab="settings" %}
+{% endblock %}

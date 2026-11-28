@@ -1,26 +1,28 @@
-{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
 {% extends "helvetic/base.html" %}
-{% block title %}Waiting for Aria — helvetic{% endblock %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Waiting for the Aria · helvetic{% endblock %}
+{% block heading %}Waiting for the Aria{% endblock %}
+{% block sky_meta %}<p class="sky-meta">This page checks for your scale every 5 seconds.</p>{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1>Waiting for Aria&hellip;</h1>
+<div class="split">
+  <section aria-labelledby="wait-heading">
+    <p class="waiting" id="wait-heading" role="status"><span class="pulse" aria-hidden="true"></span>Waiting for the scale to contact Helvetic</p>
+    <p class="quiet measure goal-foot">The scale usually registers 30 to 60 seconds after you run the command. When it does, this page opens My devices.</p>
+  </section>
+  <aside>
+    <div class="section-bar"><h2>Still waiting after two minutes?</h2></div>
+    <ul class="links">
+      <li><a href="{% url 'register_index' %}"><span class="link-name">Start again</span><span class="link-note">Make sure that you ran the command on the scale's network</span></a></li>
+      <li><a href="{% url 'scale_list' %}"><span class="link-name">Check My devices</span><span class="link-note">Open the list of scales now</span></a></li>
+    </ul>
+    <p class="quiet measure goal-foot">Check that your computer is back on the home network and that the DNS redirect for <code>aria.fitbit.com</code> points at this server.</p>
+  </aside>
 </div>
+{% endblock %}
 
-<p class="text-muted">Checking for your scale every 5 seconds&hellip;</p>
-
-<div class="well">
-  <p>Make sure you have:</p>
-  <ol>
-    <li>Run the curl command while connected to the Aria's network.</li>
-    <li>Reconnected your computer to your home network.</li>
-  </ol>
-  <p>The Aria will contact helvetic to complete registration. This usually takes 30&ndash;60 seconds.</p>
-</div>
-
-<a href="{% url 'scale_list' %}" class="btn btn-default">Check My Devices manually</a>
-
+{% block scripts %}
 <script>
-  setTimeout(function() { location.reload(); }, 5000);
+  setTimeout(function () { location.reload(); }, 5000);
 </script>
 {% endblock %}

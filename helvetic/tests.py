@@ -11,7 +11,7 @@ from .importers.base import CsvParseError
 from .importers.helvetic_csv import HelveticCsvImporter
 from .importers.fitbit_csv import FitbitCsvImporter
 from .importers.registry import registry
-from .models import AuthorisationToken, Measurement, Scale, UserProfile, utcnow
+from .models import AuthorisationToken, Goal, Measurement, Scale, UserProfile, utcnow
 from testserver.scaleclient import build_request, parse_response, _USER_SIZE, crc16xmodem as _crc16fn
 
 
@@ -1622,6 +1622,63 @@ class TrendSmoothingTest(TestCase):
             self.assertTrue(trend_mod.PLOT_TOP <= y <= trend_mod.PLOT_BOTTOM)
 
 
+class ChartForecastTest(TestCase):
+
+    def _points(self, days=30, start=80.0, per_day=-0.1):
+        end = datetime(2026, 11, 28, 7, tzinfo=timezone.utc)
+        return trend_mod.smooth([
+            (end - timedelta(days=days - i), start + per_day * i, None) for i in range(days + 1)
+        ]), end
+
+    def test_no_forecast_keeps_today_at_right_edge(self):
+        points, end = self._points()
+        chart = trend_mod.build_chart(points, end - timedelta(days=30), end, timezone.utc)
+        self.assertIsNone(chart.forecast_path)
+        self.assertGreater(chart.today[0], trend_mod.WIDTH - 12)
+
+    def test_forecast_extends_past_today(self):
+        points, end = self._points()
+        f = trend_mod.Forecast(target=72.0, slope_per_day=-0.1,
+                               target_date=date(2026, 12, 15), eta=date(2026, 12, 10))
+        chart = trend_mod.build_chart(points, end - timedelta(days=30), end, timezone.utc, forecast=f)
+        self.assertIsNotNone(chart.forecast_path)
+        self.assertLess(chart.today[0], trend_mod.WIDTH - 40)
+        self.assertAlmostEqual(chart.now_x, chart.today[0], delta=1)
+        self.assertTrue(trend_mod.PLOT_TOP <= chart.goal_y <= trend_mod.PLOT_BOTTOM)
+        self.assertIsNotNone(chart.target_x)
+        self.assertGreater(chart.target_x, chart.now_x)
+        self.assertIsNotNone(chart.eta_point)
+        self.assertEqual(chart.eta_point[1], chart.goal_y)
+        self.assertIn('Projected', chart.summary)
+
+    def test_forecast_share_is_capped(self):
+        points, end = self._points()
+        f = trend_mod.Forecast(target=50.0, slope_per_day=-0.01, target_date=date(2030, 1, 1))
+        chart = trend_mod.build_chart(points, end - timedelta(days=30), end, timezone.utc, forecast=f)
+        # 30 days of history and at most 21 days of forecast.
+        self.assertGreater(chart.now_x, 34 + (trend_mod.WIDTH - 30 - 12) * 0.55)
+        self.assertIsNone(chart.target_x)
+        self.assertTrue(chart.target_beyond)
+        self.assertIn('1 Jan', chart.goal_label)
+        self.assertTrue(chart.goal_chevron.startswith('M'))
+        self.assertLess(chart.goal_label_x, chart.now_x)
+
+    def test_goal_label_moves_left_of_target_line(self):
+        points, end = self._points()
+        f = trend_mod.Forecast(target=72.0, slope_per_day=-0.1, target_date=date(2026, 12, 18))
+        chart = trend_mod.build_chart(points, end - timedelta(days=30), end, timezone.utc, forecast=f)
+        self.assertIsNotNone(chart.target_x)
+        self.assertLess(chart.goal_label_x, chart.target_x)
+
+    def test_goal_line_without_slope(self):
+        points, end = self._points()
+        f = trend_mod.Forecast(target=70.0)
+        chart = trend_mod.build_chart(points, end - timedelta(days=30), end, timezone.utc, forecast=f)
+        self.assertIsNone(chart.forecast_path)
+        self.assertIsNone(chart.now_x)
+        self.assertIsNotNone(chart.goal_y)
+
+
 class AppViewTest(TestCase):
 
     def setUp(self):
@@ -1675,16 +1732,16 @@ class AppViewTest(TestCase):
         self.assertNotContains(resp, '<span class="kg">99.9</span>', html=True)
         self.assertContains(resp, '<span class="kg">70.0</span>', html=True)
 
-    def test_range_filters_history(self):
+    def test_range_filters_chart(self):
         self._measure(self.user, 0, 70000)
         self._measure(self.user, 200, 81200)
         self.client.force_login(self.user)
         resp = self.client.get(self.url, {'range': '1m'})
-        self.assertNotContains(resp, '<span class="row-kg">81.2</span>', html=True)
+        self.assertEqual(resp.context['in_range_count'], 1)
         self.assertNotContains(resp, 'trend,')
         self.assertContains(resp, 'One reading in this range')
         resp = self.client.get(self.url, {'range': '1y'})
-        self.assertContains(resp, '<span class="row-kg">81.2</span>', html=True)
+        self.assertEqual(resp.context['in_range_count'], 2)
 
     def test_unknown_range_falls_back_to_default(self):
         self._measure(self.user, 0, 70000)
@@ -1704,10 +1761,49 @@ class AppViewTest(TestCase):
         for i in range(70):
             self._measure(self.user, i * 0.4, 70000 + i)
         self.client.force_login(self.user)
-        resp = self.client.get(self.url)
+        resp = self.client.get(reverse('app_history'))
         self.assertContains(resp, 'Show 10 older readings')
-        resp = self.client.get(self.url, {'limit': '200'})
+        resp = self.client.get(reverse('app_history'), {'limit': '200'})
         self.assertNotContains(resp, 'older reading')
+
+    def test_history_only_own_measurements(self):
+        self._measure(self.other, 0, 99900)
+        self.client.force_login(self.user)
+        resp = self.client.get(reverse('app_history'))
+        self.assertNotContains(resp, '99.9')
+        self.assertContains(resp, 'No weigh-ins yet')
+
+    def test_display_name_in_header(self):
+        profile = make_profile(self.user)
+        profile.display_name = 'Anna'
+        profile.save()
+        self._measure(self.user, 0, 70000)
+        self.client.force_login(self.user)
+        resp = self.client.get(self.url)
+        self.assertContains(resp, '<h1 class="who">Anna</h1>', html=True)
+
+    def test_login_name_when_no_display_name(self):
+        self._measure(self.user, 0, 70000)
+        self.client.force_login(self.user)
+        resp = self.client.get(self.url)
+        self.assertContains(resp, '<h1 class="who">testuser</h1>', html=True)
+
+    def test_shows_goal_projection(self):
+        for i in range(30):
+            self._measure(self.user, 29 - i, 80000 - i * 100)
+        Goal.objects.create(user=self.user, metric=Goal.WEIGHT, target=Decimal('70.0'))
+        self.client.force_login(self.user)
+        resp = self.client.get(self.url)
+        self.assertContains(resp, 'Reached around')
+        self.assertContains(resp, 'class="forecast"')
+        self.assertContains(resp, 'class="goal-line"')
+        self.assertContains(resp, 'Projected at the end of each month')
+
+    def test_tab_bar_on_every_app_page(self):
+        self.client.force_login(self.user)
+        for name in ('app', 'app_history', 'app_settings'):
+            resp = self.client.get(reverse(name))
+            self.assertContains(resp, 'class="tabbar"')
 
     def test_links_manifest_and_icon(self):
         self.client.force_login(self.user)
@@ -1724,3 +1820,334 @@ class AppViewTest(TestCase):
         resp = self.client.post(reverse('app_login'), {
             'username': 'testuser', 'password': 'wrong'})
         self.assertContains(resp, 'do not match')
+
+
+from . import projection as proj_mod  # noqa: E402
+
+
+class _G:
+    def __init__(self, metric, target, target_date=None):
+        self.metric = metric
+        self.target = Decimal(str(target))
+        self.target_date = target_date
+
+
+class ProjectionTest(TestCase):
+
+    today = date(2026, 11, 28)
+
+    def _series(self, start_value, per_day, days=28):
+        end = datetime(2026, 11, 28, 7, tzinfo=timezone.utc)
+        return proj_mod.Series([
+            (end - timedelta(days=days - i), start_value + per_day * i)
+            for i in range(days + 1)
+        ])
+
+    def test_slope_is_least_squares(self):
+        s = self._series(80.0, -0.1)
+        self.assertAlmostEqual(s.slope_per_day(), -0.1, places=6)
+
+    def test_slope_needs_a_week_of_span(self):
+        end = datetime(2026, 11, 28, tzinfo=timezone.utc)
+        s = proj_mod.Series([(end - timedelta(days=2), 80.0), (end, 79.9)])
+        self.assertIsNone(s.slope_per_day())
+
+    def test_slope_ignores_old_readings(self):
+        end = datetime(2026, 11, 28, tzinfo=timezone.utc)
+        values = [(end - timedelta(days=100 - i), 90.0 - i) for i in range(10)]
+        values += [(end - timedelta(days=20 - i), 80.0) for i in range(21)]
+        self.assertAlmostEqual(proj_mod.Series(values).slope_per_day(), 0.0, places=6)
+
+    def test_eta_and_offset_from_target_date(self):
+        # 82.8 now, -0.1 a day, target 80.0 -> 28 days.
+        series = self._series(85.6, -0.1)
+        p = proj_mod.project(_G('weight', 80.0, date(2027, 1, 1)), series, self.today)
+        self.assertEqual(p.status, 'eta')
+        self.assertEqual(p.eta, self.today + timedelta(days=28))
+        self.assertEqual(p.eta_vs_target, (p.eta - date(2027, 1, 1)).days)
+
+    def test_wrong_direction_gives_value_at_target_date(self):
+        series = self._series(80.0, 0.05)
+        p = proj_mod.project(_G('weight', 75.0, date(2027, 1, 7)), series, self.today)
+        self.assertEqual(p.status, 'never')
+        expected = series.latest[1] + 0.05 * (date(2027, 1, 7) - self.today).days
+        self.assertAlmostEqual(p.value_at_target_date, expected, places=6)
+
+    def test_flat_trend_never_reaches(self):
+        series = self._series(80.0, 0.0)
+        p = proj_mod.project(_G('weight', 75.0), series, self.today)
+        self.assertEqual(p.status, 'never')
+        self.assertIsNone(p.value_at_target_date)
+
+    def test_reached_within_tolerance(self):
+        series = self._series(80.0, 0.0)
+        p = proj_mod.project(_G('weight', 80.05), series, self.today)
+        self.assertEqual(p.status, 'reached')
+        self.assertEqual(p.months, [])
+
+    def test_no_target_date_gives_six_month_ends(self):
+        series = self._series(85.0, -0.05)
+        p = proj_mod.project(_G('weight', 70.0), series, self.today)
+        self.assertEqual([r.day for r in p.months], [
+            date(2026, 11, 30), date(2026, 12, 31), date(2027, 1, 31),
+            date(2027, 2, 28), date(2027, 3, 31), date(2027, 4, 30)])
+
+    def test_far_target_date_lists_months_then_target_date(self):
+        series = self._series(85.0, -0.05)
+        p = proj_mod.project(_G('weight', 70.0, date(2027, 2, 15)), series, self.today)
+        self.assertEqual([r.day for r in p.months], [
+            date(2026, 11, 30), date(2026, 12, 31), date(2027, 1, 31), date(2027, 2, 15)])
+        self.assertTrue(p.months[-1].is_target_date)
+
+    def test_near_target_date_has_no_month_rows(self):
+        series = self._series(85.0, -0.05)
+        p = proj_mod.project(_G('weight', 70.0, date(2026, 12, 20)), series, self.today)
+        self.assertEqual(p.months, [])
+
+    def test_month_rows_mark_reached(self):
+        series = self._series(82.0, -0.1)
+        p = proj_mod.project(_G('weight', 78.0), series, self.today)
+        reached = [r.reached for r in p.months]
+        self.assertFalse(reached[0])
+        self.assertTrue(reached[-1])
+
+    def test_far_horizon(self):
+        series = self._series(80.0, -0.0025)
+        p = proj_mod.project(_G('weight', 60.0), series, self.today)
+        self.assertEqual(p.status, 'far')
+
+    def test_no_trend(self):
+        end = datetime(2026, 11, 28, tzinfo=timezone.utc)
+        series = proj_mod.Series([(end, 80.0)])
+        p = proj_mod.project(_G('weight', 75.0), series, self.today)
+        self.assertEqual(p.status, 'no_trend')
+
+    def test_no_data(self):
+        p = proj_mod.project(_G('body_fat', 20.0), proj_mod.Series([]), self.today)
+        self.assertEqual(p.status, 'no_data')
+
+    def test_bmi_series_uses_height(self):
+        start = datetime(2026, 11, 1, tzinfo=timezone.utc)
+        points = trend_mod.smooth([(start, 81.0, None)])
+        series = proj_mod.build_series(points, [], 1800)
+        self.assertAlmostEqual(series['bmi'].latest[1], 25.0, places=6)
+
+    def test_bmi_series_absent_without_height(self):
+        series = proj_mod.build_series([], [], None)
+        self.assertNotIn('bmi', series)
+
+    def test_describe_offset(self):
+        self.assertEqual(proj_mod.describe_offset(1), '1 day')
+        self.assertEqual(proj_mod.describe_offset(-10), '10 days')
+        self.assertEqual(proj_mod.describe_offset(21), '3 weeks')
+        self.assertEqual(proj_mod.describe_offset(120), '4 months')
+
+
+class AppSettingsViewTest(TestCase):
+
+    def setUp(self):
+        self.client = Client()
+        self.user = make_user()
+        self.profile = make_profile(self.user)
+        self.url = reverse('app_settings')
+        self.client.force_login(self.user)
+
+    def _post(self, **extra):
+        data = {'display_name': ''}
+        for metric in ('weight', 'body_fat', 'bmi'):
+            data[f'{metric}-target'] = ''
+            data[f'{metric}-target_date'] = ''
+        data.update(extra)
+        return self.client.post(self.url, data)
+
+    def test_requires_login(self):
+        self.client.logout()
+        resp = self.client.get(self.url)
+        self.assertTrue(resp['Location'].startswith(reverse('app_login')))
+
+    def test_saves_display_name(self):
+        resp = self._post(display_name='  Anna  ')
+        self.assertRedirects(resp, self.url + '?saved=1')
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.display_name, 'Anna')
+
+    def test_creates_updates_and_removes_goals(self):
+        future = (date.today() + timedelta(days=90)).isoformat()
+        self._post(**{'weight-target': '72.5', 'weight-target_date': future, 'bmi-target': '23'})
+        goals = {g.metric: g for g in Goal.objects.filter(user=self.user)}
+        self.assertEqual(goals['weight'].target, Decimal('72.5'))
+        self.assertEqual(goals['weight'].target_date.isoformat(), future)
+        self.assertIsNone(goals['bmi'].target_date)
+        self._post(**{'weight-target': '71'})
+        self.assertEqual(Goal.objects.get(user=self.user, metric='weight').target, Decimal('71.0'))
+        self.assertFalse(Goal.objects.filter(user=self.user, metric='bmi').exists())
+
+    def test_rejects_out_of_range_target(self):
+        resp = self._post(**{'weight-target': '5'})
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Enter a value from 20 to 300.')
+        self.assertFalse(Goal.objects.exists())
+
+    def test_rejects_past_target_date(self):
+        resp = self._post(**{'weight-target': '70', 'weight-target_date': '2000-01-01'})
+        self.assertContains(resp, 'Enter a date after today.')
+
+    def test_rejects_date_without_target(self):
+        future = (date.today() + timedelta(days=30)).isoformat()
+        resp = self._post(**{'body_fat-target_date': future})
+        self.assertContains(resp, 'Enter a target, or clear the date.')
+
+    def test_bmi_goal_needs_profile(self):
+        self.profile.delete()
+        resp = self._post(**{'bmi-target': '23'})
+        self.assertContains(resp, 'Set your height in your profile first.')
+
+    def test_goals_are_per_user(self):
+        other = make_user(username='other')
+        Goal.objects.create(user=other, metric='weight', target=Decimal('60'))
+        self._post(**{'weight-target': '70'})
+        self.assertEqual(Goal.objects.get(user=other).target, Decimal('60'))
+
+    def test_has_sign_out(self):
+        resp = self.client.get(self.url)
+        self.assertContains(resp, 'Sign out')
+
+
+class GuestMeasurementViewTest(TestCase):
+
+    def setUp(self):
+        self.client = Client()
+        self.staff = make_user(username='staff')
+        self.staff.is_staff = True
+        self.staff.save()
+        self.member = make_user(username='member')
+        self.profile = make_profile(self.member)
+        self.scale = make_scale(self.staff)
+        self.url = reverse('guest_measurements')
+
+    def _guest(self, grams):
+        return Measurement.objects.create(user=None, scale=self.scale, when=utcnow(), weight=grams)
+
+    def test_staff_only(self):
+        self.client.force_login(self.member)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+
+    def test_lists_only_guest_measurements(self):
+        self._guest(71100)
+        Measurement.objects.create(user=self.member, scale=self.scale, when=utcnow(), weight=99900)
+        self.client.force_login(self.staff)
+        resp = self.client.get(self.url)
+        self.assertContains(resp, '71.1')
+        self.assertNotContains(resp, '99.9')
+
+    def test_assigns_selected(self):
+        a, b = self._guest(71100), self._guest(72200)
+        self.client.force_login(self.staff)
+        resp = self.client.post(self.url, {'measurement': [a.pk], 'profile': self.profile.pk})
+        self.assertRedirects(resp, self.url)
+        a.refresh_from_db(); b.refresh_from_db()
+        self.assertEqual(a.user, self.member)
+        self.assertIsNone(b.user)
+
+    def test_does_not_reassign_owned_measurement(self):
+        owned = Measurement.objects.create(user=self.staff, scale=self.scale, when=utcnow(), weight=80000)
+        self.client.force_login(self.staff)
+        self.client.post(self.url, {'measurement': [owned.pk], 'profile': self.profile.pk})
+        owned.refresh_from_db()
+        self.assertEqual(owned.user, self.staff)
+
+    def test_requires_selection_and_profile(self):
+        g = self._guest(71100)
+        self.client.force_login(self.staff)
+        resp = self.client.post(self.url, {'profile': self.profile.pk})
+        self.assertContains(resp, 'Select one or more measurements.')
+        resp = self.client.post(self.url, {'measurement': [g.pk]})
+        self.assertContains(resp, 'Select a profile.')
+
+
+class AppAddWeighInViewTest(TestCase):
+
+    def setUp(self):
+        self.client = Client()
+        self.user = make_user()
+        self.owner = make_user(username='owner')
+        self.scale = make_scale(self.owner)
+        self.profile = make_profile(self.user)
+        self.scale.users.add(self.profile)
+        self.url = reverse('app_add')
+        self.client.force_login(self.user)
+
+    def test_get_prefills_now(self):
+        resp = self.client.get(self.url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'type="datetime-local"')
+        self.assertContains(resp, f'value="{self.scale.pk}"')
+
+    def test_adds_measurement_in_grams(self):
+        resp = self.client.post(self.url, {
+            'when': '2026-01-05T07:30', 'weight': '81.4', 'body_fat': '24.2', 'scale': self.scale.pk})
+        m = Measurement.objects.get(user=self.user)
+        self.assertRedirects(resp, reverse('app_history') + f'?added={m.pk}', fetch_redirect_response=False)
+        self.assertEqual(m.weight, 81400)
+        self.assertEqual(m.body_fat, Decimal('24.2'))
+        self.assertEqual(m.scale, self.scale)
+
+    def test_body_fat_optional(self):
+        self.client.post(self.url, {'when': '2026-01-05T07:30', 'weight': '81.4', 'scale': self.scale.pk})
+        self.assertIsNone(Measurement.objects.get(user=self.user).body_fat)
+
+    def test_rejects_future_and_duplicate(self):
+        resp = self.client.post(self.url, {'when': '2099-01-01T07:00', 'weight': '80', 'scale': self.scale.pk})
+        self.assertContains(resp, 'not in the future')
+        self.client.post(self.url, {'when': '2026-01-05T07:30', 'weight': '81.4', 'scale': self.scale.pk})
+        resp = self.client.post(self.url, {'when': '2026-01-05T07:30', 'weight': '81.0', 'scale': self.scale.pk})
+        self.assertContains(resp, 'already have a weigh-in at this time')
+        self.assertEqual(Measurement.objects.filter(user=self.user).count(), 1)
+
+    def test_rejects_out_of_range_weight(self):
+        resp = self.client.post(self.url, {'when': '2026-01-05T07:30', 'weight': '5', 'scale': self.scale.pk})
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Enter a weight from 20 to 300 kg.')
+        resp = self.client.post(self.url, {'when': '2026-01-05T07:30', 'weight': '80', 'body_fat': '90', 'scale': self.scale.pk})
+        self.assertContains(resp, 'Enter a body fat from 2 to 70 %.')
+        self.assertFalse(Measurement.objects.exists())
+
+    def test_rejects_scale_user_cannot_use(self):
+        stranger = make_scale(self.owner, hw_address='112233445566')
+        resp = self.client.post(self.url, {'when': '2026-01-05T07:30', 'weight': '80', 'scale': stranger.pk})
+        self.assertEqual(resp.status_code, 200)
+        self.assertFalse(Measurement.objects.exists())
+
+    def test_no_scale_message(self):
+        self.scale.users.remove(self.profile)
+        resp = self.client.get(self.url)
+        self.assertContains(resp, 'not assigned to a scale yet')
+
+    def test_history_has_add_button(self):
+        resp = self.client.get(reverse('app_history'))
+        self.assertContains(resp, reverse('app_add'))
+        self.assertNotContains(resp, 'Added ')
+
+    def test_history_names_added_reading(self):
+        self.client.post(self.url, {'when': '2026-01-05T07:30', 'weight': '81.4', 'scale': self.scale.pk})
+        m = Measurement.objects.get(user=self.user)
+        resp = self.client.get(reverse('app_history'), {'added': m.pk})
+        self.assertContains(resp, 'Added 81.4 kg on Mon 5 Jan 2026.')
+        self.assertContains(resp, 'class="is-new"')
+
+    def test_added_ignores_other_users_measurement(self):
+        other = Measurement.objects.create(
+            user=self.owner, scale=self.scale, when=utcnow(), weight=99900)
+        resp = self.client.get(reverse('app_history'), {'added': other.pk})
+        self.assertNotContains(resp, '99.9')
+        resp = self.client.get(self.url, {'added': other.pk})
+        self.assertNotContains(resp, '99.9')
+
+    def test_add_another_reopens_one_day_earlier(self):
+        resp = self.client.post(self.url, {
+            'when': '2026-01-05T07:30', 'weight': '81.4', 'scale': self.scale.pk, 'another': '1'})
+        m = Measurement.objects.get(user=self.user)
+        self.assertRedirects(resp, self.url + f'?added={m.pk}', fetch_redirect_response=False)
+        resp = self.client.get(self.url, {'added': m.pk})
+        self.assertContains(resp, 'Added 81.4 kg on Mon 5 Jan 2026.')
+        self.assertContains(resp, 'value="2026-01-04T07:30"')

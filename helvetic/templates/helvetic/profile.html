@@ -1,39 +1,54 @@
-{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
 {% extends "helvetic/base.html" %}
-{% block title %}My Profile — helvetic{% endblock %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}My profile · helvetic{% endblock %}
+{% block heading %}My profile{% endblock %}
+{% block sky_meta %}<p class="sky-meta">Signed in as <b>{{ user.get_username }}</b></p>{% endblock %}
+{% block sky_actions %}<div class="sky-actions"><a class="sky-btn is-primary" href="{% url 'profile_edit' %}">Edit profile</a></div>{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1>My Profile <small><a href="{% url 'profile_edit' %}">Edit</a></small></h1>
-</div>
+<div class="split-even">
+  <div>
+    <section class="section" aria-labelledby="profile-heading">
+      <div class="section-bar"><h2 id="profile-heading">Profile</h2></div>
+      <dl class="facts">
+        <div><dt>Display name</dt>{% if profile.display_name %}<dd>{{ profile.display_name }}</dd>{% else %}<dd class="is-empty">Not set. The app shows {{ name }}.</dd>{% endif %}</div>
+        <div><dt>Name on the scale</dt><dd>{{ profile.short_name }}</dd></div>
+        <div><dt>Date of birth</dt><dd>{{ profile.birth_date|date:"j M Y" }} <span class="soft">· {{ profile.age }} years</span></dd></div>
+        <div><dt>Height</dt><dd>{{ profile.height_cm }} <span class="soft">cm</span></dd></div>
+        <div><dt>Gender</dt><dd>{{ profile.get_gender_display }}</dd></div>
+        <div><dt>Scales</dt>{% if scales %}<dd>{% for s in scales %}{{ s.ssid|default:s.hw_address }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% else %}<dd class="is-empty">Not assigned to a scale</dd>{% endif %}</div>
+      </dl>
+    </section>
 
-<div class="row">
-  <div class="col-md-6">
-    <table class="table table-striped">
-      <tr><th>Name on scale</th><td>{{ profile.short_name }}</td></tr>
-      <tr><th>Date of birth</th><td>{{ profile.birth_date }}</td></tr>
-      <tr><th>Age</th><td>{{ profile.age }} years</td></tr>
-      <tr><th>Height</th><td>{{ profile.height|floatformat:0 }} mm ({{ profile.height_cm }} cm)</td></tr>
-      <tr><th>Gender</th><td>{{ profile.get_gender_display }}</td></tr>
-    </table>
-  </div>
-
-  {% if measurement %}
-  <div class="col-md-6">
-    <h3>Latest measurement</h3>
-    <table class="table table-striped">
-      <tr><th>Date</th><td>{{ measurement.when }}</td></tr>
-      <tr><th>Weight</th><td>{{ measurement.weight_kg }} kg</td></tr>
-      {% if measurement.body_fat %}
-      <tr><th>Body fat</th><td>{{ measurement.body_fat }}%</td></tr>
+    <section class="section" aria-labelledby="latest-heading">
+      <div class="section-bar">
+        <h2 id="latest-heading">Latest reading</h2>
+        {% if measurement %}<a class="bar-link" href="{% url 'measurement_export' %}">Export CSV</a>{% endif %}
+      </div>
+      {% if measurement %}
+      <dl class="facts">
+        <div><dt>Time</dt><dd>{{ measurement.when|date:"D j M Y, H:i" }}</dd></div>
+        <div><dt>Weight</dt><dd>{{ measurement.weight_kg|floatformat:1 }} <span class="soft">kg</span></dd></div>
+        {% if measurement.body_fat is not None %}<div><dt>Body fat</dt><dd class="is-fat">{{ measurement.body_fat|floatformat:1 }} %</dd></div>{% endif %}
+      </dl>
+      {% else %}
+      <p class="quiet">No measurements yet. Step on the scale, or <a href="{% url 'measurement_import' %}">import a CSV file</a>.</p>
       {% endif %}
-    </table>
-    <a href="{% url 'measurement_export' %}" class="btn btn-default btn-sm">Export CSV</a>
+    </section>
   </div>
-  {% else %}
-  <div class="col-md-6">
-    <p class="text-muted">No measurements recorded yet.</p>
-  </div>
-  {% endif %}
+
+  <section class="section" aria-labelledby="goals-heading" id="goals">
+    <div class="section-bar">
+      <h2 id="goals-heading">Goals</h2>
+      <a class="bar-link" href="{% url 'profile_edit' %}#goals">Edit goals</a>
+    </div>
+    {% for metric, label, unit, goal in goal_rows %}
+    <article class="goal{% if not goal %} is-unset{% endif %}">
+      <h3>{{ label }} <span>{% if goal %}{{ goal.target|floatformat:1 }}{% if unit %} {{ unit }}{% endif %}{% if goal.target_date %} by {{ goal.target_date|date:"j M Y" }}{% endif %}{% else %}No goal{% endif %}</span></h3>
+      {% if metric == 'bmi' and goal and not profile.height %}<p class="goal-now">A BMI goal needs your height.</p>{% endif %}
+    </article>
+    {% endfor %}
+    <p class="quiet goal-foot">The <a href="{% url 'app' %}">phone app</a> and the <a href="{% url 'index' %}">overview</a> project each goal from the trend of the last 4 weeks.</p>
+  </section>
 </div>
 {% endblock %}

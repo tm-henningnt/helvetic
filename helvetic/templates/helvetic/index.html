@@ -1,10 +1,133 @@
-{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
 {% extends "helvetic/base.html" %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}{% if latest %}{{ latest.weight|floatformat:1 }} kg · {% endif %}Overview · helvetic{% endblock %}
+
+{% block sky %}
+<div class="sky wrap">
+  <h1 class="who-line">{{ name }}</h1>
+  {% if latest %}
+  <div class="reading-row">
+    <p class="reading"><span class="kg">{{ latest.weight|floatformat:1 }}</span><span class="unit">kg</span></p>
+    <p class="reading-meta">
+      <time datetime="{{ latest_local|date:'c' }}">{{ latest_day }} {{ latest_local|time:"H:i" }}</time>
+      {% if latest.body_fat is not None %}<span>Body fat <b>{{ latest.body_fat|floatformat:1 }} %</b></span>{% endif %}
+    </p>
+  </div>
+  {% else %}
+  <p class="reading-empty">No weigh-ins yet</p>
+  {% endif %}
+</div>
+{% endblock %}
 
 {% block content %}
-  <ul>
-    <li><a href="{% url 'scale_list' %}">My devices</a></li>
-    <li><a href="{% url 'register_index' %}">Register new Aria</a></li>
-    <li><a href="{% url 'admin:index' %}">Django Admin site</a> (allows database access)</li>
-  </ul>
+<div class="split">
+  <div>
+    {% if latest %}
+    <section class="section" aria-labelledby="trend-heading">
+      <div class="section-bar">
+        <h2 id="trend-heading">Trend</h2>
+        {% include "helvetic/_range_segments.html" %}
+      </div>
+      {% include "helvetic/_meteogram.html" %}
+    </section>
+
+    <section class="section" aria-labelledby="goals-heading">
+      <div class="section-bar">
+        <h2 id="goals-heading">Goals</h2>
+        <a class="bar-link" href="{% url 'profile_edit' %}#goals">{% if goals %}Edit goals{% else %}Set a goal{% endif %}</a>
+      </div>
+      {% for g in goals %}
+      <article class="goal">
+        <h3>{{ g.label }} <span>{{ g.target_text }}{% if g.target_date %} by {{ g.target_date|date:"j M Y" }}{% endif %}</span></h3>
+        {% if g.current_text %}<p class="goal-now">Trend {{ g.current_text }}{% if g.rate_text %} · {{ g.rate_text }}{% endif %}</p>{% endif %}
+        <p class="goal-verdict">
+          {% if g.status == 'reached' %}Reached. The trend is at the target.
+          {% elif g.status == 'eta' %}Reached around <b>{{ g.eta|date:"j M Y" }}</b> at the current trend.{% if g.offset_text %} {{ g.offset_text }}.{% endif %}
+          {% elif g.status == 'far' %}Not reached within 5 years at the current trend.
+          {% elif g.status == 'never' %}Not reached at the current trend.{% if g.value_at_target_text %} On {{ g.target_date|date:"j M Y" }}: <b>{{ g.value_at_target_text }}</b>.{% endif %}
+          {% elif g.status == 'no_trend' %}No projection yet. It needs readings that span 7 days in the last 4 weeks.
+          {% else %}No readings for this metric yet.{% endif %}
+        </p>
+        {% if g.months %}
+        <table class="proj">
+          <caption>Projected at the end of each month</caption>
+          <tbody>
+            {% for row in g.months %}
+            <tr{% if row.is_target_date %} class="is-target"{% endif %}>
+              <th scope="row">{% if row.is_target_date %}{{ row.day|date:"j M Y" }} <span>target date</span>{% else %}{{ row.day|date:"M Y" }}{% endif %}</th>
+              <td>{% if row.reached %}<span class="hit">At goal</span>{% endif %}{{ row.value }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+      </article>
+      {% empty %}
+      <p class="quiet measure">Set a target for weight, body fat or BMI. The overview and the phone app then show when you reach it at the current trend.</p>
+      {% endfor %}
+    </section>
+    {% else %}
+    <section class="empty">
+      <h2>Step on the scale</h2>
+      <p>Your readings show here after the Aria uploads them. That takes about a minute.</p>
+      {% if not profile %}
+      <p>First create your profile. The scale uses it to show your name and to calculate body fat.</p>
+      <p class="actions"><a class="btn is-primary" href="{% url 'profile_edit' %}">Create profile</a></p>
+      {% elif not scales %}
+      <p>No scale is registered to your account yet. Register the Aria, or ask the owner of the household scale to assign your profile to it.</p>
+      <p class="actions"><a class="btn is-primary" href="{% url 'register_index' %}">Register an Aria</a><a class="btn" href="{% url 'measurement_import' %}">Import a CSV file</a></p>
+      {% elif not assigned %}
+      <p>Your profile is not assigned to a scale yet. Helvetic stores a reading that it cannot match to an assigned profile as a guest weigh-in. Ask the owner of the scale to assign your profile to it.</p>
+      <p class="actions"><a class="btn" href="{% url 'scale_list' %}">My devices</a></p>
+      {% else %}
+      <p>Your profile is assigned to a scale. Step on the scale and wait for the upload, or import older readings from a CSV file.</p>
+      <p class="actions"><a class="btn" href="{% url 'measurement_import' %}">Import a CSV file</a></p>
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+
+  <aside>
+    <section class="section" aria-labelledby="devices-heading">
+      <div class="section-bar">
+        <h2 id="devices-heading">Devices</h2>
+        <a class="bar-link" href="{% url 'scale_list' %}">Manage</a>
+      </div>
+      {% if scales %}
+      <ul class="links">
+        {% for s in scales %}
+        <li>
+          <a href="{% if s.owner_id == user.pk %}{% url 'scale_edit' s.pk %}{% else %}{% url 'scale_list' %}{% endif %}">
+            <span class="link-name">{{ s.ssid|default:s.hw_address }}</span>
+            <span class="link-note">{% if s.last_upload %}Last upload {{ s.last_upload|date:"j M Y, H:i" }}{% else %}No uploads yet{% endif %}{% if s.battery_percent is not None %} · Battery {{ s.battery_percent }} %{% endif %}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="quiet">No scales yet. <a href="{% url 'register_index' %}">Register an Aria</a></p>
+      {% endif %}
+    </section>
+
+    <section class="section" aria-labelledby="jobs-heading">
+      <h2 id="jobs-heading">Data</h2>
+      <ul class="links">
+        <li><a href="{% url 'measurement_list' %}"><span class="link-name">All measurements</span><span class="link-note">Every reading with its trend</span>{% if total_count %}<span class="link-count">{{ total_count }}</span>{% endif %}</a></li>
+        <li><a href="{% url 'measurement_import' %}"><span class="link-name">Import CSV</span><span class="link-note">Helvetic or Fitbit weight export</span></a></li>
+        <li><a href="{% url 'measurement_export' %}"><span class="link-name">Export CSV</span><span class="link-note">All your readings in one file</span></a></li>
+        <li><a href="{% url 'register_index' %}"><span class="link-name">Register an Aria</span><span class="link-note">Connect a scale to this server</span></a></li>
+      </ul>
+    </section>
+
+    {% if user.is_staff %}
+    <section class="section" aria-labelledby="household-heading">
+      <h2 id="household-heading">Household</h2>
+      <ul class="links">
+        <li><a href="{% url 'guest_measurements' %}"><span class="link-name">Guest weigh-ins</span><span class="link-note">{% if guest_count %}Readings to assign to a profile{% else %}Nothing to assign{% endif %}</span><span class="link-count{% if not guest_count %} is-zero{% endif %}">{{ guest_count }}</span></a></li>
+        <li><a href="{% url 'user_list' %}"><span class="link-name">Users</span><span class="link-note">Accounts in this household</span><span class="link-count">{{ user_count }}</span></a></li>
+      </ul>
+    </section>
+    {% endif %}
+  </aside>
+</div>
 {% endblock %}

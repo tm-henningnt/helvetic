@@ -1,44 +1,49 @@
-{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
 {% extends "helvetic/base.html" %}
-{% block title %}My Devices — helvetic{% endblock %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}My devices · helvetic{% endblock %}
+{% block heading %}My devices{% endblock %}
+{% block sky_meta %}{% if object_list %}<p class="sky-meta">{{ object_list|length }} scale{{ object_list|length|pluralize }}</p>{% endif %}{% endblock %}
+{% block sky_actions %}<div class="sky-actions"><a class="sky-btn is-primary" href="{% url 'register_index' %}">Register an Aria</a></div>{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1>My Devices</h1>
-</div>
-
-<p><a href="{% url 'register_index' %}" class="btn btn-default">Add new Aria</a></p>
-
 {% if object_list %}
-<table class="table table-striped">
-  <thead>
-    <tr>
-      <th>MAC address</th>
-      <th>SSID</th>
-      <th>Firmware</th>
-      <th>Battery</th>
-      <th>Units</th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for scale in object_list %}
-    <tr>
-      <td>{{ scale.hw_address }}</td>
-      <td>{{ scale.ssid }}</td>
-      <td>{% if scale.fw_version %}{{ scale.fw_version }}{% else %}&mdash;{% endif %}</td>
-      <td>{% if scale.battery_percent is not None %}{{ scale.battery_percent }}%{% else %}&mdash;{% endif %}</td>
-      <td>{{ scale.get_unit_display }}</td>
-      <td>
-        {% if scale.owner == request.user %}
-        <a href="{% url 'scale_edit' scale.pk %}" class="btn btn-xs btn-default">Edit</a>
-        {% endif %}
-      </td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="table-wrap">
+  <table class="data">
+    <thead>
+      <tr>
+        <th scope="col">Network</th>
+        <th scope="col" class="hide-narrow">MAC address</th>
+        <th scope="col" class="hide-narrow">Users</th>
+        <th scope="col">Last upload</th>
+        <th scope="col" class="num">Battery</th>
+        <th scope="col" class="hide-narrow">Units</th>
+        <th scope="col" class="hide-narrow num">Firmware</th>
+        <th scope="col" class="act"><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for scale in object_list %}
+      <tr>
+        <td><b>{{ scale.ssid|default:"–" }}</b></td>
+        <td class="hide-narrow mono">{{ scale.hw_address }}</td>
+        <td class="hide-narrow">{% for p in scale.users.all %}{{ p.display_name|default:p.user.get_username }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="soft">None</span>{% endfor %}</td>
+        <td>{% if scale.last_upload %}{{ scale.last_upload|date:"j M Y, H:i" }}{% else %}<span class="soft">None yet</span>{% endif %}</td>
+        <td class="num">{% if scale.battery_percent is not None %}{{ scale.battery_percent }} %{% else %}<span class="soft">–</span>{% endif %}</td>
+        <td class="hide-narrow">{{ scale.get_unit_display }}</td>
+        <td class="hide-narrow num">{% if scale.fw_version %}{{ scale.fw_version }}{% else %}<span class="soft">–</span>{% endif %}</td>
+        <td class="act">{% if scale.owner == request.user %}<a href="{% url 'scale_edit' scale.pk %}" class="btn is-small">Settings<span class="sr-only"> for {{ scale.ssid|default:scale.hw_address }}</span></a>{% else %}<span class="soft">Shared</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="quiet goal-foot">The owner of a scale sets its display unit and the profiles that it shows.</p>
 {% else %}
-<p class="text-muted">No scales associated with your account.</p>
+<section class="empty">
+  <h2>No scales yet</h2>
+  <p>Register your Aria to connect it to this server. The registration takes about five minutes and needs a computer with a terminal.</p>
+  <p>Someone else in the household owns the scale? Ask the owner to assign your profile to it.</p>
+  <p class="actions"><a class="btn is-primary" href="{% url 'register_index' %}">Register an Aria</a></p>
+</section>
 {% endif %}
 {% endblock %}

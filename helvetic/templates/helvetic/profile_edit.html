@@ -1,52 +1,51 @@
-{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
 {% extends "helvetic/base.html" %}
-{% block title %}Edit Profile — helvetic{% endblock %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}{% if is_new %}Create profile{% else %}Edit profile{% endif %} · helvetic{% endblock %}
+{% block heading %}{% if is_new %}Create your profile{% else %}Edit profile{% endif %}{% endblock %}
+{% block sky_meta %}<p class="sky-meta">{% if is_new %}The scale needs a profile to show your name and to calculate body fat.{% else %}Signed in as <b>{{ user.get_username }}</b>{% endif %}</p>{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1>Edit Profile</h1>
-</div>
+<form method="post" class="form form-wide" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+  <div class="notices">{% for error in form.non_field_errors %}<p class="notice is-error" role="alert">{{ error }}</p>{% endfor %}</div>
+  {% endif %}
 
-<div class="row">
-  <div class="col-md-6">
-    <form method="post" class="form-horizontal">
-      {% csrf_token %}
+  <div class="split-even">
+    <fieldset class="fieldset">
+      <legend>Profile</legend>
       {% for field in form %}
-      <div class="form-group{% if field.errors %} has-error{% endif %}">
-        <label class="col-sm-4 control-label" for="{{ field.id_for_label }}">
-          {{ field.label }}
-        </label>
-        <div class="col-sm-8">
-          {% if field.field.widget.input_type == 'select' %}
-            <select name="{{ field.html_name }}" id="{{ field.id_for_label }}" class="form-control">
-              {% for val, display in field.field.choices %}
-                <option value="{{ val }}"{% if field.value|stringformat:"s" == val|stringformat:"s" %} selected{% endif %}>{{ display }}</option>
-              {% endfor %}
-            </select>
-          {% else %}
-            <input type="{{ field.field.widget.input_type }}"
-                   name="{{ field.html_name }}"
-                   id="{{ field.id_for_label }}"
-                   class="form-control"
-                   value="{{ field.value|default_if_none:'' }}"
-                   {% if field.field.required %}required{% endif %}>
-          {% endif %}
-          {% if field.help_text %}
-            <span class="help-block">{{ field.help_text }}</span>
-          {% endif %}
-          {% for error in field.errors %}
-            <span class="help-block text-danger">{{ error }}</span>
-          {% endfor %}
-        </div>
-      </div>
+      {% include "helvetic/_field.html" %}
       {% endfor %}
-      <div class="form-group">
-        <div class="col-sm-offset-4 col-sm-8">
-          <button type="submit" class="btn btn-primary">Save</button>
-          <a href="{% url 'profile' %}" class="btn btn-default">Cancel</a>
+    </fieldset>
+
+    <fieldset class="fieldset" id="goals">
+      <legend>Goals</legend>
+      <p class="hint">Leave a target empty to remove that goal. The target date is optional.</p>
+      {% for metric, label, unit, gform in goal_forms %}
+      <fieldset class="goal-field">
+        <legend>{{ label }}</legend>
+        <div class="field-pair">
+          <div class="field{% if gform.target.errors %} has-error{% endif %}">
+            <label for="{{ gform.target.id_for_label }}">Target{% if unit %} ({{ unit }}){% endif %}</label>
+            {{ gform.target }}
+          </div>
+          <div class="field{% if gform.target_date.errors %} has-error{% endif %}">
+            <label for="{{ gform.target_date.id_for_label }}">Target date</label>
+            {{ gform.target_date }}
+          </div>
         </div>
-      </div>
-    </form>
+        {% if gform.target.errors %}<p class="field-error" id="{{ gform.target.auto_id }}-error">{{ gform.target.errors.0 }}</p>{% endif %}
+        {% if gform.target_date.errors %}<p class="field-error" id="{{ gform.target_date.auto_id }}-error">{{ gform.target_date.errors.0 }}</p>{% endif %}
+        {% if metric == 'bmi' and not has_height %}<p class="hint">A BMI goal needs your height. Enter it under Profile.</p>{% endif %}
+      </fieldset>
+      {% endfor %}
+    </fieldset>
   </div>
-</div>
+
+  <div class="actions">
+    <button type="submit" class="btn is-primary">{% if is_new %}Create profile{% else %}Save{% endif %}</button>
+    {% if not is_new %}<a href="{% url 'profile' %}" class="btn">Cancel</a>{% endif %}
+  </div>
+</form>
 {% endblock %}

@@ -12,7 +12,8 @@ Helvetic implements the original Wi-Fi Aria protocol v3. The project protocol no
 - **Device registration** — full WiFi setup flow with curl-based AP configuration and browser-based status polling
 - **User profiles** — height, DOB, gender (used for BMI/body-fat calculations)
 - **Scale configuration** — assign users to a scale, choose display unit (kg / lbs / stones)
-- **Measurement history** — paginated list and Chart.js graph (last 365 readings)
+- **Measurement history** — paginated list with the trend per reading, and a trend chart with goal forecasts
+- **Manual weigh-ins** — add readings by hand in the phone app
 - **Phone app** — `/app/` shows the latest weigh-in, a smoothed weight trend, and the history; add it to the iPhone home screen
 - **CSV export** — download your data in helvetic format (`date`, `weight_kg`, `body_fat_pct`)
 - **CSV import** — import history from helvetic exports or Fitbit weight exports (kg or lbs); duplicates skipped automatically
@@ -90,6 +91,9 @@ HELVETIC_DEBUG=1 PYTHONPATH=.. ../env/bin/python manage.py runserver 127.0.0.1:8
 | `/` | Dashboard |
 | `/app/` | Phone app: latest weigh-in, trend, and history |
 | `/app/login/` | Sign-in page for the phone app |
+| `/app/history/` | Phone app: all weigh-ins |
+| `/app/settings/` | Phone app: display name, goals, sign out |
+| `/measurements/guests/` | Guest weigh-ins: assign them to a profile (staff only) |
 | `/profile/` | View your profile |
 | `/profile/edit/` | Set height, DOB, gender, display name |
 | `/scales/` | List scales you own or are assigned to |
@@ -111,9 +115,32 @@ The phone app shows the data for the signed-in user only. It shows weight in kg.
 2. Sign in.
 3. Tap **Share**, then tap **Add to Home Screen**.
 
-The app opens without browser controls. Use the 1M, 3M, 1Y, and All buttons to set the time range for the chart and the history.
+The app opens without browser controls. The header and the tab bar stay in place. Only the area between them scrolls. The app has three tabs:
+
+- **Today** shows the latest reading, the trend chart, and the goals. Use the menu in the corner of the chart to set the time range.
+- **Weigh-ins** shows all readings, grouped by month. Tap **Add** to type in a reading. **Add and enter another** saves it and opens the form again with the date one day earlier, so you can enter past readings one after another.
+- **Settings** sets the display name and the goals, and has **Sign out**.
 
 The red line is the trend. It is an exponential moving average with a 10-day time constant. The trend changes slowly, so day-to-day changes in water and food have less effect. The change figure compares the trend at the start of the range with the trend now. The grey dots are the readings from the scale. The blue bars show body fat when the scale measured it. The trend line has a break where there are no readings for more than 21 days.
+
+### Goals
+
+Each user can set one goal for weight (kg), one for body fat (%), and one for BMI. Each goal has an optional target date. A BMI goal needs the height in **My profile**. To remove a goal, clear its target and save.
+
+The app projects each goal as a straight line from the trend now. The slope is the least-squares slope of the trend over the last 28 days. A projection needs readings that span at least 7 days in that period.
+
+- If the trend moves toward the target, the app shows the projected date. If the goal has a target date, it also shows how many days, weeks, or months before or after the target date that is.
+- If the trend moves away from the target, or is flat, the goal is not reached. If the goal has a target date, the app shows the projected value on that date.
+- If the target date is more than 1 month away, the app shows the projected value at the end of each month until the target date, and on the target date. With no target date, it shows the next 6 month-ends.
+
+### Guest weigh-ins
+
+The scale stores a reading as a guest reading when it cannot match the reading to an assigned profile. Staff users can assign guest readings to a profile:
+
+1. Open **Guest weigh-ins** in the navigation bar.
+2. Select the readings.
+3. Select the profile in **Assign to**.
+4. Click **Assign selected**.
 
 ---
 

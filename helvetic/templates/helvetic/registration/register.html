@@ -1,13 +1,28 @@
-{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
 {% extends "helvetic/base.html" %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Register an Aria · helvetic{% endblock %}
+{% block heading %}Register an Aria{% endblock %}
+{% block sky_meta %}<p class="sky-meta">Connect the scale to your Wi-Fi network and to this server.</p>{% endblock %}
 
 {% block content %}
-  <p>Registration is presently only supported via cURL.</p>
-  
-  <form method="post" action="{% url 'register_curl' %}">
-    {% csrf_token %}
-    <input type="submit" value="Start registration via cURL" />
-  </form>
+<div class="split">
+  <section aria-labelledby="how-heading">
+    <div class="section-bar"><h2 id="how-heading">How the registration works</h2></div>
+    <ol class="steps">
+      <li><h3>Start the registration</h3><p>Helvetic makes a setup token for your account. The token expires after one hour.</p></li>
+      <li><h3>Enter your Wi-Fi details</h3><p>The next page builds a curl command from your network name and password.</p></li>
+      <li><h3>Run the command on the scale's network</h3><p>Join the setup network of the Aria from a computer. Then run the command in a terminal.</p></li>
+      <li><h3>Wait for the scale</h3><p>Rejoin your home network. The scale contacts Helvetic, and the page continues when the scale is registered.</p></li>
+    </ol>
+  </section>
 
+  <aside>
+    <div class="section-bar"><h2>Before you start</h2></div>
+    <p class="quiet measure">The DNS redirect for <code>aria.fitbit.com</code> must point at this server. Without it, the scale cannot reach Helvetic.</p>
+    <form method="post" action="{% url 'register_curl' %}" class="actions">
+      {% csrf_token %}
+      <button type="submit" class="btn is-primary">Start registration</button>
+    </form>
+  </aside>
+</div>
 {% endblock %}
-

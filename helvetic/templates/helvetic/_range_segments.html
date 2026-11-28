@@ -1,0 +1,5 @@
+<ul class="segments" aria-label="Time range">
+  {% for key, label, text in ranges %}
+  <li><a href="?range={{ key }}" title="{{ text|capfirst }}"{% if key == range_key %} aria-current="page"{% endif %}>{{ label }}<span class="sr-only">: {{ text }}</span></a></li>
+  {% endfor %}
+</ul>

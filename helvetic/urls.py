@@ -94,6 +94,12 @@ urlpatterns = [
   ),
 
   re_path(
+    r'^measurements/guests/$',
+    usermgmt.GuestMeasurementView.as_view(),
+    name='guest_measurements'
+  ),
+
+  re_path(
     r'^users/$',
     usermgmt.UserListView.as_view(),
     name='user_list'
@@ -115,6 +121,24 @@ urlpatterns = [
     r'^app/$',
     app.AppView.as_view(),
     name='app'
+  ),
+
+  re_path(
+    r'^app/history/$',
+    app.AppHistoryView.as_view(),
+    name='app_history'
+  ),
+
+  re_path(
+    r'^app/history/add/$',
+    app.AppAddWeighInView.as_view(),
+    name='app_add'
+  ),
+
+  re_path(
+    r'^app/settings/$',
+    app.AppSettingsView.as_view(),
+    name='app_settings'
   ),
 
   re_path(

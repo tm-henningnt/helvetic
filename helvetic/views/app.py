@@ -1,20 +1,47 @@
 # -*- mode: python; indent-tabs-mode: nil; tab-width: 2 -*-
 """
-app.py - the phone app: latest weigh-in, trend and history.
+app.py - the phone app: latest weigh-in, trend, goals, history and settings.
 """
 from datetime import timedelta
 from itertools import groupby
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView
+from django.db import transaction
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
-from django.views.generic import TemplateView
+from django.views.generic import TemplateView, View
 
-from .. import trend
-from ..models import Measurement
+from .. import projection, trend
+from ..forms import AppNameForm, GoalForm, ManualWeighInForm
+from ..models import Goal, Measurement, UserProfile
 
 HISTORY_PAGE = 60
+
+
+def _profile(user):
+  try:
+    return user.userprofile
+  except UserProfile.DoesNotExist:
+    return None
+
+
+def _display_name(user, profile):
+  if profile is not None and profile.display_name:
+    return profile.display_name
+  return user.get_short_name() or user.get_username()
+
+
+def _points(user):
+  rows = (Measurement.objects
+          .filter(user=user)
+          .order_by('when', 'pk')
+          .values_list('when', 'weight', 'body_fat'))
+  return trend.smooth(
+    (when, weight / 1000, float(fat) if fat is not None else None)
+    for when, weight, fat in rows
+  )
 
 
 class AppLoginView(LoginView):
@@ -23,76 +50,265 @@ class AppLoginView(LoginView):
   redirect_authenticated_user = True
 
 
-class AppView(LoginRequiredMixin, TemplateView):
+class AppMixin(LoginRequiredMixin):
+  login_url = reverse_lazy('app_login')
+
+
+class AppView(AppMixin, TemplateView):
   template_name = 'helvetic/app/index.html'
   http_method_names = ['get', 'head']
-  login_url = reverse_lazy('app_login')
 
   def get_context_data(self, **kwargs):
     ctx = super().get_context_data(**kwargs)
     user = self.request.user
+    profile = _profile(user)
     tz = timezone.get_current_timezone()
     now = timezone.now()
 
     range_key = self.request.GET.get('range', trend.DEFAULT_RANGE)
     if range_key not in trend.RANGES:
       range_key = trend.DEFAULT_RANGE
-    _, range_text, delta = trend.RANGES[range_key]
+    range_label, range_text, delta = trend.RANGES[range_key]
 
-    rows = (Measurement.objects
-            .filter(user=user)
-            .order_by('when', 'pk')
-            .values_list('when', 'weight', 'body_fat'))
-    points = trend.smooth(
-      (when, weight / 1000, float(fat) if fat is not None else None)
-      for when, weight, fat in rows
-    )
-
+    points = _points(user)
     ctx.update({
-      'name': user.get_short_name() or user.get_username(),
-      'ranges': [(key, label) for key, (label, _, _) in trend.RANGES.items()],
+      'name': _display_name(user, profile),
+      'ranges': [(key, label, text) for key, (label, text, _) in trend.RANGES.items()],
       'range_key': range_key,
+      'range_label': range_label,
       'range_text': range_text,
-      'points_total': len(points),
     })
     if not points:
       return ctx
 
     latest = points[-1]
-    if delta is None:
-      start, end = points[0].when, max(now, latest.when)
-    else:
-      start, end = now - delta, max(now, latest.when)
-
+    start = points[0].when if delta is None else now - delta
+    end = max(now, latest.when)
     change, change_from = trend.trend_change(points, start)
     in_range = [p for p in points if p.when >= start]
 
-    try:
-      limit = max(HISTORY_PAGE, int(self.request.GET.get('limit', HISTORY_PAGE)))
-    except ValueError:
-      limit = HISTORY_PAGE
-    history = list(reversed(in_range))
-    shown = history[:limit]
-    months = [
-      (month, list(group))
-      for month, group in groupby(shown, key=lambda p: timezone.localtime(p.when, tz).strftime('%B %Y'))
-    ]
-
+    goals = _goal_projections(user, profile, points, timezone.localdate())
     ctx.update({
       'latest': latest,
       'latest_local': timezone.localtime(latest.when, tz),
       'latest_day': _day_label(latest.when, now, tz),
-      'change': change,
-      'change_from': change_from,
       'change_text': _change_text(change),
       'change_since': _change_since(change_from, start, range_text, tz),
-      'chart': trend.build_chart(points, start, end, tz, base_when=change_from),
+      'chart': trend.build_chart(points, start, end, tz, base_when=change_from,
+                                 forecast=_weight_forecast(goals)),
       'in_range_count': len(in_range),
-      'months': months,
-      'more': len(history) - len(shown),
-      'next_limit': limit + HISTORY_PAGE * 2,
+      'total_count': len(points),
+      'goals': goals,
     })
     return ctx
+
+
+def _goal_projections(user, profile, points, today):
+  goals = {g.metric: g for g in Goal.objects.filter(user=user)}
+  if not goals:
+    return []
+  fat = [(p.when, p.body_fat) for p in points if p.body_fat is not None]
+  series = projection.build_series(points, fat, profile.height if profile else None)
+  order = [m for m, _ in Goal.METRIC_CHOICES]
+  return [
+    _GoalView(projection.project(goals[m], series.get(m), today))
+    for m in order if m in goals
+  ]
+
+
+def _weight_forecast(goals):
+  """
+  Return a trend.Forecast for the weight goal, or None without one.
+  """
+  g = next((g for g in goals if g.metric == Goal.WEIGHT), None)
+  if g is None:
+    return None
+  slope = None
+  if g.status in ('eta', 'never', 'far') and g.slope_per_week is not None:
+    slope = g.slope_per_week / 7
+  return trend.Forecast(
+    target=g.target, slope_per_day=slope,
+    target_date=g.target_date, eta=g.eta if g.status == 'eta' else None)
+
+
+class _GoalView:
+  """
+  Text for one goal projection, ready for the template.
+  """
+  def __init__(self, proj):
+    self.p = proj
+    self.target_text = _fmt(proj.target, proj.unit)
+    self.current_text = _fmt(proj.current, proj.unit) if proj.current is not None else None
+    self.rate_text = None
+    if proj.slope_per_week is not None:
+      rate = _signed(proj.slope_per_week, 2)
+      self.rate_text = f'{rate} {proj.unit} a week' if proj.unit else f'{rate} a week'
+    self.offset_text = None
+    if proj.eta_vs_target is not None:
+      if abs(proj.eta_vs_target) <= 3:
+        self.offset_text = 'On the target date'
+      elif proj.eta_vs_target < 0:
+        self.offset_text = f'{projection.describe_offset(proj.eta_vs_target)} before the target date'
+      else:
+        self.offset_text = f'{projection.describe_offset(proj.eta_vs_target)} after the target date'
+    self.value_at_target_text = (
+      _fmt(proj.value_at_target_date, proj.unit)
+      if proj.value_at_target_date is not None else None)
+    self.months = [
+      {
+        'day': row.day,
+        'value': _fmt(row.value, proj.unit),
+        'reached': row.reached,
+        'is_target_date': row.is_target_date,
+      }
+      for row in proj.months
+    ]
+
+  def __getattr__(self, name):
+    return getattr(self.p, name)
+
+
+def _fmt(value, unit):
+  text = f'{value:.1f}'
+  return f'{text} {unit}' if unit else text
+
+
+def _signed(value, places):
+  text = f'{abs(value):.{places}f}'
+  if float(text) == 0:
+    return text
+  return ('−' if value < 0 else '+') + text
+
+
+class AppHistoryView(AppMixin, TemplateView):
+  template_name = 'helvetic/app/history.html'
+  http_method_names = ['get', 'head']
+
+  def get_context_data(self, **kwargs):
+    ctx = super().get_context_data(**kwargs)
+    tz = timezone.get_current_timezone()
+    history = list(reversed(_points(self.request.user)))
+    try:
+      limit = max(HISTORY_PAGE, int(self.request.GET.get('limit', HISTORY_PAGE)))
+    except ValueError:
+      limit = HISTORY_PAGE
+    shown = history[:limit]
+    ctx.update({
+      'months': [
+        (month, list(group))
+        for month, group in groupby(
+          shown, key=lambda p: timezone.localtime(p.when, tz).strftime('%B %Y'))
+      ],
+      'total_count': len(history),
+      'more': len(history) - len(shown),
+      'next_limit': limit + HISTORY_PAGE * 2,
+      'added': _own_measurement(self.request.user, self.request.GET.get('added')),
+    })
+    return ctx
+
+
+class AppAddWeighInView(AppMixin, View):
+  template_name = 'helvetic/app/add.html'
+
+  def _render(self, request, form, added=None):
+    return render(request, self.template_name, {
+      'form': form,
+      'has_scale': form.fields['scale'].queryset.exists(),
+      'added': added,
+    })
+
+  def get(self, request):
+    when = timezone.localtime().replace(second=0, microsecond=0)
+    added = _own_measurement(request.user, request.GET.get('added'))
+    if added is not None:
+      # Back-filling history: start one day before the last entry.
+      when = timezone.localtime(added.when) - timedelta(days=1)
+    form = ManualWeighInForm(user=request.user, initial={
+      'when': when,
+      'scale': added.scale_id if added is not None else None,
+    })
+    return self._render(request, form, added)
+
+  def post(self, request):
+    form = ManualWeighInForm(request.POST, user=request.user)
+    if not form.is_valid():
+      return self._render(request, form)
+    d = form.cleaned_data
+    m = Measurement.objects.create(
+      user=request.user,
+      scale=d['scale'],
+      when=d['when'],
+      weight=int(d['weight'] * 1000),
+      body_fat=d['body_fat'],
+    )
+    target = 'app_add' if 'another' in request.POST else 'app_history'
+    return redirect(f'{reverse_lazy(target)}?added={m.pk}')
+
+
+def _own_measurement(user, pk):
+  """
+  Return the user's measurement with this primary key, or None.
+  """
+  if not pk or not str(pk).isdigit():
+    return None
+  return Measurement.objects.filter(user=user, pk=pk).first()
+
+
+class AppSettingsView(AppMixin, View):
+  template_name = 'helvetic/app/settings.html'
+
+  def _forms(self, request, data=None):
+    user = request.user
+    profile = _profile(user)
+    goals = {g.metric: g for g in Goal.objects.filter(user=user)}
+    name_form = AppNameForm(data, initial={
+      'display_name': profile.display_name if profile else '',
+    })
+    goal_forms = []
+    for metric, label in Goal.METRIC_CHOICES:
+      g = goals.get(metric)
+      form = GoalForm(
+        data, prefix=metric, metric=metric,
+        has_height=bool(profile and profile.height),
+        initial={'target': g.target if g else None, 'target_date': g.target_date if g else None},
+      )
+      unit = projection.METRICS[metric][1]
+      goal_forms.append((metric, label, unit, form))
+    return profile, name_form, goal_forms
+
+  def _render(self, request, profile, name_form, goal_forms, saved=False):
+    return render(request, self.template_name, {
+      'profile': profile,
+      'name': _display_name(request.user, profile),
+      'name_form': name_form,
+      'goal_forms': goal_forms,
+      'saved': saved,
+    })
+
+  def get(self, request):
+    profile, name_form, goal_forms = self._forms(request)
+    return self._render(request, profile, name_form, goal_forms,
+                        saved=request.GET.get('saved') == '1')
+
+  def post(self, request):
+    profile, name_form, goal_forms = self._forms(request, request.POST)
+    valid = name_form.is_valid() & all([f.is_valid() for _, _, _, f in goal_forms])
+    if not valid:
+      return self._render(request, profile, name_form, goal_forms)
+    with transaction.atomic():
+      if profile is not None:
+        profile.display_name = name_form.cleaned_data['display_name'].strip()
+        profile.save(update_fields=['display_name'])
+      for metric, _, _, form in goal_forms:
+        target = form.cleaned_data['target']
+        if target is None:
+          Goal.objects.filter(user=request.user, metric=metric).delete()
+        else:
+          Goal.objects.update_or_create(
+            user=request.user, metric=metric,
+            defaults={'target': target, 'target_date': form.cleaned_data['target_date']},
+          )
+    return redirect(f'{reverse_lazy("app_settings")}?saved=1')
 
 
 def _day_label(when, now, tz):
@@ -115,7 +331,7 @@ def _change_text(change):
   tenths = round(change * 10)
   if tenths == 0:
     return 'No change'
-  sign = '\u2212' if tenths < 0 else '+'
+  sign = '−' if tenths < 0 else '+'
   return f'{sign}{abs(tenths) / 10:.1f} kg'
 
 

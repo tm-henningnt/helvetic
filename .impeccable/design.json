@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T00:00:00Z",
+  "generatedAt": "2026-11-28T20:14:37+00:00",
   "title": "Design System: helvetic",
   "extensions": {
     "colorMeta": {
@@ -229,19 +229,19 @@
           "#E2F0FF"
         ]
       },
-      "control-ground": {
+      "input-rule": {
         "role": "neutral",
-        "displayName": "Control Ground",
-        "canonical": "oklch(100.0% 0.000 90)",
+        "displayName": "Input Rule",
+        "canonical": "oklch(64.5% 0.043 257)",
         "tonalRamp": [
-          "#0B0B0B",
-          "#252525",
-          "#424242",
-          "#616161",
-          "#828282",
-          "#A5A5A5",
-          "#C9C9C9",
-          "#EEEEEE"
+          "#080B10",
+          "#1F262F",
+          "#384352",
+          "#536277",
+          "#71849F",
+          "#96A6BD",
+          "#BDCADC",
+          "#E6EFFC"
         ]
       },
       "control-rule": {
@@ -257,6 +257,36 @@
           "#9EA6B0",
           "#C3CAD2",
           "#EAEFF6"
+        ]
+      },
+      "tab-on": {
+        "role": "neutral",
+        "displayName": "Tab On",
+        "canonical": "oklch(25.8% 0.048 255)",
+        "tonalRamp": [
+          "#080B11",
+          "#1E2630",
+          "#364354",
+          "#51637A",
+          "#6E84A1",
+          "#94A7BF",
+          "#BCCBDE",
+          "#E5F0FD"
+        ]
+      },
+      "error": {
+        "role": "neutral",
+        "displayName": "Error",
+        "canonical": "oklch(50.1% 0.178 29)",
+        "tonalRamp": [
+          "#1B0302",
+          "#460E0A",
+          "#761E17",
+          "#AA2F25",
+          "#DF4337",
+          "#F77A6B",
+          "#FDB4A9",
+          "#FEE9E6"
         ]
       },
       "focus": {
@@ -439,19 +469,19 @@
           "#E3F0FF"
         ]
       },
-      "control-ground-dark": {
+      "input-rule-dark": {
         "role": "neutral",
-        "displayName": "Control Ground (dark)",
-        "canonical": "oklch(19.9% 0.036 258)",
+        "displayName": "Input Rule (dark)",
+        "canonical": "oklch(50.2% 0.058 258)",
         "tonalRamp": [
-          "#070B13",
-          "#1E2630",
-          "#394351",
-          "#556275",
-          "#768397",
-          "#9AA6B7",
-          "#C0CAD8",
-          "#E7EFFB"
+          "#070B12",
+          "#1C2633",
+          "#354357",
+          "#4F627F",
+          "#6B84A8",
+          "#91A7C5",
+          "#BACBE3",
+          "#E5EFFF"
         ]
       },
       "control-rule-dark": {
@@ -468,24 +498,69 @@
           "#BCCAE0",
           "#E4EFFF"
         ]
+      },
+      "tab-on-dark": {
+        "role": "neutral",
+        "displayName": "Tab On (dark)",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "error-dark": {
+        "role": "neutral",
+        "displayName": "Error (dark)",
+        "canonical": "oklch(75.9% 0.144 26)",
+        "tonalRamp": [
+          "#190404",
+          "#411512",
+          "#6D2824",
+          "#9E3D38",
+          "#CF554E",
+          "#E9847B",
+          "#FDB4AC",
+          "#FEE9E6"
+        ]
+      },
+      "sky-rule": {
+        "role": "neutral",
+        "displayName": "Sky Rule",
+        "canonical": "rgba(185, 200, 219, 0.24)",
+        "tonalRamp": [
+          "#1A2638",
+          "#24344A",
+          "#33465F",
+          "#4A5E78",
+          "#6A7E98",
+          "#8EA1B9",
+          "#B9C8DB",
+          "#E2E9F1"
+        ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The latest weight in the navy header."
+        "purpose": "The latest weight in the phone Today header and the desktop Overview heading."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "The lowercase helvetic wordmark on the sign-in page."
+        "purpose": "The lowercase helvetic wordmark on the sign-in pages only."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "The trend change figure and the empty-state heading."
+        "purpose": "The page name in the compact phone header and the empty-state heading."
       },
       "figure": {
         "displayName": "Figure",
-        "purpose": "The weight in each history row and the user name in the header."
+        "purpose": "The weight in each history row."
       },
       "body": {
         "displayName": "Body",
@@ -493,15 +568,31 @@
       },
       "secondary": {
         "displayName": "Secondary",
-        "purpose": "Header metadata, the change caption, and captions."
+        "purpose": "Display name, change caption, goal verdict, range-menu items."
+      },
+      "detail": {
+        "displayName": "Detail",
+        "purpose": "Header time and body fat, goal trend line, projection table, field labels, hints, history times."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Uppercase month heading over each history group."
+        "purpose": "Uppercase section labels: Trend, Goals, Profile sections, month headings."
       },
       "axis": {
         "displayName": "Axis",
         "purpose": "Chart axis labels, with a 3px ground-colour halo."
+      },
+      "tab": {
+        "displayName": "Tab",
+        "purpose": "Tab bar labels. The current tab uses weight 700."
+      },
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "The page name in the desktop page heading. 24px below 640px."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Command boxes, MAC addresses and inline code on the desktop pages."
       }
     },
     "shadows": [],
@@ -522,25 +613,50 @@
         "purpose": "Today and base markers scale in after the curve."
       },
       {
-        "name": "state-change",
+        "name": "chevron-turn",
         "value": "160ms ease-out",
-        "purpose": "Segment background and text colour changes."
+        "purpose": "The range chevron turns 180 degrees when the menu opens."
       },
       {
         "name": "view-transition",
         "value": "@view-transition { navigation: auto; }",
-        "purpose": "Cross-document page transitions. The header has view-transition-name: sky."
+        "purpose": "Cross-document page transitions in the phone app. The header has view-transition-name: sky."
+      },
+      {
+        "name": "pulse",
+        "value": "1.6s ease-in-out infinite",
+        "purpose": "The waiting dot on the registration status page. Off under reduced motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "content-max",
+        "name": "phone-content-max",
         "value": "400px"
+      },
+      {
+        "name": "desktop-narrow",
+        "value": "640px"
+      },
+      {
+        "name": "desktop-stack",
+        "value": "900px"
+      },
+      {
+        "name": "desktop-menu",
+        "value": "1040px"
+      },
+      {
+        "name": "desktop-wrap",
+        "value": "1120px"
+      },
+      {
+        "name": "chart-container",
+        "value": "480px, 640px, 800px"
       }
     ],
     "chartGeometry": {
       "viewBox": "0 0 360 226",
-      "gutter": 24,
+      "gutter": 30,
       "plot": [
         14,
         168
@@ -549,12 +665,29 @@
         176,
         204
       ],
-      "labelY": 220,
+      "labelY": 222,
       "dotRadius": 2.6,
       "baseRadius": 4,
       "todayRadius": 5,
       "curveWidth": 3,
-      "gapBreakDays": 21
+      "gapBreakDays": 21,
+      "etaRadius": 4.5,
+      "forecast": {
+        "dash": "0.1 6",
+        "opacity": 0.75,
+        "paneEnd": "later of target date and ETA, plus 7 days; 182 days when neither exists",
+        "paneMax": "max(half the history span, 21 days)",
+        "paneMin": "14 days"
+      },
+      "goalLine": {
+        "dash": "5 4",
+        "width": 1.5,
+        "opacity": 0.7
+      },
+      "nowRule": {
+        "dash": "2 3",
+        "width": 1
+      }
     }
   },
   "components": [
@@ -562,66 +695,131 @@
       "name": "Sky Header",
       "kind": "custom",
       "refersTo": "sky-header",
-      "description": "Navy header field with the user name, wordmark, latest weight, time, and body fat.",
-      "html": "<header class=\"ds-sky\"><p class=\"ds-sky-top\"><span class=\"ds-who\">Anna</span><span>helvetic</span></p><p class=\"ds-reading\"><span class=\"ds-kg\">75.6</span><span class=\"ds-unit\">kg</span></p><p class=\"ds-meta\"><span>Today 07:35</span><span>Body fat <b>24.1 %</b></span></p></header>",
-      "css": ".ds-sky{background:var(--navy,#13243A);color:#FFFFFF;padding:18px 24px 28px;font-family:var(--font,system-ui,sans-serif);font-variant-numeric:tabular-nums}.ds-sky p{margin:0}.ds-sky-top{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--sky-soft,#B9C8DB)}.ds-who{color:#FFFFFF;font-weight:600;font-size:17px}.ds-reading{margin-top:22px!important;display:flex;align-items:baseline;gap:6px}.ds-kg{font-size:76px;font-weight:600;letter-spacing:-0.04em;line-height:0.9}.ds-unit{font-size:22px;color:var(--sky-soft,#B9C8DB)}.ds-meta{margin-top:14px!important;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--sky-soft,#B9C8DB)}.ds-meta b{color:var(--sky-fat,#9CC3F5);font-weight:600}"
+      "description": "Fixed navy header on Today: display name, latest weight on the left, time and body fat stacked on the right.",
+      "html": "<header class=\"ds-sky\"><h1 class=\"ds-who\">Anna</h1><div class=\"ds-row\"><p class=\"ds-reading\"><span class=\"ds-kg\">75.6</span><span class=\"ds-unit\">kg</span></p><p class=\"ds-meta\"><time>Today 07:35</time><span>Body fat <b>24.1 %</b></span></p></div></header>",
+      "css": ".ds-sky{background:var(--navy,#13243A);color:#FFFFFF;padding:12px 20px 16px;font-family:var(--font,system-ui,sans-serif);font-variant-numeric:tabular-nums;max-width:400px}.ds-sky p,.ds-sky h1{margin:0}.ds-who{font-size:15px;font-weight:600;color:var(--sky-soft,#B9C8DB)}.ds-row{margin-top:6px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}.ds-reading{display:flex;align-items:baseline;gap:5px}.ds-kg{font-size:56px;font-weight:600;letter-spacing:-0.04em;line-height:0.95}.ds-unit{font-size:19px;color:var(--sky-soft,#B9C8DB)}.ds-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-bottom:4px;font-size:14px;color:var(--sky-soft,#B9C8DB);text-align:right}.ds-meta b{color:var(--sky-fat,#9CC3F5);font-weight:600}"
     },
     {
-      "name": "Range Control",
+      "name": "Desktop Top Bar",
       "kind": "nav",
-      "refersTo": "segmented-control",
-      "description": "Four-segment range switch above the meteogram. The current range is navy.",
-      "html": "<nav class=\"ds-seg\" aria-label=\"Time range\"><a href=\"#\" aria-current=\"page\">1M</a><a href=\"#\">3M</a><a href=\"#\">1Y</a><a href=\"#\">All</a></nav>",
-      "css": ".ds-seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--seg-rule,#CBD6E3);border-radius:10px;overflow:hidden;background:var(--seg-ground,#FFFFFF);font-family:var(--font,system-ui,sans-serif);max-width:360px}.ds-seg a{display:flex;align-items:center;justify-content:center;min-height:40px;font-size:14px;font-weight:600;color:var(--ink-soft,#52627A);text-decoration:none;transition:background-color 160ms ease-out,color 160ms ease-out}.ds-seg a+a{border-left:1px solid var(--seg-rule,#CBD6E3)}.ds-seg a:hover,.ds-seg a:active{background:var(--band,#EAF2F9)}.ds-seg a[aria-current=page]{background:var(--navy,#13243A);color:#FFFFFF}.ds-seg a:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:-3px;border-radius:4px}"
+      "refersTo": "top-bar",
+      "description": "52px navy bar with Sky Soft links, the current link in Sky Text with a 3px bottom rule, and an outline Sign out button.",
+      "html": "<nav class=\"ds-top\"><ul><li><a href=\"#\" aria-current=\"page\">Overview</a></li><li><a href=\"#\">Measurements</a></li><li><a href=\"#\">My devices</a></li></ul><span class=\"ds-who\">anna</span><button type=\"button\" class=\"ds-out\">Sign out</button></nav>",
+      "css": ".ds-top{display:flex;align-items:stretch;gap:24px;min-height:52px;padding:0 32px;background:var(--navy,#13243A);border-bottom:1px solid rgba(185,200,219,.24);font-family:var(--font,system-ui,sans-serif)}.ds-top ul{display:flex;flex:1;gap:4px;margin:0;padding:0;list-style:none}.ds-top li{display:flex}.ds-top a{position:relative;display:flex;align-items:center;padding:0 10px;font-size:15px;font-weight:500;color:#B9C8DB;text-decoration:none;white-space:nowrap}.ds-top a:hover{color:#FFFFFF}.ds-top a[aria-current=page]{color:#FFFFFF;font-weight:650}.ds-top a[aria-current=page]::after{content:\"\";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;background:#FFFFFF;border-radius:3px 3px 0 0}.ds-top a:focus-visible,.ds-out:focus-visible{outline:2px solid #9CC3F5;outline-offset:-4px}.ds-who{align-self:center;padding-left:12px;font-size:14px;color:#B9C8DB;border-left:1px solid rgba(185,200,219,.24)}.ds-out{align-self:center;min-height:32px;padding:0 12px;font:inherit;font-size:14px;font-weight:600;color:#FFFFFF;background:transparent;border:1px solid #6B84A6;border-radius:10px;cursor:pointer}.ds-out:hover{border-color:#B9C8DB}"
     },
     {
-      "name": "Trend Change",
-      "kind": "custom",
-      "refersTo": "title",
-      "description": "The trend change figure in Temperature Red with its caption.",
-      "html": "<p class=\"ds-change\"><b>−0.2 kg</b> <span>trend, last 30 days</span></p>",
-      "css": ".ds-change{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;font-family:var(--font,system-ui,sans-serif);font-size:15px;color:var(--ink-soft,#52627A);font-variant-numeric:tabular-nums}.ds-change b{font-size:22px;font-weight:650;letter-spacing:-0.01em;color:var(--curve,#D83B2D)}"
+      "name": "Range Menu",
+      "kind": "nav",
+      "refersTo": "range-menu",
+      "description": "Section bar with the Trend label and the range dropdown in its right corner. The current range is navy.",
+      "html": "<div class=\"ds-bar\"><h2>Trend</h2><details class=\"ds-range\" open><summary>3M<svg width=\"10\" height=\"6\" viewBox=\"0 0 10 6\" aria-hidden=\"true\"><path d=\"M1 1l4 4 4-4\"/></svg></summary><ul><li><a href=\"#\">Last 30 days</a></li><li><a href=\"#\" aria-current=\"page\">Last 3 months</a></li><li><a href=\"#\">Last year</a></li><li><a href=\"#\">All time</a></li></ul></details></div>",
+      "css": ".ds-bar{display:flex;align-items:center;justify-content:space-between;min-height:36px;max-width:360px;padding-bottom:200px;font-family:var(--font,system-ui,sans-serif);}.ds-bar h2{margin:0;font-size:13px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft,#52627A)}.ds-range{position:relative}.ds-range summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;font-size:14px;font-weight:650;color:var(--ink,#13243A);border:1px solid var(--seg-rule,#CBD6E3);border-radius:10px;list-style:none;cursor:pointer}.ds-range summary::-webkit-details-marker{display:none}.ds-range svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform 160ms ease-out}.ds-range[open] svg{transform:rotate(180deg)}.ds-range summary:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}.ds-range ul{position:absolute;z-index:2;top:calc(100% + 6px);right:0;min-width:168px;margin:0;padding:4px;list-style:none;background:var(--ground,#FFFFFF);border:1px solid var(--seg-rule,#CBD6E3);border-radius:12px}.ds-range a{display:flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;color:var(--ink,#13243A);text-decoration:none;border-radius:8px}.ds-range a:hover,.ds-range a:active{background:var(--band,#EAF2F9)}.ds-range a[aria-current=page]{background:var(--navy,#13243A);color:#FFFFFF;font-weight:600}.ds-range a:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:-2px}"
+    },
+    {
+      "name": "Range Segments",
+      "kind": "chip",
+      "refersTo": "segment",
+      "description": "Desktop range control (1M/3M/1Y/All) in the Trend section bar.",
+      "html": "<ul class=\"ds-seg\"><li><a href=\"#\">1M</a></li><li><a href=\"#\" aria-current=\"page\">3M</a></li><li><a href=\"#\">1Y</a></li><li><a href=\"#\">All</a></li></ul>",
+      "css": ".ds-seg{display:inline-flex;margin:0;padding:0;list-style:none;border:1px solid var(--seg-rule,#CBD6E3);border-radius:10px;font-family:var(--font,system-ui,sans-serif)}.ds-seg a{display:flex;align-items:center;min-height:34px;padding:0 12px;font-size:14px;font-weight:650;color:var(--ink,#13243A);text-decoration:none;border-radius:9px}.ds-seg a:hover{background:var(--band,#EAF2F9)}.ds-seg a[aria-current=page]{color:#FFFFFF;background:var(--navy,#13243A)}.ds-seg a:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}"
     },
     {
       "name": "Meteogram",
       "kind": "custom",
       "refersTo": "meteogram",
-      "description": "Forecast chart: banded time columns, reading dots, red trend curve, today marker, body-fat bars.",
-      "html": "<svg class=\"ds-meteo\" viewBox=\"0 0 360 226\" role=\"img\" aria-label=\"Example trend\"><rect class=\"b\" x=\"28\" y=\"0\" width=\"80\" height=\"204\"/><rect class=\"b\" x=\"188\" y=\"0\" width=\"80\" height=\"204\"/><line class=\"g\" x1=\"24\" x2=\"360\" y1=\"60\" y2=\"60\"/><line class=\"g\" x1=\"24\" x2=\"360\" y1=\"120\" y2=\"120\"/><line class=\"g\" x1=\"24\" x2=\"360\" y1=\"204\" y2=\"204\"/><g class=\"f\"><rect x=\"50\" y=\"184\" width=\"4\" height=\"20\"/><rect x=\"110\" y=\"188\" width=\"4\" height=\"16\"/><rect x=\"170\" y=\"182\" width=\"4\" height=\"22\"/><rect x=\"230\" y=\"190\" width=\"4\" height=\"14\"/><rect x=\"290\" y=\"186\" width=\"4\" height=\"18\"/></g><g class=\"d\"><circle cx=\"52\" cy=\"70\" r=\"2.6\"/><circle cx=\"112\" cy=\"100\" r=\"2.6\"/><circle cx=\"172\" cy=\"84\" r=\"2.6\"/><circle cx=\"232\" cy=\"118\" r=\"2.6\"/><circle cx=\"292\" cy=\"110\" r=\"2.6\"/></g><path class=\"c\" d=\"M52 80 C92 86 140 92 180 98 S280 112 348 114\"/><circle class=\"t\" cx=\"348\" cy=\"114\" r=\"5\"/><text class=\"a\" x=\"0\" y=\"64\">76</text><text class=\"a\" x=\"0\" y=\"124\">75</text><text class=\"a\" x=\"110\" y=\"222\">Nov 9</text></svg>",
-      "css": ".ds-meteo{display:block;width:100%;max-width:360px;height:auto;overflow:visible}.ds-meteo .b{fill:var(--band,#EAF2F9)}.ds-meteo .g{stroke:var(--rule,#E3E9F0);stroke-width:1}.ds-meteo .f{fill:var(--fat,#3D7FD9);opacity:.78}.ds-meteo .d{fill:var(--dot,rgba(19,36,58,.42))}.ds-meteo .c{fill:none;stroke:var(--curve,#D83B2D);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ds-meteo .t{fill:var(--curve,#D83B2D);stroke:var(--ground,#FFFFFF);stroke-width:2}.ds-meteo .a{fill:var(--ink-soft,#52627A);font-size:11.5px;font-family:var(--font,system-ui,sans-serif);paint-order:stroke;stroke:var(--ground,#FFFFFF);stroke-width:3px;stroke-linejoin:round}"
+      "description": "Forecast chart: banded time columns, reading dots, red trend curve, today marker, body-fat bars, and with a goal the dotted forecast, dashed goal line, Today rule and ETA ring.",
+      "html": "<figure class=\"ds-meteo\"><svg viewBox=\"0 0 360 226\" role=\"img\" aria-label=\"Example trend\"><rect class=\"b\" x=\"34\" y=\"0\" width=\"78\" height=\"204\"/><rect class=\"b\" x=\"190\" y=\"0\" width=\"78\" height=\"204\"/><line class=\"g\" x1=\"30\" x2=\"360\" y1=\"60\" y2=\"60\"/><line class=\"g\" x1=\"30\" x2=\"360\" y1=\"120\" y2=\"120\"/><line class=\"g\" x1=\"30\" x2=\"360\" y1=\"204\" y2=\"204\"/><g class=\"f\"><rect x=\"50\" y=\"184\" width=\"4\" height=\"20\"/><rect x=\"110\" y=\"188\" width=\"4\" height=\"16\"/><rect x=\"170\" y=\"182\" width=\"4\" height=\"22\"/><rect x=\"230\" y=\"190\" width=\"4\" height=\"14\"/><rect x=\"290\" y=\"186\" width=\"4\" height=\"18\"/></g><g class=\"d\"><circle cx=\"52\" cy=\"70\" r=\"2.6\"/><circle cx=\"112\" cy=\"100\" r=\"2.6\"/><circle cx=\"172\" cy=\"84\" r=\"2.6\"/><circle cx=\"232\" cy=\"118\" r=\"2.6\"/><circle cx=\"292\" cy=\"110\" r=\"2.6\"/></g><line class=\"n\" x1=\"250\" x2=\"250\" y1=\"14\" y2=\"204\"/><line class=\"gl\" x1=\"30\" x2=\"360\" y1=\"150\" y2=\"150\"/><path class=\"c\" d=\"M52 80 C92 86 140 92 180 98 S230 108 250 110\"/><path class=\"fc\" d=\"M250 110 L330 150\"/><circle class=\"e\" cx=\"330\" cy=\"150\" r=\"4.5\"/><circle class=\"t\" cx=\"250\" cy=\"110\" r=\"5\"/><text class=\"a am\" x=\"250\" y=\"10\" text-anchor=\"middle\">Today</text><text class=\"a gt\" x=\"360\" y=\"150\" dy=\"-5\" text-anchor=\"end\">Goal 72.0</text><text class=\"a\" x=\"0\" y=\"64\">76</text><text class=\"a\" x=\"0\" y=\"124\">75</text><text class=\"a\" x=\"110\" y=\"222\">Nov 9</text></svg><figcaption><p class=\"ds-change\"><b>+0.3 kg</b> <span>trend, last 3 months</span></p></figcaption></figure>",
+      "css": ".ds-meteo{margin:0;max-width:360px;font-family:var(--font,system-ui,sans-serif);font-variant-numeric:tabular-nums}.ds-meteo svg{display:block;width:100%;height:auto;overflow:visible}.ds-meteo .b{fill:var(--band,#EAF2F9)}.ds-meteo .g{stroke:var(--rule,#E3E9F0);stroke-width:1}.ds-meteo .f{fill:var(--fat,#3D7FD9);opacity:.78}.ds-meteo .d{fill:var(--dot,rgba(19,36,58,.42))}.ds-meteo .c{fill:none;stroke:var(--curve,#D83B2D);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ds-meteo .t{fill:var(--curve,#D83B2D);stroke:var(--ground,#FFFFFF);stroke-width:2}.ds-meteo .a{fill:var(--ink-soft,#52627A);font-size:11.5px;paint-order:stroke;stroke:var(--ground,#FFFFFF);stroke-width:3px;stroke-linejoin:round}.ds-change{margin:10px 0 0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;font-size:15px;color:var(--ink-soft,#52627A)}.ds-change b{font-size:20px;font-weight:650;letter-spacing:-0.01em;color:var(--curve,#D83B2D)}.ds-meteo .fc{fill:none;stroke:var(--curve,#D83B2D);stroke-width:3;stroke-linecap:round;stroke-dasharray:.1 6;opacity:.75}.ds-meteo .gl{stroke:var(--ink,#13243A);stroke-width:1.5;stroke-dasharray:5 4;opacity:.7}.ds-meteo .n{stroke:var(--ink-soft,#52627A);stroke-width:1;stroke-dasharray:2 3}.ds-meteo .e{fill:var(--ground,#FFFFFF);stroke:var(--curve,#D83B2D);stroke-width:2.5}.ds-meteo .am{font-size:10.5px}.ds-meteo .gt{fill:var(--ink,#13243A);font-weight:650}"
+    },
+    {
+      "name": "Goal Block",
+      "kind": "custom",
+      "refersTo": "projection-row",
+      "description": "One goal: name and target, trend line, verdict, and the month-end projection table with banded rows.",
+      "html": "<article class=\"ds-goal\"><h3>Weight <span>73.0 kg by 31 Mar 2027</span></h3><p class=\"ds-now\">Trend 75.7 kg · −0.05 kg a week</p><p class=\"ds-verdict\">Reached around <b>8 Nov 2027</b>.</p><table class=\"ds-proj\"><caption>Projected at the end of each month</caption><tbody><tr><th scope=\"row\">Dec 2026</th><td>75.4 kg</td></tr><tr class=\"is-target\"><th scope=\"row\">31 Mar 2027 <span>target date</span></th><td>74.9 kg</td></tr><tr><th scope=\"row\">Nov 2027</th><td><span class=\"ds-hit\">At goal</span>73.0 kg</td></tr></tbody></table></article>",
+      "css": ".ds-goal{max-width:360px;padding:14px 0 4px;border-top:1.5px solid var(--ink,#13243A);font-family:var(--font,system-ui,sans-serif);color:var(--ink,#13243A);font-variant-numeric:tabular-nums}.ds-goal h3{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:17px;font-weight:650}.ds-goal h3 span{font-size:15px;font-weight:500;color:var(--ink-soft,#52627A)}.ds-now{margin:4px 0 0;font-size:14px;color:var(--ink-soft,#52627A)}.ds-verdict{margin:8px 0 0;font-size:15px}.ds-verdict b{font-weight:650}.ds-proj{width:100%;margin-top:10px;border-collapse:collapse;font-size:14px}.ds-proj caption{padding:0 10px 6px;font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;text-align:left;color:var(--ink-soft,#52627A)}.ds-proj tbody{border-top:1px solid var(--rule,#E3E9F0);border-bottom:1px solid var(--rule,#E3E9F0)}.ds-proj tbody tr:nth-child(odd){background:var(--band,#EAF2F9)}.ds-proj th,.ds-proj td{padding:9px 10px}.ds-proj th{font-weight:400;color:var(--ink-soft,#52627A);text-align:left}.ds-proj td{font-weight:600;text-align:right;white-space:nowrap}.ds-proj .is-target th{color:var(--ink,#13243A);font-weight:600}.ds-proj .is-target th span{margin-left:4px;font-weight:400;color:var(--ink-soft,#52627A)}.ds-hit{margin-right:10px;font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--fat-ink,#2F6FC4)}"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Fixed three-tab bar: Today, Weigh-ins, Profile. The current tab has a 3px rule across its top.",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"App\"><a href=\"#\" aria-current=\"page\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 17c3-1 4-6 7-7s4 3 7 1 3-5 4-6\"/><path d=\"M3 21h18\"/></svg><span>Today</span></a><a href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 6h13M8 12h13M8 18h13\"/><circle cx=\"3.5\" cy=\"6\" r=\"1\"/><circle cx=\"3.5\" cy=\"12\" r=\"1\"/><circle cx=\"3.5\" cy=\"18\" r=\"1\"/></svg><span>Weigh-ins</span></a><a href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6\"/></svg><span>Profile</span></a></nav>",
+      "css": ".ds-tabs{display:grid;grid-template-columns:repeat(3,1fr);max-width:400px;background:var(--ground,#FFFFFF);border-top:1px solid var(--rule,#E3E9F0);font-family:var(--font,system-ui,sans-serif);}.ds-tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;font-size:11px;font-weight:600;color:var(--ink-soft,#52627A);text-decoration:none}.ds-tabs svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ds-tabs a:hover{color:var(--ink,#13243A)}.ds-tabs a[aria-current=page]{color:var(--tab-on,#13243A);font-weight:700}.ds-tabs a[aria-current=page] svg{stroke-width:2.4}.ds-tabs a[aria-current=page]::before{content:\"\";position:absolute;top:-1px;left:22%;right:22%;height:3px;background:var(--tab-on,#13243A);border-radius:0 0 3px 3px}.ds-tabs a:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:-4px;border-radius:4px}"
     },
     {
       "name": "History Row",
       "kind": "custom",
       "refersTo": "history-row",
-      "description": "Month heading and reading rows: date and time, body fat, weight.",
-      "html": "<div class=\"ds-hist\"><h3>November 2026</h3><ol><li><time><b>Sat 28</b> 07:35</time><span class=\"ds-fat\">24.1 %</span><span class=\"ds-wt\">75.6</span></li><li><time><b>Fri 27</b> 07:46</time><span class=\"ds-fat\">24.1 %</span><span class=\"ds-wt\">75.7</span></li></ol></div>",
-      "css": ".ds-hist{font-family:var(--font,system-ui,sans-serif);color:var(--ink,#13243A);font-variant-numeric:tabular-nums;max-width:400px}.ds-hist h3{margin:0;padding-bottom:8px;font-size:13px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft,#52627A);border-bottom:1.5px solid var(--ink,#13243A)}.ds-hist ol{list-style:none;margin:0;padding:0}.ds-hist li{display:grid;grid-template-columns:1fr auto 64px;align-items:baseline;gap:12px;min-height:46px;padding:12px 0;border-bottom:1px solid var(--rule,#E3E9F0)}.ds-hist time{font-size:14px;color:var(--ink-soft,#52627A)}.ds-hist time b{font-size:16px;font-weight:500;color:var(--ink,#13243A);margin-right:4px}.ds-fat{font-size:14px;color:var(--fat-ink,#2F6FC4)}.ds-wt{font-size:17px;font-weight:600;text-align:right}"
+      "description": "Month heading and reading rows on Weigh-ins: date and time, body fat, weight.",
+      "html": "<section class=\"ds-hist\"><h2>November 2026</h2><ol><li><time><b>Sat 28</b> 07:35</time><span class=\"ds-fat\">24.1 %</span><span class=\"ds-wt\">75.6</span></li><li><time><b>Fri 27</b> 07:46</time><span class=\"ds-fat\">24.1 %</span><span class=\"ds-wt\">75.7</span></li></ol></section>",
+      "css": ".ds-hist{font-family:var(--font,system-ui,sans-serif);color:var(--ink,#13243A);font-variant-numeric:tabular-nums;max-width:400px}.ds-hist h2{margin:0;padding-bottom:8px;font-size:13px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft,#52627A);border-bottom:1.5px solid var(--ink,#13243A)}.ds-hist ol{list-style:none;margin:0;padding:0}.ds-hist li{display:grid;grid-template-columns:1fr auto 64px;align-items:baseline;gap:12px;min-height:46px;padding:12px 0;border-bottom:1px solid var(--rule,#E3E9F0)}.ds-hist time{font-size:14px;color:var(--ink-soft,#52627A)}.ds-hist time b{font-size:16px;font-weight:500;color:var(--ink,#13243A);margin-right:4px}.ds-fat{font-size:14px;color:var(--fat-ink,#2F6FC4)}.ds-wt{font-size:17px;font-weight:600;text-align:right}"
+    },
+    {
+      "name": "Data Table",
+      "kind": "custom",
+      "refersTo": "data-header",
+      "description": "Desktop table: 12px uppercase headers over a 1.5px ink rule, hairline rows, a band on hover, numbers right-aligned.",
+      "html": "<table class=\"ds-data\"><thead><tr><th>When</th><th class=\"num\">Body fat</th><th class=\"num\">Weight</th></tr></thead><tbody><tr><td><b>Sat 28 Nov</b> <span>07:35</span></td><td class=\"num fat\">24.1 %</td><td class=\"num kg\">75.6 kg</td></tr><tr><td><b>Fri 27 Nov</b> <span>07:41</span></td><td class=\"num fat\">24.3 %</td><td class=\"num kg\">75.8 kg</td></tr></tbody></table>",
+      "css": ".ds-data{width:100%;max-width:560px;border-collapse:collapse;font-size:15px;font-family:var(--font,system-ui,sans-serif);font-variant-numeric:tabular-nums;color:var(--ink,#13243A)}.ds-data th,.ds-data td{padding:11px 14px;text-align:left;vertical-align:baseline;border-bottom:1px solid var(--rule,#E3E9F0)}.ds-data th:first-child,.ds-data td:first-child{padding-left:0}.ds-data th:last-child,.ds-data td:last-child{padding-right:0}.ds-data thead th{padding-top:0;padding-bottom:8px;font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft,#52627A);white-space:nowrap;border-bottom:1.5px solid var(--ink,#13243A)}.ds-data tbody tr:hover{background:var(--band,#EAF2F9)}.ds-data .num{text-align:right;white-space:nowrap}.ds-data .kg{font-size:16px;font-weight:600}.ds-data .fat{color:var(--fat-ink,#2F6FC4)}.ds-data td b{font-weight:500}.ds-data td span{margin-left:8px;color:var(--ink-soft,#52627A)}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Full-width navy phone button: Save on Profile, Add weigh-in on Add weigh-in.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Save</button>",
+      "css": ".ds-btn-primary{width:100%;max-width:360px;min-height:50px;font-family:var(--font,system-ui,sans-serif);font-size:17px;font-weight:650;color:#FFFFFF;background:var(--navy,#13243A);border:0;border-radius:10px;cursor:pointer}.ds-btn-primary:active{opacity:.85}.ds-btn-primary:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}"
     },
     {
       "name": "Outline Button",
       "kind": "button",
       "refersTo": "button-outline",
-      "description": "Full-width button that loads older readings.",
-      "html": "<a class=\"ds-more\" href=\"#\">Show 30 older readings</a>",
-      "css": ".ds-more{display:flex;align-items:center;justify-content:center;min-height:46px;max-width:360px;font-family:var(--font,system-ui,sans-serif);font-size:15px;font-weight:600;color:var(--ink,#13243A);border:1px solid var(--seg-rule,#CBD6E3);border-radius:10px;text-decoration:none;transition:background-color 160ms ease-out}.ds-more:hover,.ds-more:active{background:var(--band,#EAF2F9)}.ds-more:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}"
+      "description": "Full-width phone outline button: Sign out on Profile, Add and enter another on Add weigh-in.",
+      "html": "<button type=\"button\" class=\"ds-btn-outline\">Sign out</button>",
+      "css": ".ds-btn-outline{width:100%;max-width:360px;min-height:50px;font-family:var(--font,system-ui,sans-serif);font-size:17px;font-weight:650;color:var(--ink,#13243A);background:transparent;border:1px solid var(--input-rule,#7D8FA8);border-radius:10px;cursor:pointer}.ds-btn-outline:active{background:var(--band,#EAF2F9)}.ds-btn-outline:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}"
+    },
+    {
+      "name": "Desktop Buttons",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Desktop outline, primary and small buttons. Destructive actions use the outline.",
+      "html": "<div class=\"ds-row\"><button type=\"button\" class=\"ds-btn is-primary\">Save</button><button type=\"button\" class=\"ds-btn\">Cancel</button><button type=\"button\" class=\"ds-btn is-small\">Deactivate</button></div>",
+      "css": ".ds-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-family:var(--font,system-ui,sans-serif)}.ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;font:inherit;font-size:16px;font-weight:650;color:var(--ink,#13243A);background:transparent;border:1px solid var(--input-rule,#7D8FA8);border-radius:10px;cursor:pointer}.ds-btn:hover{border-color:var(--ink-soft,#52627A);background:var(--band,#EAF2F9)}.ds-btn:active{opacity:.85}.ds-btn:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}.ds-btn.is-primary{color:#FFFFFF;background:var(--navy,#13243A);border-color:var(--navy,#13243A)}.ds-btn.is-primary:hover{opacity:.9}.ds-btn.is-small{min-height:34px;padding:0 12px;font-size:14px}"
+    },
+    {
+      "name": "Profile Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled phone text field with a hint and the error state.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-n\">Display name</label><input id=\"ds-n\" type=\"text\" placeholder=\"anna\"><p class=\"ds-hint\">Shown in the app.</p><label for=\"ds-t\">Target (kg)</label><input id=\"ds-t\" type=\"number\" aria-invalid=\"true\" value=\"-3\"><p class=\"ds-err\">Enter a positive number.</p></div>",
+      "css": ".ds-field{display:grid;gap:6px;max-width:360px;font-family:var(--font,system-ui,sans-serif);}.ds-field label{font-size:14px;font-weight:600;color:var(--ink-soft,#52627A)}.ds-field input{width:100%;min-height:48px;padding:0 12px;font:inherit;font-size:17px;color:var(--ink,#13243A);background:var(--ground,#FFFFFF);border:1px solid var(--input-rule,#7D8FA8);border-radius:10px;caret-color:var(--curve,#D83B2D);appearance:none;box-sizing:border-box}.ds-field input::placeholder{color:var(--ink-soft,#52627A)}.ds-field input:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}.ds-field input[aria-invalid=true]{border-color:var(--error,#B3261E)}.ds-hint{margin:0 0 10px;font-size:14px;color:var(--ink-soft,#52627A)}.ds-err{margin:0;font-size:14px;font-weight:600;color:var(--error,#B3261E)}"
     },
     {
       "name": "Sign-in Field and Button",
       "kind": "input",
-      "refersTo": "input",
-      "description": "Text field and primary button on the navy sign-in page.",
+      "refersTo": "input-sign-in",
+      "description": "Text field and white button on the navy sign-in page.",
       "html": "<form class=\"ds-login\"><label for=\"ds-u\">Username</label><input id=\"ds-u\" type=\"text\"><button type=\"button\">Sign in</button></form>",
-      "css": ".ds-login{display:grid;gap:8px;padding:24px;background:var(--navy,#13243A);font-family:var(--font,system-ui,sans-serif);max-width:400px}.ds-login label{font-size:14px;font-weight:600;color:var(--sky-soft,#B9C8DB)}.ds-login input{min-height:50px;padding:0 14px;font:inherit;font-size:17px;color:#FFFFFF;background:var(--navy-ink,#0B1626);border:1px solid var(--field-rule,#6B84A6);border-radius:10px;caret-color:var(--sky-fat,#9CC3F5)}.ds-login input:focus-visible{outline:2px solid var(--sky-fat,#9CC3F5);outline-offset:2px;border-color:var(--sky-fat,#9CC3F5)}.ds-login button{margin-top:22px;min-height:52px;font:inherit;font-size:17px;font-weight:650;color:var(--navy,#13243A);background:#FFFFFF;border:0;border-radius:10px;cursor:pointer}.ds-login button:hover,.ds-login button:active{background:var(--sky-soft,#B9C8DB)}.ds-login button:focus-visible{outline:2px solid var(--sky-fat,#9CC3F5);outline-offset:2px}"
+      "css": ".ds-login{display:grid;gap:8px;padding:24px 20px;background:var(--navy,#13243A);font-family:var(--font,system-ui,sans-serif);max-width:400px}.ds-login label{font-size:14px;font-weight:600;color:var(--sky-soft,#B9C8DB)}.ds-login input{min-height:50px;padding:0 14px;font:inherit;font-size:17px;color:#FFFFFF;background:var(--navy-ink,#0B1626);border:1px solid var(--field-rule,#6B84A6);border-radius:10px;caret-color:var(--sky-fat,#9CC3F5)}.ds-login input:focus-visible{outline:2px solid var(--sky-fat,#9CC3F5);outline-offset:2px;border-color:var(--sky-fat,#9CC3F5)}.ds-login button{margin-top:22px;min-height:52px;font:inherit;font-size:17px;font-weight:650;color:var(--navy,#13243A);background:#FFFFFF;border:0;border-radius:10px;cursor:pointer}.ds-login button:active{background:var(--sky-soft,#B9C8DB)}.ds-login button:focus-visible{outline:2px solid var(--sky-fat,#9CC3F5);outline-offset:2px}"
+    },
+    {
+      "name": "Registration Step",
+      "kind": "custom",
+      "refersTo": "step-number",
+      "description": "Numbered step with a 30px ring, a heading, Ink Soft text and a mono command box on the band.",
+      "html": "<ol class=\"ds-steps\"><li><h3>Point the scale at this server</h3><p>Run this on the machine that holds the scale settings.</p><pre class=\"ds-cmd\">curl -X POST http://<span class=\"fill\">SERVER</span>/scale/register</pre></li></ol>",
+      "css": ".ds-steps{margin:0;padding:0;list-style:none;counter-reset:s;max-width:560px;font-family:var(--font,system-ui,sans-serif);color:var(--ink,#13243A)}.ds-steps>li{position:relative;padding:18px 0 22px 48px;border-top:1.5px solid var(--ink,#13243A);counter-increment:s}.ds-steps>li::before{content:counter(s);position:absolute;left:0;top:16px;display:grid;place-items:center;width:30px;height:30px;font-size:15px;font-weight:650;border:1.5px solid var(--ink,#13243A);border-radius:50%}.ds-steps h3{margin:0 0 6px;font-size:17px;font-weight:650}.ds-steps p{margin:0;color:var(--ink-soft,#52627A)}.ds-cmd{margin:14px 0 0;padding:14px 16px;font-family:ui-monospace,\"SF Mono\",Menlo,Consolas,monospace;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-all;background:var(--band,#EAF2F9);border-radius:10px}.ds-cmd .fill{color:var(--curve,#D83B2D)}"
     }
   ],
   "narrative": {
     "northStar": "The Meteogram",
-    "overview": "**Creative North Star: \"The Meteogram\"**\n\nThe app shows weight as a weather forecast graphic. A navy header field holds the latest reading. Below it, a white ground holds the trend change, a range control, a forecast chart, and the reading history. The chart shows a smoothed red trend curve through raw reading dots, with body-fat bars along its base. Today is pinned at the right edge of the chart.\n\nThe system is flat and dense. Colour comes from flat fills and hairline rules. The app has no shadows, no gradients, and no stacked cards on a grey ground. Figures use tabular numerals so that columns of readings align.\n\nThis world covers the phone surface at `/app/` only: the sign-in page and the main page. The other pages (`/`, `/scales/`, `/measurements/`, `/users/`, and the Django admin) use stock Bootstrap 3. They are not part of this system.",
+    "overview": "The system shows weight as a weather forecast graphic. A navy field at the top holds the page name or the latest reading. Below it, a white sheet holds the trend chart, the goals, and the data. The chart shows a smoothed red trend curve through raw reading dots, with body-fat bars along its base. Without a weight goal, today is at the right edge of the chart. With a weight goal, a forecast pane follows today.\n\nThe system has two surfaces in one world. The phone app at `/app/` is a fixed shell: a navy header at the top, a three-tab bar at the bottom, and a sheet between them that scrolls. Its screens are sign-in, Today, Weigh-ins, Add weigh-in, and Profile. The desktop pages are all other pages except the Django admin: Overview, Measurements, the graph, CSV import, guest weigh-ins, My devices, the scale registration pages, My profile, Users, and sign-in. They use a navy top bar and a navy page heading over a wide white sheet. The phone app uses `helvetic/static/helvetic/app/app.css`. The desktop pages use `helvetic/static/helvetic/site/site.css`. Both files declare the same colour tokens.\n\nThe system is flat and dense. Colour comes from flat fills and hairline rules. The system has no shadows, no gradients, and no stacked cards on a grey ground. Figures use tabular numerals so that columns of readings align.",
     "keyCharacteristics": [
-      "A navy header field over a white ground, in light mode and dark mode.",
+      "A navy field over a white ground, in light mode and dark mode.",
       "One red trend curve per chart, with today marked by a red dot.",
-      "Alternate time columns banded in pale sky.",
+      "A dotted red forecast and a dashed goal rule past today when a weight goal exists.",
+      "Alternate time columns banded in pale sky. Projection tables repeat the band on alternate rows.",
       "Body fat in rain blue, always secondary to weight.",
       "Tabular figures in every number.",
       "Flat colour, hairline rules, no shadows."
@@ -629,12 +827,17 @@
     "rules": [
       {
         "name": "The Trend Owns Red Rule",
-        "body": "Temperature Red marks the trend: the curve, the today marker, and the change figure. The change figure is red for a loss and for a gain. Red does not mean good or bad. The one other use is the sign-in error box.",
+        "body": "Temperature Red marks the trend and its forecast: the curve, the forecast dots, the today marker, the ETA ring, and the change figure. The change figure is red for a loss and for a gain. Red does not mean good or bad. Form validation uses the separate Error token. The sign-in error box uses Temperature Red at 22% opacity with a Temperature Red border.",
         "section": "colors"
       },
       {
         "name": "The Weight Leads Rule",
-        "body": "Weight uses ink, navy, and red. Body fat uses the blue family only (`rain-blue`, `rain-blue-ink`, `sky-fat`) and a smaller size.",
+        "body": "Weight uses ink, navy, and red. Body fat uses the blue family (`rain-blue`, `rain-blue-ink`, `sky-fat`) and a smaller size than weight.",
+        "section": "colors"
+      },
+      {
+        "name": "The Validation Only Rule",
+        "body": "The Error token marks invalid input and error messages only. Destructive actions (Deactivate) use the neutral outline button.",
         "section": "colors"
       },
       {
@@ -643,27 +846,40 @@
         "section": "typography"
       },
       {
+        "name": "The One Label Rule",
+        "body": "Every section label uses the Label style in Ink Soft. Do not make a second label style for a new section.",
+        "section": "typography"
+      },
+      {
         "name": "The Flat Forecast Rule",
-        "body": "Surfaces are flat fills separated by colour and 1px hairlines. Do not add shadows to show elevation.",
+        "body": "Surfaces are flat fills separated by colour and 1px hairlines. Do not add shadows to show elevation. This includes the range menu.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** put the latest weight in the navy header at 76px, weight 600, with \"kg\" at 22px in Sky Soft.",
-      "**Do** use Temperature Red for the trend curve, the today marker, and the change figure in both directions of change.",
+      "**Do** put the latest weight in the navy field at 56px, weight 600, with \"kg\" at 19px in Sky Soft, and the time and body fat beside it.",
+      "**Do** keep the phone header and the phone tab bar fixed and scroll only the sheet.",
+      "**Do** use Temperature Red for the trend curve, the forecast, the today marker, and the change figure in both directions of change.",
+      "**Do** use the Error token for form validation and error messages only.",
+      "**Do** use the neutral outline button for destructive actions.",
       "**Do** show body fat in the blue family and at a smaller size than weight.",
       "**Do** use tabular numerals for every number.",
+      "**Do** use the 13px uppercase Label style in Ink Soft for every section label.",
+      "**Do** band alternate projection-table rows in Pale Sky Band, with rules only at the top and bottom of the body.",
       "**Do** separate surfaces with flat colour and 1px hairlines.",
-      "**Do** give every colour token a value in the `prefers-color-scheme: dark` block.",
-      "**Do** respect `prefers-reduced-motion` for the chart animation.",
-      "**Do** add the safe-area insets to the header top padding and the sheet bottom padding."
+      "**Do** give every token on the white ground a value in the `prefers-color-scheme: dark` block of both stylesheets.",
+      "**Do** draw icons as inline SVG lines with a `currentColor` stroke.",
+      "**Do** respect `prefers-reduced-motion` for the chart animation and the waiting dot.",
+      "**Do** add the safe-area insets to the phone header top padding and the tab bar bottom padding.",
+      "**Do** keep chart text near 12px on screen on desktop with container queries."
     ],
     "donts": [
-      "**Don't** use `box-shadow` or gradients on any surface.",
+      "**Don't** use `box-shadow` or gradients on any surface, the range menu included.",
       "**Don't** stack content in cards on a grey ground.",
       "**Don't** use red to mean a bad result. Red belongs to the trend.",
       "**Don't** add a second accent hue. The palette is navy, red, and blue on neutral grounds.",
-      "**Don't** load fonts or scripts from a CDN. The app must run offline on the LAN with no build step."
+      "**Don't** put the wordmark in a header. The wordmark appears only on the sign-in pages.",
+      "**Don't** load fonts, stylesheets, or scripts from a CDN. Both surfaces must run offline on the LAN with no build step."
     ]
   }
 }

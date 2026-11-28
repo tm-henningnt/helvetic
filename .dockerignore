@@ -16,6 +16,9 @@
 !helvetic/static/helvetic/app/app.css
 !helvetic/static/helvetic/app/manifest.webmanifest
 !helvetic/static/helvetic/app/icon-*.png
+!helvetic/static/helvetic/site/
+!helvetic/static/helvetic/site/site.css
 helvetic/tests.py
+helvetic/tests_site.py
 helv_test/helv_test/test_settings.py
 **/__pycache__

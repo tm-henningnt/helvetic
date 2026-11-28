@@ -39,26 +39,26 @@ Capabilities:
 - Register a scale through a curl command to the scale's temporary access point, then poll the registration status in the browser.
 - Store a profile for each user: height, date of birth, gender, and a short name for the scale display.
 - Assign users to a scale and set the scale display unit (kg, lbs, or stones).
-- Show the measurement history as a paginated list and as a Chart.js graph of the last 365 readings.
+- Show the measurement history as a paginated list and as a server-drawn trend chart with goal forecasts.
+- Let each user add weigh-ins by hand in the phone app.
 - Export CSV in the Helvetic format. Import CSV from Helvetic exports and Fitbit weight exports.
 - Let staff users create, list, and deactivate accounts.
 - Store readings from unassigned user IDs as guest measurements.
+- Let staff users assign guest measurements to a profile.
+- Let each user set a display name for the phone app.
+- Let each user set one goal per metric (weight, body fat, BMI), each with an optional target date. The phone app projects each goal from the trend of the last 28 days.
 
 Constraints:
 
 - The only fixed technical requirement: Helvetic must continue to run in the owner's Docker deployment.
 - Weight is stored in grams. Height is stored in millimetres. The web UI shows kg and cm.
 - Google Fit integration is out of scope.
-
-Open decisions:
-
-- Keep or replace Bootstrap 3. The UI loads Bootstrap 3, jQuery, and Chart.js from public CDNs.
-- Add or omit a front-end build step.
-- Vendor static assets for offline use on the LAN, or keep the CDN dependencies.
+- The phone app is a tracker. It shows readings, the trend, and goal projections. It has no coaching, streaks, food logs, or other health-app features.
+- The web UI uses self-hosted CSS and no CDN. It has no front-end build step.
 
 ## Brand Commitments
 
-The product name is `helvetic`, written in lowercase. No logo, palette, or other identity asset exists.
+The product name is `helvetic`, written in lowercase. The home-screen icon is the owner's bathroom-scale icon set in `helvetic/static/helvetic/app/icon-*.png`. DESIGN.md holds the palette.
 
 ## Evidence on Hand
 

@@ -1,0 +1,59 @@
+{% extends "helvetic/base.html" %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Guest weigh-ins · helvetic{% endblock %}
+{% block heading %}Guest weigh-ins{% endblock %}
+{% block sky_meta %}<p class="sky-meta">{% if total %}{{ total }} reading{{ total|pluralize }} to assign{% else %}Nothing to assign{% endif %}</p>{% endblock %}
+
+{% block content %}
+<p class="quiet measure form-gap">The scale stores a reading as a guest reading when it cannot match it to an assigned profile. Select readings, then assign them to a profile.</p>
+
+{% if error %}<div class="notices"><p class="notice is-error" role="alert">{{ error }}</p></div>{% endif %}
+
+{% if measurements %}
+<form method="post">
+  {% csrf_token %}
+  <div class="toolbar">
+    <div class="field">
+      <label for="profile">Assign to</label>
+      <select name="profile" id="profile">
+        <option value="">Select a profile</option>
+        {% for p in profiles %}
+        <option value="{{ p.pk }}">{{ p.user.get_username }}{% if p.display_name %} ({{ p.display_name }}){% endif %}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn is-primary">Assign selected</button>
+  </div>
+  {% if total > page_size %}<p class="quiet form-gap">Showing the newest {{ page_size }} of {{ total }} guest readings.</p>{% endif %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th scope="col" class="check"><input type="checkbox" aria-label="Select all" onclick="document.querySelectorAll('input[name=measurement]').forEach(function(c){c.checked=this.checked}, this)"></th>
+          <th scope="col">Date</th>
+          <th scope="col" class="hide-narrow">Scale</th>
+          <th scope="col" class="num">Weight (kg)</th>
+          <th scope="col" class="num">Body fat (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in measurements %}
+        <tr>
+          <td class="check"><input type="checkbox" name="measurement" value="{{ m.pk }}" id="m{{ m.pk }}" aria-label="Select {{ m.when|date:'Y-m-d H:i' }}"></td>
+          <td class="when"><label for="m{{ m.pk }}"><b>{{ m.when|date:"D j M Y" }}</b><span>{{ m.when|time:"H:i" }}</span></label></td>
+          <td class="hide-narrow soft">{{ m.scale.ssid|default:m.scale.hw_address }}</td>
+          <td class="num kg-cell">{{ m.weight_kg|floatformat:1 }}</td>
+          <td class="num fat-cell">{% if m.body_fat is not None %}{{ m.body_fat|floatformat:1 }}{% else %}<span class="soft">–</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</form>
+{% else %}
+<section class="empty">
+  <h2>No guest weigh-ins</h2>
+  <p>Every reading matches a profile. A reading shows here when someone without an assigned profile steps on the scale.</p>
+</section>
+{% endif %}
+{% endblock %}

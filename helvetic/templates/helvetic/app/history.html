@@ -1,0 +1,39 @@
+{% extends "helvetic/app/base.html" %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Weigh-ins · helvetic{% endblock %}
+
+{% block body_class %}shell{% endblock %}
+
+{% block body %}
+<header class="sky sky-compact">
+  <div class="sky-inner">
+    <h1>Weigh-ins</h1>
+    <a class="sky-action" href="{% url 'app_add' %}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12"/></svg>Add</a>
+  </div>
+</header>
+
+<main class="sheet">
+  {% if added %}<p class="notice" role="status">Added {{ added.weight_kg|floatformat:1 }} kg on {{ added.when|date:"D j M Y" }}.</p>{% endif %}
+  {% if total_count %}<p class="count-line">{{ total_count }} reading{{ total_count|pluralize }}</p>{% endif %}
+  {% if not months %}
+  <p class="quiet">No weigh-ins yet.</p>
+  {% else %}
+  <section class="history">
+    {% for month, readings in months %}
+    <h2>{{ month }}</h2>
+    <ol>
+      {% for p in readings %}
+      <li{% if added and p.when == added.when %} class="is-new"{% endif %}>
+        <time datetime="{{ p.when|date:'c' }}"><b>{{ p.when|date:"D j" }}</b> {{ p.when|time:"H:i" }}</time>
+        <span class="row-fat">{% if p.body_fat is not None %}{{ p.body_fat|floatformat:1 }} %{% endif %}</span>
+        <span class="row-kg">{{ p.weight|floatformat:1 }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% endfor %}
+    {% if more %}<a class="more" href="?limit={{ next_limit }}">Show {{ more }} older reading{{ more|pluralize }}</a>{% endif %}
+  </section>
+  {% endif %}
+</main>
+{% include "helvetic/app/_tabbar.html" with tab="history" %}
+{% endblock %}

@@ -85,6 +85,12 @@ class UserProfile(models.Model):
 		help_text='Short name for the user, displayed on the scales'
 	)
 
+	display_name = models.CharField(
+		max_length=40,
+		blank=True,
+		help_text='Name shown in the phone app. The login name is used when empty.'
+	)
+
 	birth_date = models.DateField(
 		help_text='Date when the user was born.'
 	)
@@ -135,6 +141,49 @@ class UserProfile(models.Model):
 
 	def short_name_formatted(self):
 		return str(self.short_name)[:20].upper().ljust(20)
+
+class Goal(models.Model):
+	"""
+	A target for one metric. A user has at most one goal per metric.
+	"""
+	WEIGHT = 'weight'
+	BODY_FAT = 'body_fat'
+	BMI = 'bmi'
+	METRIC_CHOICES = (
+		(WEIGHT, 'Weight'),
+		(BODY_FAT, 'Body fat'),
+		(BMI, 'BMI'),
+	)
+
+	user = models.ForeignKey(
+		User,
+		on_delete=models.CASCADE,
+		related_name='goals',
+	)
+
+	metric = models.CharField(
+		max_length=10,
+		choices=METRIC_CHOICES,
+	)
+
+	target = models.DecimalField(
+		max_digits=5, decimal_places=1,
+		help_text='Target value: kg for weight, percent for body fat, kg/m2 for BMI.'
+	)
+
+	target_date = models.DateField(
+		blank=True,
+		null=True,
+		help_text='Date to reach the target by. Optional.'
+	)
+
+	class Meta:
+		constraints = [
+			models.UniqueConstraint(fields=['user', 'metric'], name='one_goal_per_metric'),
+		]
+
+	def __str__(self):
+		return f'{self.user} {self.metric} {self.target}'
 
 class Measurement(models.Model):
 	user = models.ForeignKey(

@@ -1,0 +1,6 @@
+{% url 'measurement_list' as u_list %}{% url 'measurement_graph' as u_graph %}{% url 'measurement_import' as u_import %}
+<ul class="subnav" aria-label="Measurements">
+  <li><a href="{{ u_list }}"{% if request.path == u_list %} aria-current="page"{% endif %}>List</a></li>
+  <li><a href="{{ u_graph }}"{% if request.path == u_graph %} aria-current="page"{% endif %}>Graph</a></li>
+  <li><a href="{{ u_import }}"{% if request.path == u_import %} aria-current="page"{% endif %}>Import</a></li>
+</ul>

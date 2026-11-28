@@ -19,5 +19,20 @@
   </head>
   <body class="{% block body_class %}{% endblock %}">
     {% block body %}{% endblock %}
+    <script>
+      // Close the range menu on a tap outside it or on Escape.
+      document.addEventListener('click', function (e) {
+        document.querySelectorAll('details.range[open]').forEach(function (d) {
+          if (!d.contains(e.target)) d.removeAttribute('open');
+        });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('details.range[open]').forEach(function (d) {
+          d.removeAttribute('open');
+          d.querySelector('summary').focus();
+        });
+      });
+    </script>
   </body>
 </html>

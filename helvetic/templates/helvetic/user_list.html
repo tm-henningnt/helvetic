@@ -1,31 +1,43 @@
 {% extends "helvetic/base.html" %}
-{% block title %}Users — helvetic{% endblock %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Users · helvetic{% endblock %}
+{% block heading %}Users{% endblock %}
+{% block sky_meta %}<p class="sky-meta">{{ users|length }} account{{ users|length|pluralize }}</p>{% endblock %}
+{% block sky_actions %}<div class="sky-actions"><a class="sky-btn is-primary" href="{% url 'user_create' %}">Create user</a></div>{% endblock %}
+
 {% block content %}
-<h2>Users</h2>
-<a href="{% url 'user_create' %}" class="btn btn-primary btn-sm" style="margin-bottom:1em">Create user</a>
-<table class="table table-striped">
-  <thead>
-    <tr><th>Username</th><th>Staff</th><th>Active</th><th></th></tr>
-  </thead>
-  <tbody>
-    {% for u in users %}
-    <tr>
-      <td>{{ u.username }}</td>
-      <td>{% if u.is_staff %}Yes{% endif %}</td>
-      <td>{% if u.is_active %}Yes{% else %}<em>Inactive</em>{% endif %}</td>
-      <td>
-        {% if u.is_active and u != request.user %}
-        <form method="post" action="{% url 'user_deactivate' u.pk %}" style="display:inline">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-danger btn-xs"
-            onclick="return confirm('Deactivate {{ u.username }}?')">Deactivate</button>
-        </form>
-        {% endif %}
-      </td>
-    </tr>
-    {% empty %}
-    <tr><td colspan="4">No users found.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="table-wrap">
+  <table class="data">
+    <thead>
+      <tr>
+        <th scope="col">Username</th>
+        <th scope="col" class="hide-narrow">Display name</th>
+        <th scope="col">Role</th>
+        <th scope="col">Status</th>
+        <th scope="col" class="act"><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td><b>{{ u.username }}</b>{% if u == request.user %} <span class="soft">(you)</span>{% endif %}</td>
+        <td class="hide-narrow">{% if u.userprofile.display_name %}{{ u.userprofile.display_name }}{% elif u.userprofile %}<span class="soft">Not set</span>{% else %}<span class="soft">No profile</span>{% endif %}</td>
+        <td>{% if u.is_superuser %}<span class="tag is-on">Owner</span>{% elif u.is_staff %}<span class="tag is-on">Staff</span>{% else %}<span class="tag">Member</span>{% endif %}</td>
+        <td>{% if u.is_active %}Active{% else %}<span class="soft">Inactive</span>{% endif %}</td>
+        <td class="act">
+          {% if u.is_active and u != request.user %}{% if not u.is_superuser or request.user.is_superuser %}
+          <form method="post" action="{% url 'user_deactivate' u.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn is-small" onclick="return confirm('Deactivate {{ u.username|escapejs }}? The account can no longer sign in.')">Deactivate<span class="sr-only"> {{ u.username }}</span></button>
+          </form>
+          {% endif %}{% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="soft">No users found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="quiet goal-foot">A deactivated account keeps its readings and cannot sign in. Reactivate it in the <a href="{% url 'admin:auth_user_changelist' %}">admin</a>.</p>
 {% endblock %}

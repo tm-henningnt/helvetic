@@ -1,11 +1,14 @@
 # -*- mode: python; indent-tabs-mode: nil; tab-width: 2 -*-
+from datetime import timedelta
+
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.validators import RegexValidator
+from django.db import models
 from django.utils import timezone
 
-from .models import Scale, UserProfile
+from .models import Goal, Measurement, Scale, UserProfile
 
 _ascii_validator = RegexValidator(
   r'^[A-Za-z0-9 ]+$',
@@ -146,3 +149,102 @@ class UserCreateForm(forms.Form):
       password=self.cleaned_data['password'],
       is_staff=self.cleaned_data['is_staff'],
     )
+
+
+class AppNameForm(forms.Form):
+  display_name = forms.CharField(
+    max_length=40,
+    required=False,
+    label='Display name',
+    help_text='Shown in the app. Leave empty to use your login name.',
+  )
+
+
+GOAL_LIMITS = {
+  Goal.WEIGHT: (20, 300),
+  Goal.BODY_FAT: (2, 70),
+  Goal.BMI: (10, 60),
+}
+
+
+class GoalForm(forms.Form):
+  """
+  The goal for one metric. An empty target removes the goal.
+  """
+  target = forms.DecimalField(
+    max_digits=5, decimal_places=1, required=False,
+    widget=forms.NumberInput(attrs={'inputmode': 'decimal', 'step': '0.1'}),
+  )
+  target_date = forms.DateField(
+    required=False,
+    widget=forms.DateInput(attrs={'type': 'date'}),
+  )
+
+  def __init__(self, *args, metric, has_height=True, **kwargs):
+    super().__init__(*args, **kwargs)
+    self.metric = metric
+    self.has_height = has_height
+
+  def clean_target(self):
+    target = self.cleaned_data['target']
+    if target is None:
+      return None
+    lo, hi = GOAL_LIMITS[self.metric]
+    if not lo <= target <= hi:
+      raise forms.ValidationError(f'Enter a value from {lo} to {hi}.')
+    if self.metric == Goal.BMI and not self.has_height:
+      raise forms.ValidationError('Set your height in your profile first.')
+    return target
+
+  def clean_target_date(self):
+    target_date = self.cleaned_data['target_date']
+    if target_date is not None and target_date <= timezone.localdate():
+      raise forms.ValidationError('Enter a date after today.')
+    return target_date
+
+  def clean(self):
+    cleaned = super().clean()
+    if cleaned.get('target') is None and cleaned.get('target_date') is not None \
+        and 'target' not in self.errors:
+      self.add_error('target', 'Enter a target, or clear the date.')
+    return cleaned
+
+
+class ManualWeighInForm(forms.Form):
+  """
+  A weigh-in that a user types in. The time is in the current time zone.
+  """
+  when = forms.DateTimeField(
+    label='Date and time',
+    input_formats=['%Y-%m-%dT%H:%M', '%Y-%m-%dT%H:%M:%S'],
+    widget=forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
+  )
+  weight = forms.DecimalField(
+    label='Weight (kg)', max_digits=5, decimal_places=1, min_value=20, max_value=300,
+    error_messages={'min_value': 'Enter a weight from 20 to 300 kg.',
+                    'max_value': 'Enter a weight from 20 to 300 kg.'},
+    widget=forms.NumberInput(attrs={'inputmode': 'decimal', 'step': '0.1'}),
+  )
+  body_fat = forms.DecimalField(
+    label='Body fat (%)', max_digits=4, decimal_places=1, min_value=2, max_value=70,
+    error_messages={'min_value': 'Enter a body fat from 2 to 70 %%.',
+                    'max_value': 'Enter a body fat from 2 to 70 %%.'},
+    required=False,
+    widget=forms.NumberInput(attrs={'inputmode': 'decimal', 'step': '0.1'}),
+  )
+  scale = forms.ModelChoiceField(queryset=Scale.objects.none(), empty_label=None)
+
+  def __init__(self, *args, user, **kwargs):
+    super().__init__(*args, **kwargs)
+    self.user = user
+    self.fields['scale'].queryset = (
+      Scale.objects.filter(models.Q(owner=user) | models.Q(users__user=user))
+      .distinct().order_by('pk'))
+
+  def clean_when(self):
+    when = self.cleaned_data['when']
+    if when > timezone.now() + timedelta(minutes=5):
+      raise forms.ValidationError('Enter a time that is not in the future.')
+    if Measurement.objects.filter(user=self.user, when=when).exists():
+      raise forms.ValidationError('You already have a weigh-in at this time.')
+    return when

@@ -1,55 +1,45 @@
-{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
 {% extends "helvetic/base.html" %}
-{% block title %}Edit Scale — helvetic{% endblock %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Scale settings · helvetic{% endblock %}
+{% block heading %}Scale settings{% endblock %}
+{% block sky_meta %}<p class="sky-meta"><b>{{ object.ssid|default:"Aria" }}</b> · {{ object.hw_address }}{% if object.fw_version %} · firmware {{ object.fw_version }}{% endif %}</p>{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1>Edit Scale <small>{{ object.hw_address }}</small></h1>
-</div>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+  <div class="notices">{% for error in form.non_field_errors %}<p class="notice is-error" role="alert">{{ error }}</p>{% endfor %}</div>
+  {% endif %}
 
-<div class="row">
-  <div class="col-md-6">
-    <form method="post" class="form-horizontal">
-      {% csrf_token %}
+  <fieldset class="fieldset">
+    <legend>{{ form.unit.label }}</legend>
+    <p class="hint form-gap">The unit that the scale shows on its display. Helvetic stores every reading in grams.</p>
+    <div class="choices">
+      {% for radio in form.unit %}
+      <label class="choice" for="{{ radio.id_for_label }}">{{ radio.tag }} {{ radio.choice_label }}</label>
+      {% endfor %}
+    </div>
+    {% if form.unit.errors %}<p class="field-error form-note" id="{{ form.unit.auto_id }}-error">{{ form.unit.errors|join:" " }}</p>{% endif %}
+  </fieldset>
 
-      <div class="form-group{% if form.unit.errors %} has-error{% endif %}">
-        <label class="col-sm-4 control-label">{{ form.unit.label }}</label>
-        <div class="col-sm-8">
-          {% for radio in form.unit %}
-          <div class="radio">
-            <label>{{ radio.tag }} {{ radio.choice_label }}</label>
-          </div>
-          {% endfor %}
-          {% for error in form.unit.errors %}
-          <span class="help-block text-danger">{{ error }}</span>
-          {% endfor %}
-        </div>
-      </div>
+  <fieldset class="fieldset">
+    <legend>{{ form.users.label }}</legend>
+    <p class="hint form-gap">The scale shows these profiles and matches each reading to one of them.</p>
+    {% if form.users.field.queryset %}
+    <div class="choices">
+      {% for cb in form.users %}
+      <label class="choice" for="{{ cb.id_for_label }}">{{ cb.tag }} {{ cb.choice_label }}</label>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="quiet">No profiles to assign. <a href="{% url 'profile_edit' %}">Create your profile</a> first.</p>
+    {% endif %}
+    {% if form.users.errors %}<p class="field-error form-note" id="{{ form.users.auto_id }}-error">{{ form.users.errors|join:" " }}</p>{% endif %}
+  </fieldset>
 
-      <div class="form-group{% if form.users.errors %} has-error{% endif %}">
-        <label class="col-sm-4 control-label">{{ form.users.label }}</label>
-        <div class="col-sm-8">
-          {% for cb in form.users %}
-          <div class="checkbox">
-            <label>{{ cb.tag }} {{ cb.choice_label }}</label>
-          </div>
-          {% endfor %}
-          {% if not form.users.field.queryset %}
-          <span class="help-block">No user profiles available. <a href="{% url 'profile_edit' %}">Create your profile first.</a></span>
-          {% endif %}
-          {% for error in form.users.errors %}
-          <span class="help-block text-danger">{{ error }}</span>
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <div class="col-sm-offset-4 col-sm-8">
-          <button type="submit" class="btn btn-primary">Save</button>
-          <a href="{% url 'scale_list' %}" class="btn btn-default">Cancel</a>
-        </div>
-      </div>
-    </form>
+  <div class="actions">
+    <button type="submit" class="btn is-primary">Save</button>
+    <a href="{% url 'scale_list' %}" class="btn">Cancel</a>
   </div>
-</div>
+</form>
 {% endblock %}

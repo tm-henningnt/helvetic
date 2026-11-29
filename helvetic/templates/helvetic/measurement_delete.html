@@ -1,12 +1,12 @@
 {% extends "helvetic/base.html" %}
 {# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
-{% block title %}Delete weigh-in · Measurements · optim{% endblock %}
+{% block title %}Delete weigh-in · Weigh-ins · optim{% endblock %}
 {% block heading %}Delete weigh-in{% endblock %}
 
 {% block content %}
 <form method="post" class="form">
   {% csrf_token %}
-  <p class="notice" role="alert">Delete this weigh-in? You cannot undo this.</p>
+  <p class="notice">Delete this weigh-in? You cannot undo this.</p>
   <dl class="facts">
     <div><dt>Date and time</dt><dd>{{ m.when|date:"l j F Y, H:i" }}</dd></div>
     <div><dt>Weight</dt><dd>{{ m.weight_kg|floatformat:1 }}&nbsp;kg</dd></div>

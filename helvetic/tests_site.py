@@ -51,7 +51,7 @@ class SiteBaseTest(TestCase):
   def test_marks_the_current_section(self):
     resp = self.client.get(reverse('measurement_graph'))
     self.assertContains(
-      resp, f'<a href="{reverse("measurement_list")}" aria-current="page">Measurements</a>', html=True)
+      resp, f'<a href="{reverse("measurement_list")}" aria-current="page">Weigh-ins</a>', html=True)
 
   def test_staff_links_hidden_for_members(self):
     resp = self.client.get(reverse('index'))
@@ -164,7 +164,7 @@ class OverviewTest(TestCase):
     Measurement.objects.create(user=None, scale=scale, when=timezone.now(), weight=80000)
     resp = self.client.get(self.url)
     self.assertContains(resp, 'Household')
-    self.assertContains(resp, 'Readings to assign to a profile')
+    self.assertContains(resp, 'Weigh-ins to assign to a profile')
 
 
 class SiteProfileTest(TestCase):
@@ -256,11 +256,11 @@ class SiteMeasurementsTest(TestCase):
     # The trend of the newer reading lies between the two readings.
     trend = resp.context['object_list'][0].trend_kg
     self.assertTrue(70.0 < trend < 80.0)
-    self.assertContains(resp, '2 readings')
+    self.assertContains(resp, '2 weigh-ins')
 
   def test_list_empty_state(self):
     resp = self.client.get(reverse('measurement_list'))
-    self.assertContains(resp, 'No measurements yet')
+    self.assertContains(resp, 'No weigh-ins yet')
 
   def test_graph_is_server_side_svg(self):
     _readings(self.user, self.scale, [76.0, 75.5, 75.0])

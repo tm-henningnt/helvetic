@@ -17,9 +17,90 @@
     <link rel="stylesheet" href="{% static 'helvetic/app/app.css' %}">
     <title>{% block title %}optim{% endblock %}</title>
   </head>
-  <body class="{% block body_class %}{% endblock %}">
+  <body class="{% block body_class %}{% endblock %}"{% if live_stamp %} data-live-stamp="{{ live_stamp }}" data-live-last="{{ live_last|default_if_none:'' }}" data-live-url="{% url 'app_live' %}"{% endif %}>
     {% block body %}{% endblock %}
     <script>
+      // Home-screen app: size the shell from the screen, not the viewport.
+      // See the display-mode rule in app.css.
+      (function () {
+        var standalone = window.navigator.standalone ||
+          window.matchMedia('(display-mode: standalone)').matches;
+        if (!standalone) return;
+        function fit() {
+          var landscape = window.innerWidth > window.innerHeight;
+          var sides = [window.screen.width, window.screen.height];
+          var h = landscape ? Math.min.apply(null, sides) : Math.max.apply(null, sides);
+          document.documentElement.style.setProperty('--app-h', h + 'px');
+        }
+        fit();
+        window.addEventListener('resize', fit);
+        window.addEventListener('orientationchange', fit);
+      }());
+
+      // Live updates: while the page is visible, poll the live token and
+      // reload when it changes, so a new weigh-in, the trend and the goal
+      // projections show without a manual refresh. Every 8 s for the first
+      // 10 minutes, then every 30 s. No polling in the background.
+      (function () {
+        var body = document.body;
+        var stamp = body.dataset.liveStamp;
+        var last = body.dataset.liveLast;
+        var url = body.dataset.liveUrl;
+        if (!stamp || !url || !window.fetch) return;
+        var timer = null;
+        var since = Date.now();
+        function wait() { return Date.now() - since < 600000 ? 8000 : 30000; }
+        // Do not reload while the user is choosing or typing. An Undo on
+        // screen also holds reloads, but only for its first minute, so a
+        // page left open after an action still gets live updates.
+        var loaded = Date.now();
+        var UNDO_HOLD = 60000;
+        function busy() {
+          var a = document.activeElement;
+          var undo = document.querySelector('.confirm form') && Date.now() - loaded < UNDO_HOLD;
+          return document.querySelector('details[open]') || undo ||
+            (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName));
+        }
+        var sheet = document.querySelector('.sheet');
+        function check() {
+          if (document.visibilityState !== 'visible') return;
+          fetch(url, {credentials: 'same-origin', cache: 'no-store'})
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+              if (d && d.stamp && d.stamp !== stamp && !busy()) {
+                try {
+                  // Glow only for a new newest reading, and keep the scroll.
+                  if (String(d.last) !== last) sessionStorage.setItem('live-fresh', '1');
+                  if (sheet) sessionStorage.setItem('live-scroll', String(sheet.scrollTop));
+                } catch (e) {}
+                location.reload();
+              }
+            })
+            .catch(function () {});
+        }
+        function loop() {
+          clearTimeout(timer);
+          timer = setTimeout(function () { check(); loop(); }, wait());
+        }
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') { since = Date.now(); check(); loop(); }
+        });
+        window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+        loop();
+        // Mark the reading that a live reload brought in.
+        try {
+          if (sessionStorage.getItem('live-fresh')) {
+            sessionStorage.removeItem('live-fresh');
+            body.classList.add('is-fresh');
+          }
+          var y = sessionStorage.getItem('live-scroll');
+          if (y !== null) {
+            sessionStorage.removeItem('live-scroll');
+            if (sheet) sheet.scrollTop = parseInt(y, 10) || 0;
+          }
+        } catch (e) {}
+      }());
+
       // Close the range menu on a tap outside it or on Escape.
       document.addEventListener('click', function (e) {
         document.querySelectorAll('details.range[open]').forEach(function (d) {

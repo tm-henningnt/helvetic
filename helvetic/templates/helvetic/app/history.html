@@ -17,11 +17,17 @@
   {% if added %}<p class="notice" role="status">Added {{ added.weight_kg|floatformat:1 }}&nbsp;kg on {{ added.when|date:"D j M Y" }}.</p>{% endif %}
   {% if total_count %}
   <p class="count-line">
-    <span>{{ total_count }} reading{{ total_count|pluralize }}</span>
+    <span>{{ total_count }} weigh-in{{ total_count|pluralize }}</span>
     <span class="source-key">{% include "helvetic/_source_icon.html" with source="scale" %}Scale</span>
     <span class="source-key">{% include "helvetic/_source_icon.html" with source="manual" %}Manual</span>
     <span class="source-key">{% include "helvetic/_source_icon.html" with source="import" %}Imported</span>
   </p>
+  {% endif %}
+  {% if guest_count %}
+  <a class="guest-link" href="{% url 'app_guests' %}">
+    <span>{{ guest_count }} guest weigh-in{{ guest_count|pluralize }} you can claim</span>
+    <svg class="row-chevron" width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5"/></svg>
+  </a>
   {% endif %}
   {% if not months %}
   <p class="quiet">No weigh-ins yet.</p>
@@ -43,7 +49,7 @@
       {% endfor %}
     </ol>
     {% endfor %}
-    {% if more %}<a class="more" href="?limit={{ next_limit }}">Show {{ more }} older reading{{ more|pluralize }}</a>{% endif %}
+    {% if more %}<a class="more" href="?limit={{ next_limit }}">Show {{ more }} older weigh-in{{ more|pluralize }}</a>{% endif %}
   </section>
   {% endif %}
 </main>

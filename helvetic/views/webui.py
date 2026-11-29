@@ -335,6 +335,6 @@ class MeasurementImportView(LoginRequiredMixin, View):
     skipped = len(rows) - len(new_objs)
     messages.success(
       request,
-      f'Imported {len(new_objs)} measurement(s), skipped {skipped} duplicate(s).'
+      f'Imported {len(new_objs)} weigh-in(s), skipped {skipped} duplicate(s).'
     )
     return redirect(reverse_lazy('measurement_list'))

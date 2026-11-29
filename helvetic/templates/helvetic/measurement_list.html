@@ -1,36 +1,37 @@
 {% extends "helvetic/base.html" %}
 {# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
-{% block title %}Measurements · optim{% endblock %}
-{% block heading %}Measurements{% endblock %}
-{% block sky_meta %}{% if total_count %}<p class="sky-meta">{{ total_count }} reading{{ total_count|pluralize }}</p>{% endif %}{% endblock %}
+{% block title %}Weigh-ins · optim{% endblock %}
+{% block heading %}Weigh-ins{% endblock %}
+{% block sky_meta %}{% if total_count %}<p class="sky-meta">{{ total_count }} weigh-in{{ total_count|pluralize }}</p>{% endif %}{% endblock %}
 {% block sky_actions %}{% if total_count %}<div class="sky-actions"><a class="sky-btn" href="{% url 'measurement_export' %}">Export CSV</a></div>{% endif %}{% endblock %}
 {% block subnav %}{% include "helvetic/_measure_subnav.html" %}{% endblock %}
 
 {% block content %}
 {% if object_list %}
+<p class="source-legend">{% include "helvetic/_source_icon.html" with source="scale" %} Scale {% include "helvetic/_source_icon.html" with source="manual" %} Manual {% include "helvetic/_source_icon.html" with source="import" %} Imported</p>
 <div class="table-wrap">
   <table class="data">
     <thead>
       <tr>
         <th scope="col">Date</th>
-        <th scope="col" class="num">Weight (kg)</th>
+        <th scope="col" class="num"><span class="wide-label">Weight (kg)</span><span class="narrow-label">kg</span></th>
         <th scope="col" class="num hide-narrow">Trend (kg)</th>
-        <th scope="col" class="num">Body fat (%)</th>
+        <th scope="col" class="num"><span class="wide-label">Body fat (%)</span><span class="narrow-label">Fat %</span></th>
         <th scope="col" class="hide-narrow">Assigned to</th>
-        <th scope="col">Source</th>
+        <th scope="col"><span class="source-text">Source</span></th>
         <th scope="col"><span class="sr-only">Actions</span></th>
       </tr>
     </thead>
     <tbody>
       {% for m in object_list %}
       <tr>
-        <td class="when"><time datetime="{{ m.when|date:'c' }}"><b>{{ m.when|date:"D j M Y" }}</b><span>{{ m.when|time:"H:i" }}</span></time></td>
+        <td class="when"><time datetime="{{ m.when|date:'c' }}"><b>{{ m.when|date:"D j M" }}<span class="wide-label"> {{ m.when|date:"Y" }}</span></b><span>{{ m.when|time:"H:i" }}</span></time></td>
         <td class="num kg-cell">{{ m.weight_kg|floatformat:1 }}</td>
         <td class="num soft hide-narrow">{% if m.trend_kg is not None %}{{ m.trend_kg|floatformat:1 }}{% endif %}</td>
         <td class="num fat-cell">{% if m.body_fat %}{{ m.body_fat|floatformat:1 }}{% else %}<span class="soft">–</span>{% endif %}</td>
         <td class="hide-narrow soft">{{ m.scale.ssid|default:m.scale.hw_address }}</td>
-        <td class="source-cell soft">{% include "helvetic/_source_icon.html" with source=m.source %} {{ m.get_source_display }}</td>
-        <td class="row-actions">{% if m.editable %}<a href="{% url 'measurement_edit' m.pk %}">Edit<span class="sr-only"> weigh-in of {{ m.when|date:"j M Y H:i" }}</span></a>{% endif %}<a href="{% url 'measurement_delete' m.pk %}">Delete<span class="sr-only"> weigh-in of {{ m.when|date:"j M Y H:i" }}</span></a></td>
+        <td class="source-cell soft">{% include "helvetic/_source_icon.html" with source=m.source %}<span class="source-text"> {{ m.get_source_display }}</span></td>
+        <td class="row-actions">{% if m.editable %}<a href="{% url 'measurement_edit' m.pk %}">Edit<span class="sr-only"> weigh-in of {{ m.when|date:"j M Y H:i" }}</span></a>{% endif %}{% if m.source == 'scale' %}<a href="{% url 'measurement_disown' m.pk %}">Not mine<span class="sr-only">: weigh-in of {{ m.when|date:"j M Y H:i" }}</span></a>{% else %}<a href="{% url 'measurement_delete' m.pk %}">Delete<span class="sr-only"> weigh-in of {{ m.when|date:"j M Y H:i" }}</span></a>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>
@@ -47,8 +48,8 @@
 
 {% else %}
 <section class="empty">
-  <h2>No measurements yet</h2>
-  <p>The Aria uploads a reading each time you step on it. You can also import older readings from a Helvetic or Fitbit CSV file.</p>
+  <h2>No weigh-ins yet</h2>
+  <p>The Aria uploads a weigh-in each time you step on it. You can also import older weigh-ins from a Helvetic or Fitbit CSV file.</p>
   <p class="actions"><a class="btn is-primary" href="{% url 'measurement_import' %}">Import CSV</a><a class="btn" href="{% url 'scale_list' %}">My devices</a></p>
 </section>
 {% endif %}

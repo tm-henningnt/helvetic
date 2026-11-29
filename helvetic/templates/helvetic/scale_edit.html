@@ -13,7 +13,7 @@
 
   <fieldset class="fieldset">
     <legend>{{ form.unit.label }}</legend>
-    <p class="hint form-gap">The unit that the scale shows on its display. Helvetic stores every reading in grams.</p>
+    <p class="hint form-gap">The unit that the scale shows on its display. optim stores every weigh-in in grams.</p>
     <div class="choices">
       {% for radio in form.unit %}
       <label class="choice" for="{{ radio.id_for_label }}">{{ radio.tag }} {{ radio.choice_label }}</label>
@@ -24,7 +24,7 @@
 
   <fieldset class="fieldset">
     <legend>{{ form.users.label }}</legend>
-    <p class="hint form-gap">The scale shows these profiles and matches each reading to one of them.</p>
+    <p class="hint form-gap">The scale shows these profiles and matches each weigh-in to one of them.</p>
     {% if form.users.field.queryset %}
     <div class="choices">
       {% for cb in form.users %}
@@ -35,6 +35,14 @@
     <p class="quiet">No profiles to assign. <a href="{% url 'profile_edit' %}">Create your profile</a> first.</p>
     {% endif %}
     {% if form.users.errors %}<p class="field-error form-note" id="{{ form.users.auto_id }}-error">{{ form.users.errors|join:" " }}</p>{% endif %}
+  </fieldset>
+
+  <fieldset class="fieldset">
+    <legend>Guest weigh‑ins</legend>
+    <p class="hint form-gap">The scale stores a weigh‑in as a guest weigh‑in when it cannot match it to a profile. When this is on, the scale users can see the guest weigh‑ins of this scale and claim their own. The app also asks them "Was this your weigh‑in?" right after a guest weigh‑in. You own this scale, so you can always claim its guest weigh‑ins.</p>
+    <div class="choices">
+      <label class="choice" for="{{ form.members_can_claim.id_for_label }}">{{ form.members_can_claim }} {{ form.members_can_claim.label }}</label>
+    </div>
   </fieldset>
 
   <div class="actions">

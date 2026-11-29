@@ -10,14 +10,14 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.http import HttpResponseBadRequest
+from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.generic import TemplateView, View
 
-from .. import devices, projection, trend
+from .. import devices, guests, live, projection, trend
 from ..forms import AppNameForm, GoalForm, ManualWeighInForm
 from ..models import Goal, Measurement, Scale, ScaleAlertSetting, UserProfile
 from .webui import user_points
@@ -77,6 +77,10 @@ class AppView(AppMixin, TemplateView):
       'range_text': range_text,
       'scale_alerts': [s for s in devices.scale_statuses(user, now) if s.show_alert],
     })
+    ctx['guest_prompts'] = guests.prompt_candidates(
+      user, now, points[-1].trend if points else None)
+    ctx['live_stamp'] = live.stamp(user, now)
+    ctx['live_last'] = live.latest_pk(user)
     if not points:
       return ctx
 
@@ -204,6 +208,9 @@ class AppHistoryView(AppMixin, TemplateView):
       'more': len(history) - len(shown),
       'next_limit': limit + HISTORY_PAGE * 2,
       'added': _own_measurement(self.request.user, self.request.GET.get('added')),
+      'guest_count': guests.claimable_guests(self.request.user, timezone.now()).count(),
+      'live_stamp': live.stamp(self.request.user, timezone.now()),
+      'live_last': live.latest_pk(self.request.user),
     })
     return ctx
 
@@ -390,3 +397,21 @@ class ScaleAlertSettingView(LoginRequiredMixin, View):
                                            require_https=request.is_secure()):
       target = reverse('app')
     return redirect(target)
+
+
+class AppLiveView(View):
+  """
+  The current live token for the signed-in user, as JSON. The app pages
+  poll this while they are visible.
+  """
+  http_method_names = ['get']
+
+  def get(self, request):
+    if not request.user.is_authenticated:
+      return JsonResponse({'error': 'not signed in'}, status=403)
+    response = JsonResponse({
+      'stamp': live.stamp(request.user, timezone.now()),
+      'last': live.latest_pk(request.user),
+    })
+    response['Cache-Control'] = 'no-store'
+    return response

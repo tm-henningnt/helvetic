@@ -22,12 +22,18 @@
       <div><dt>Source</dt><dd class="detail-source">{% include "helvetic/_source_icon.html" with source=m.source %}{{ m.get_source_display }}</dd></div>
       <div><dt>Assigned to</dt><dd>{{ m.scale.ssid|default:m.scale.hw_address }}</dd></div>
     </dl>
-    {% if not m.editable %}
-    <p class="hint">{% if m.source == 'import' %}Imported readings{% else %}Readings from the scale{% endif %} cannot be edited. You can delete this weigh-in.</p>
+    {% if m.source == 'scale' %}
+    <p class="hint">Weigh-ins from the scale cannot be edited. If this is someone else's weigh-in, move it to Guest.</p>
+    {% elif m.source == 'import' %}
+    <p class="hint">Imported weigh-ins cannot be edited. You can delete this weigh-in.</p>
     {% endif %}
     <div class="detail-actions">
       {% if m.editable %}<a class="btn-primary btn-link" href="{% url 'app_reading_edit' m.pk %}">Edit weigh-in</a>{% endif %}
+      {% if m.source == 'scale' %}
+      <a class="btn-outline btn-link" href="{% url 'app_reading_disown' m.pk %}">Not my weigh-in</a>
+      {% else %}
       <a class="btn-outline btn-link" href="{% url 'app_reading_delete' m.pk %}">Delete weigh-in</a>
+      {% endif %}
     </div>
   </section>
 </main>

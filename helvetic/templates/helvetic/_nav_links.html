@@ -1,7 +1,7 @@
 {# The main links. base.html includes this in the top bar and in the narrow-screen menu. #}
 {% url 'index' as u_index %}{% url 'measurement_list' as u_meas %}{% url 'guest_measurements' as u_guests %}{% url 'scale_list' as u_scales %}{% url 'profile' as u_profile %}{% url 'user_list' as u_users %}
 <li><a href="{{ u_index }}"{% if request.path == u_index %} aria-current="page"{% endif %}>Overview</a></li>
-<li><a href="{{ u_meas }}"{% if u_meas in request.path and u_guests not in request.path %} aria-current="page"{% endif %}>Measurements</a></li>
+<li><a href="{{ u_meas }}"{% if u_meas in request.path and u_guests not in request.path %} aria-current="page"{% endif %}>Weigh-ins</a></li>
 <li><a href="{{ u_scales }}"{% if u_scales in request.path %} aria-current="page"{% endif %}>My devices</a></li>
 <li><a href="{{ u_profile }}"{% if u_profile in request.path %} aria-current="page"{% endif %}>My profile</a></li>
 {% if user.is_staff %}

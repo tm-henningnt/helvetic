@@ -22,7 +22,7 @@
 
     <section class="section" aria-labelledby="latest-heading">
       <div class="section-bar">
-        <h2 id="latest-heading">Latest reading</h2>
+        <h2 id="latest-heading">Latest weigh-in</h2>
         {% if measurement %}<a class="bar-link" href="{% url 'measurement_export' %}">Export CSV</a>{% endif %}
       </div>
       {% if measurement %}
@@ -32,7 +32,7 @@
         {% if measurement.body_fat %}<div><dt>Body fat</dt><dd class="is-fat">{{ measurement.body_fat|floatformat:1 }}&nbsp;%</dd></div>{% endif %}
       </dl>
       {% else %}
-      <p class="quiet">No measurements yet. Step on the scale, or <a href="{% url 'measurement_import' %}">import a CSV file</a>.</p>
+      <p class="quiet">No weigh-ins yet. Step on the scale, or <a href="{% url 'measurement_import' %}">import a CSV file</a>.</p>
       {% endif %}
     </section>
   </div>

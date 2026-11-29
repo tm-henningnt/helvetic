@@ -1,8 +1,8 @@
 {% extends "helvetic/base.html" %}
 {# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
-{% block title %}Graph · Measurements · optim{% endblock %}
-{% block heading %}Measurements{% endblock %}
-{% block sky_meta %}{% if total_count %}<p class="sky-meta">{{ total_count }} reading{{ total_count|pluralize }}</p>{% endif %}{% endblock %}
+{% block title %}Graph · Weigh-ins · optim{% endblock %}
+{% block heading %}Weigh-ins{% endblock %}
+{% block sky_meta %}{% if total_count %}<p class="sky-meta">{{ total_count }} weigh-in{{ total_count|pluralize }}</p>{% endif %}{% endblock %}
 {% block sky_actions %}{% if total_count %}<div class="sky-actions"><a class="sky-btn" href="{% url 'measurement_export' %}">Export CSV</a></div>{% endif %}{% endblock %}
 {% block subnav %}{% include "helvetic/_measure_subnav.html" %}{% endblock %}
 
@@ -21,11 +21,11 @@
     <div class="section-bar"><h2 id="range-heading">{{ range_text|capfirst }}</h2></div>
     {% if summary %}
     <dl class="facts">
-      <div><dt>Readings</dt><dd>{{ in_range_count }}</dd></div>
+      <div><dt>Weigh-ins</dt><dd>{{ in_range_count }}</dd></div>
       <div><dt>Trend</dt><dd>{{ summary.first.trend|floatformat:1 }} <span class="soft">to</span> {{ summary.last.trend|floatformat:1 }} <span class="soft">kg</span></dd></div>
       <div><dt>Lowest</dt><dd>{{ summary.low.weight|floatformat:1 }} <span class="soft">kg, {{ summary.low.when|date:"j M Y" }}</span></dd></div>
       <div><dt>Highest</dt><dd>{{ summary.high.weight|floatformat:1 }} <span class="soft">kg, {{ summary.high.when|date:"j M Y" }}</span></dd></div>
-      <div><dt>Body fat</dt>{% if summary.fat_low is not None %}<dd class="is-fat">{{ summary.fat_low|floatformat:1 }}–{{ summary.fat_high|floatformat:1 }}&nbsp;%</dd>{% else %}<dd class="is-empty">No readings</dd>{% endif %}</div>
+      <div><dt>Body fat</dt>{% if summary.fat_low is not None %}<dd class="is-fat">{{ summary.fat_low|floatformat:1 }}–{{ summary.fat_high|floatformat:1 }}&nbsp;%</dd>{% else %}<dd class="is-empty">No weigh-ins</dd>{% endif %}</div>
     </dl>
     {% else %}
     <p class="quiet">No weigh-ins in the {{ range_text }}. Choose a longer range.</p>
@@ -34,8 +34,8 @@
 </div>
 {% else %}
 <section class="empty">
-  <h2>No measurements yet</h2>
-  <p>The graph shows the trend after the first readings arrive from the scale or from a CSV import.</p>
+  <h2>No weigh-ins yet</h2>
+  <p>The graph shows the trend after the first weigh-ins arrive from the scale or from a CSV import.</p>
   <p class="actions"><a class="btn is-primary" href="{% url 'measurement_import' %}">Import CSV</a></p>
 </section>
 {% endif %}

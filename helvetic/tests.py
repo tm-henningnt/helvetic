@@ -1751,7 +1751,7 @@ class AppViewTest(TestCase):
         resp = self.client.get(self.url, {'range': '1m'})
         self.assertEqual(resp.context['in_range_count'], 1)
         self.assertNotContains(resp, 'trend,')
-        self.assertContains(resp, 'One reading in this range')
+        self.assertContains(resp, 'One weigh-in in this range')
         resp = self.client.get(self.url, {'range': '1y'})
         self.assertEqual(resp.context['in_range_count'], 2)
 
@@ -1774,9 +1774,9 @@ class AppViewTest(TestCase):
             self._measure(self.user, i * 0.4, 70000 + i)
         self.client.force_login(self.user)
         resp = self.client.get(reverse('app_history'))
-        self.assertContains(resp, 'Show 10 older readings')
+        self.assertContains(resp, 'Show 10 older weigh-ins')
         resp = self.client.get(reverse('app_history'), {'limit': '200'})
-        self.assertNotContains(resp, 'older reading')
+        self.assertNotContains(resp, 'older weigh-in')
 
     def test_history_only_own_measurements(self):
         self._measure(self.other, 0, 99900)
@@ -2072,7 +2072,7 @@ class GuestMeasurementViewTest(TestCase):
         g = self._guest(71100)
         self.client.force_login(self.staff)
         resp = self.client.post(self.url, {'profile': self.profile.pk})
-        self.assertContains(resp, 'Select one or more measurements.')
+        self.assertContains(resp, 'Select one or more weigh-ins.')
         resp = self.client.post(self.url, {'measurement': [g.pk]})
         self.assertContains(resp, 'Select a profile.')
 
@@ -2424,8 +2424,15 @@ class ReadingSourceEditDeleteTest(TestCase):
             'when': when, 'weight': '71', 'scale': self.scale.pk})
         self.assertEqual(resp.status_code, 302)
 
-    def test_delete_any_source_with_confirm(self):
-        for source in (Measurement.SCALE, Measurement.MANUAL, Measurement.IMPORT):
+    def test_scale_reading_cannot_be_deleted(self):
+        m = self._m(Measurement.SCALE)
+        for name in ('app_reading_delete', 'measurement_delete'):
+            self.assertEqual(self.client.get(reverse(name, args=[m.pk])).status_code, 404)
+            self.assertEqual(self.client.post(reverse(name, args=[m.pk])).status_code, 404)
+        self.assertTrue(Measurement.objects.filter(pk=m.pk).exists())
+
+    def test_delete_manual_and_import_with_confirm(self):
+        for source in (Measurement.MANUAL, Measurement.IMPORT):
             m = self._m(source)
             resp = self.client.get(reverse('app_reading_delete', args=[m.pk]))
             self.assertContains(resp, 'You cannot undo this')
@@ -2456,3 +2463,261 @@ class ReadingSourceEditDeleteTest(TestCase):
         f = SimpleUploadedFile('d.csv', csv, content_type='text/csv')
         self.client.post(reverse('measurement_import'), {'scale': self.scale.pk, 'format': 'auto', 'file': f})
         self.assertEqual(Measurement.objects.get().source, Measurement.IMPORT)
+
+
+
+class GuestClaimTest(TestCase):
+
+    def setUp(self):
+        from .models import GuestDismissal
+        from . import guests
+        self.guests = guests
+        self.Dismissal = GuestDismissal
+        self.owner = make_user(username='owner')
+        self.user = make_user()
+        self.other = make_user(username='other')
+        self.scale = make_scale(self.owner)
+        for u in (self.user, self.other):
+            self.scale.users.add(make_profile(u))
+        self.scale.members_can_claim = True
+        self.scale.save()
+        # self.user weighs about 80 kg, other about 60 kg.
+        for i in range(10):
+            Measurement.objects.create(user=self.user, scale=self.scale,
+                                       when=utcnow() - timedelta(days=10 - i), weight=80000)
+            Measurement.objects.create(user=self.other, scale=self.scale,
+                                       when=utcnow() - timedelta(days=10 - i), weight=60000)
+        self.guest = Measurement.objects.create(user=None, scale=self.scale,
+                                                when=utcnow() - timedelta(minutes=5), weight=80500)
+        self.client.force_login(self.user)
+
+    def _claim(self, action, m=None, nxt='/app/'):
+        return self.client.post(reverse('guest_claim', args=[(m or self.guest).pk]),
+                                {'action': action, 'next': nxt})
+
+    def test_prompt_only_for_close_user(self):
+        self.assertContains(self.client.get(reverse('app')), 'Was this your weigh-in?')
+        self.client.force_login(self.other)
+        self.assertNotContains(self.client.get(reverse('app')), 'Was this your weigh-in?')
+
+    def test_prompt_needs_recent_reading(self):
+        self.guest.when = utcnow() - timedelta(hours=2)
+        self.guest.save()
+        self.assertNotContains(self.client.get(reverse('app')), 'Was this your weigh-in?')
+
+    def test_prompt_needs_claims_allowed(self):
+        self.scale.members_can_claim = False
+        self.scale.save()
+        self.assertNotContains(self.client.get(reverse('app')), 'Was this your weigh-in?')
+        self.assertEqual(self._claim('claim').status_code, 302)
+        self.guest.refresh_from_db()
+        self.assertIsNone(self.guest.user)
+
+    def test_owner_can_always_claim(self):
+        self.scale.members_can_claim = False
+        self.scale.save()
+        self.client.force_login(self.owner)
+        self._claim('claim')
+        self.guest.refresh_from_db()
+        self.assertEqual(self.guest.user, self.owner)
+
+    def test_claim_first_wins(self):
+        resp = self.client.post(reverse('guest_claim', args=[self.guest.pk]),
+                                {'action': 'claim', 'next': '/app/'}, follow=True)
+        self.assertContains(resp, 'Added to your weigh-ins')
+        self.guest.refresh_from_db()
+        self.assertEqual(self.guest.user, self.user)
+        self.client.force_login(self.other)
+        resp = self.client.post(reverse('guest_claim', args=[self.guest.pk]),
+                                {'action': 'claim', 'next': '/app/'}, follow=True)
+        self.assertContains(resp, 'no longer available')
+        self.guest.refresh_from_db()
+        self.assertEqual(self.guest.user, self.user)
+
+    def test_not_me_stops_asking(self):
+        self._claim('dismiss')
+        self.assertNotContains(self.client.get(reverse('app')), 'Was this your weigh-in?')
+        self.assertNotContains(self.client.get(reverse('app_guests')), '80.5')
+        self.guest.refresh_from_db()
+        self.assertIsNone(self.guest.user)
+
+    def test_guest_list_puts_close_readings_first(self):
+        far = Measurement.objects.create(user=None, scale=self.scale, when=utcnow(), weight=95000)
+        html = self.client.get(reverse('app_guests')).content.decode()
+        self.assertLess(html.index('80.5'), html.index('95.0'))
+        self.assertIn('class="is-far"', html)
+
+    def test_guest_list_and_link(self):
+        self.assertContains(self.client.get(reverse('app_history')), '1 guest weigh-in you can claim')
+        resp = self.client.get(reverse('app_guests'))
+        self.assertContains(resp, '80.5')
+        self.assertContains(resp, 'from your trend')
+
+    def test_not_mine_moves_scale_reading_to_guest_with_undo(self):
+        mine = Measurement.objects.filter(user=self.user).latest('when')
+        resp = self.client.get(reverse('app_reading_disown', args=[mine.pk]))
+        self.assertContains(resp, 'Move this weigh-in to Guest?')
+        resp = self.client.post(reverse('app_reading_disown', args=[mine.pk]), follow=True)
+        self.assertContains(resp, 'Moved to Guest')
+        mine.refresh_from_db()
+        self.assertIsNone(mine.user)
+        # Undo takes it back.
+        self._claim('reclaim', m=mine)
+        mine.refresh_from_db()
+        self.assertEqual(mine.user, self.user)
+
+    def test_not_mine_only_for_scale_readings(self):
+        manual = Measurement.objects.create(user=self.user, scale=self.scale, when=utcnow(),
+                                            weight=80000, source=Measurement.MANUAL)
+        self.assertEqual(self.client.get(reverse('app_reading_disown', args=[manual.pk])).status_code, 404)
+
+    def test_reclaim_needs_own_disown(self):
+        resp = self._claim('reclaim')
+        self.assertEqual(resp.status_code, 404)
+        self.guest.refresh_from_db()
+        self.assertIsNone(self.guest.user)
+
+    def test_detail_offers_not_mine_for_scale(self):
+        mine = Measurement.objects.filter(user=self.user).latest('when')
+        resp = self.client.get(reverse('app_reading', args=[mine.pk]))
+        self.assertContains(resp, 'Not my weigh-in')
+        self.assertNotContains(resp, 'Delete weigh-in')
+
+    def test_staff_can_delete_guests(self):
+        self.owner.is_staff = True
+        self.owner.save()
+        self.client.force_login(self.owner)
+        resp = self.client.post(reverse('guest_measurements'), {'measurement': [self.guest.pk], 'action': 'delete'})
+        self.assertContains(resp, 'You cannot undo this.')
+        self.assertTrue(Measurement.objects.filter(pk=self.guest.pk).exists())
+        resp = self.client.post(reverse('guest_measurements'),
+                                {'measurement': [self.guest.pk], 'action': 'delete-confirmed'}, follow=True)
+        self.assertContains(resp, 'Deleted 1 guest weigh-in.')
+        self.assertFalse(Measurement.objects.filter(pk=self.guest.pk).exists())
+
+    def test_not_me_can_be_undone(self):
+        resp = self.client.post(reverse('guest_claim', args=[self.guest.pk]),
+                                {'action': 'dismiss', 'next': '/app/'}, follow=True)
+        self.assertContains(resp, 'Hidden:')
+        self.assertContains(resp, 'value="undismiss"')
+        self._claim('undismiss')
+        self.assertContains(self.client.get(reverse('app')), 'Was this your weigh-in?')
+
+    def test_claim_can_be_undone(self):
+        resp = self.client.post(reverse('guest_claim', args=[self.guest.pk]),
+                                {'action': 'claim', 'next': '/app/'}, follow=True)
+        self.assertContains(resp, 'value="unclaim"')
+        self._claim('unclaim')
+        self.guest.refresh_from_db()
+        self.assertIsNone(self.guest.user)
+        # It is not hidden, so the prompt can ask again.
+        self.assertContains(self.client.get(reverse('app')), 'Was this your weigh-in?')
+
+    def test_not_me_does_not_allow_reclaim(self):
+        self._claim('dismiss')
+        self.scale.members_can_claim = False
+        self.scale.save()
+        self.assertEqual(self._claim('reclaim').status_code, 404)
+        self.guest.refresh_from_db()
+        self.assertIsNone(self.guest.user)
+
+    def test_unclaim_only_own_scale_reading(self):
+        other_reading = Measurement.objects.filter(user=self.other).first()
+        self.assertEqual(self._claim('unclaim', m=other_reading).status_code, 404)
+        other_reading.refresh_from_db()
+        self.assertEqual(other_reading.user, self.other)
+
+    def test_scale_setting_saves_claim_switch(self):
+        self.scale.members_can_claim = False
+        self.scale.save()
+        self.client.force_login(self.owner)
+        self.client.post(reverse('scale_edit', args=[self.scale.pk]),
+                         {'unit': self.scale.unit, 'members_can_claim': 'on'})
+        self.scale.refresh_from_db()
+        self.assertTrue(self.scale.members_can_claim)
+
+
+class LiveUpdateTest(TestCase):
+
+    def setUp(self):
+        self.user = make_user()
+        self.scale = make_scale(self.user)
+        self.client.force_login(self.user)
+        self.url = reverse('app_live')
+
+    def _stamp(self):
+        resp = self.client.get(self.url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp['Cache-Control'], 'no-store')
+        self.last = resp.json()['last']
+        return resp.json()['stamp']
+
+    def test_last_changes_only_with_a_new_newest_reading(self):
+        Measurement.objects.create(user=self.user, scale=self.scale, when=utcnow() - timedelta(days=1), weight=70000)
+        self._stamp()
+        first = self.last
+        old = Measurement.objects.create(user=self.user, scale=self.scale, when=utcnow() - timedelta(days=5),
+                                         weight=71000)
+        self._stamp()
+        self.assertEqual(first, self.last)
+        new = Measurement.objects.create(user=self.user, scale=self.scale, when=utcnow(), weight=69000)
+        self._stamp()
+        self.assertEqual(self.last, new.pk)
+        self.assertContains(self.client.get(reverse('app')), f'data-live-last="{new.pk}"')
+
+    def test_requires_sign_in(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+
+    def test_page_embeds_the_same_stamp(self):
+        stamp = self._stamp()
+        for name in ('app', 'app_history'):
+            self.assertContains(self.client.get(reverse(name)), f'data-live-stamp="{stamp}"')
+
+    def test_stamp_changes_on_new_edited_and_deleted_reading(self):
+        s0 = self._stamp()
+        m = Measurement.objects.create(user=self.user, scale=self.scale, when=utcnow() - timedelta(days=3),
+                                       weight=70000, source=Measurement.MANUAL)
+        s1 = self._stamp()
+        self.assertNotEqual(s0, s1)
+        Measurement.objects.create(user=self.user, scale=self.scale, when=utcnow(), weight=70500)
+        s2 = self._stamp()
+        self.assertNotEqual(s1, s2)
+        # Editing an older reading changes it too.
+        m.weight = 69000
+        m.save()
+        s3 = self._stamp()
+        self.assertNotEqual(s2, s3)
+        m.delete()
+        self.assertNotEqual(s3, self._stamp())
+
+    def test_stamp_is_stable_without_changes(self):
+        Measurement.objects.create(user=self.user, scale=self.scale, when=utcnow(), weight=70000)
+        self.assertEqual(self._stamp(), self._stamp())
+
+    def test_stamp_changes_when_a_guest_prompt_appears(self):
+        Measurement.objects.create(user=self.user, scale=self.scale, when=utcnow() - timedelta(days=2), weight=70000)
+        s0 = self._stamp()
+        Measurement.objects.create(user=None, scale=self.scale, when=utcnow(), weight=70300)
+        self.assertNotEqual(s0, self._stamp())
+
+    def test_other_users_readings_do_not_change_it(self):
+        other = make_user(username='other')
+        s0 = self._stamp()
+        Measurement.objects.create(user=other, scale=self.scale, when=utcnow(), weight=60000)
+        self.assertEqual(s0, self._stamp())
+
+
+class TemplateHygieneTest(TestCase):
+
+    def test_no_template_comment_leaks(self):
+        user = make_user()
+        scale = make_scale(user)
+        g = Measurement.objects.create(user=None, scale=scale, when=utcnow(), weight=70000)
+        self.client.force_login(user)
+        resp = self.client.post(reverse('guest_claim', args=[g.pk]), {'action': 'claim', 'next': '/app/'}, follow=True)
+        for name in ('app', 'app_history', 'app_settings', 'app_guests', 'index', 'measurement_list'):
+            html = self.client.get(reverse(name)).content.decode()
+            self.assertNotIn('{#', html, name)
+            self.assertNotIn('{%', html, name)
+        self.assertNotIn('{#', resp.content.decode())

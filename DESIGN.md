@@ -388,6 +388,44 @@ components:
   link-warn:
     textColor: "{colors.warn}"
     typography: "{typography.label}"
+  guest-prompt:
+    backgroundColor: "{colors.pale-sky-band}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "12px 14px 6px"
+  prompt-yes:
+    textColor: "{colors.sky-text}"
+    rounded: "{rounded.control}"
+    padding: "0 16px"
+    height: "44px"
+  prompt-out:
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "0 16px"
+    height: "44px"
+  prompt-no:
+    textColor: "{colors.ink-soft}"
+    padding: "0"
+    height: "44px"
+  guest-link:
+    backgroundColor: "{colors.pale-sky-band}"
+    textColor: "{colors.ink}"
+    typography: "{typography.secondary}"
+    rounded: "{rounded.control}"
+    padding: "0 14px"
+    height: "46px"
+  guest-row:
+    textColor: "{colors.ink}"
+    typography: "{typography.figure}"
+    padding: "12px 0 4px"
+  confirm-line:
+    textColor: "{colors.ink-soft}"
+    typography: "{typography.detail}"
+  confirm-undo:
+    textColor: "{colors.ink}"
+    height: "44px"
+  source-legend:
+    textColor: "{colors.ink-soft}"
 ---
 
 # Design System: optim
@@ -398,7 +436,7 @@ components:
 
 The system shows weight as a weather forecast graphic. A sky field at the top holds the page name or the latest reading. Below it, a sheet holds the trend chart, the goals, and the data. The chart shows a smoothed trend curve through raw reading dots, with body-fat bars along its base. The curve runs from a warm orange to temperature red over a faint red area fill. Without a weight goal, today is at the right edge of the chart. With a weight goal, a forecast pane follows today.
 
-The system has two surfaces in one world. The phone app at `/app/` is a fixed shell: a sky header at the top, a three-tab bar at the bottom, and a sheet between them that scrolls. Its screens are sign-in, Today, Weigh-ins, the weigh-in detail, Add weigh-in (also Edit weigh-in), Delete weigh-in, and Profile. The desktop pages are all other pages except the Django admin: Overview, Measurements, Edit weigh-in, Delete weigh-in, the graph, CSV import, guest weigh-ins, My devices, the scale registration pages, My profile, Users, and sign-in. They use a sky field that holds the top bar and the page heading, over a wide sheet. The phone app uses `helvetic/static/helvetic/app/app.css`. The desktop pages use `helvetic/static/helvetic/site/site.css`. Both files declare the same colour tokens. The product name on screen is `optim`, in lowercase.
+The system has two surfaces in one world. The phone app at `/app/` is a fixed shell: a sky header at the top, a three-tab bar at the bottom, and a sheet between them that scrolls. Its screens are sign-in, Today, Weigh-ins, Guest weigh-ins, the weigh-in detail, Add weigh-in (also Edit weigh-in), Delete weigh-in, Not my weigh-in, and Profile. The desktop pages are all other pages except the Django admin: Overview, Weigh-ins, Edit weigh-in, Delete weigh-in, Not my weigh-in, the graph, CSV import, guest weigh-ins, Delete guest weigh-ins, My devices, the scale registration pages, My profile, Users, and sign-in. They use a sky field that holds the top bar and the page heading, over a wide sheet. The phone app uses `helvetic/static/helvetic/app/app.css`. The desktop pages use `helvetic/static/helvetic/site/site.css`. Both files declare the same colour tokens. The product name on screen is `optim`, in lowercase.
 
 The system is dense and has no shadows. The sky field is a pre-dawn sky: a navy-to-blue gradient, a warm glow at the lower right, and an isobar texture. The ground is white with a faint pale-sky tint at the top. The chart, the primary actions, and the goal rules use gradients. All other surfaces are flat fills separated by hairline rules. The system has no stacked cards on a grey ground. Figures use tabular numerals so that columns of readings align. Generated illustrations in the sky palette fill the sign-in pages and the empty states.
 
@@ -436,14 +474,14 @@ The palette is a weather-chart palette: navy, blue, white, pale sky, a warm glow
 ### Neutral
 - **Ground** (`ground`): The sheet below the tint, the tab bar, the range menu, and the text fields.
 - **Ground Tint** (`ground-tint`): The top of the ground gradient. It fades to Ground over 140px on the phone sheet and over 220px on desktop. In dark mode it is `ground-tint-dark`.
-- **Ink** (`ink`) and **Ink Soft** (`ink-soft`): Primary text and secondary text (times, captions, field labels, axis labels, section labels, table headers, inactive tabs). Ink Soft is also the colour of the source icons in weigh-in rows, the row chevron, and the Edit and Delete links in the Measurements table. Ink is also the start of the goal rule.
+- **Ink** (`ink`) and **Ink Soft** (`ink-soft`): Primary text and secondary text (times, captions, field labels, axis labels, section labels, table headers, inactive tabs). Ink Soft is also the colour of the source icons in weigh-in rows, the row chevron, and the Edit and Delete links in the Weigh-ins table. Ink is also the start of the goal rule.
 - **Sky Text** (`sky-text`) and **Sky Soft** (`sky-soft`): Primary and secondary text on the sky field. Inactive top-bar links, the display name, and the count lines use Sky Soft.
 - **Sky Rule** (`sky-rule`): Hairlines on the sky field: the line under the desktop top bar, the rows of the narrow-screen menu, and the divider before the user name.
-- **Pale Sky Band** (`pale-sky-band`): The alternate time columns in the chart, the alternate rows of projection tables, the pressed or hovered control, the pressed weigh-in row, the hovered data-table row, the hovered file control, the just-added history row, the notice, the command box, and `code`.
+- **Pale Sky Band** (`pale-sky-band`): The alternate time columns in the chart, the alternate rows of projection tables, the pressed or hovered control, the pressed weigh-in row, the hovered data-table row, the hovered file control, the just-added history row, the notice, the command box, `code`, the guest prompt, the guest link row, and the start of the fade on a row that a live update brings in.
 - **Hairline** (`hairline`): Grid lines, the chart baseline, row dividers, the top and bottom rules of projection tables, the goal fieldset rules, and the tab bar top rule.
 - **Reading Dot** (`reading-dot`): The raw reading dots. It is ink at reduced opacity.
-- **Control Rule** (`control-rule`): The 1px border of the range button, the range menu, the range segments, and the "Show older readings" button. It is also the phone scrollbar thumb and the desktop WebKit scrollbar thumb.
-- **Input Rule** (`input-rule`): The 1px border of text fields, selects, the file button, and the outline buttons, and the dashed border of the file control. It is the desktop scrollbar thumb.
+- **Control Rule** (`control-rule`): The 1px border of the range button, the range menu, the range segments, the "Show older readings" button, and the guest prompt. It is also the phone scrollbar thumb and the desktop WebKit scrollbar thumb.
+- **Input Rule** (`input-rule`): The 1px border of text fields, selects, the file button, the outline buttons, and the outline "Mine" button, and the dashed border of the file control. It is the desktop scrollbar thumb.
 - **Field Rule** (`field-rule`): The border of outline buttons and of text fields on the sky field.
 - **Navy Ink** (`navy-ink`): The fill of text fields on the sign-in pages, the ground under the hero illustration, the fade from the left on the desktop sign-in page, and the pressed state of `.sky-action`.
 - **Tab On** (`tab-on`): The label, the icon, and the end of the current-tab rule. It is navy in light mode and white in dark mode.
@@ -452,7 +490,7 @@ The palette is a weather-chart palette: navy, blue, white, pale sky, a warm glow
 ### Named Rules
 **The Trend Owns Red Rule.** Temperature Red marks the trend and its forecast: the curve, the area fill, the forecast dots, the today marker and its halo, the ETA ring, and the change figure. The change figure is red for a loss and for a gain. Red does not mean good or bad. Form validation uses the separate Error token. A scale that needs attention uses the Warn tokens. The sign-in error box uses Temperature Red at 22% opacity with a Temperature Red border.
 
-**The Amber Warns Rule.** Amber is the only warning hue. It marks a scale that needs attention: a low battery or a silent scale. Do not use amber for the trend, for validation, or for decoration. Do not use red or Error for a scale warning.
+**The Amber Warns Rule.** Amber is the only warning hue. It marks a scale that needs attention: a low battery or a silent scale. Do not use amber for the trend, for validation, or for decoration. Do not use red or Error for a scale warning. A question to the user, such as the guest prompt, is not a warning: it uses Pale Sky Band.
 
 **The Warm Lead Rule.** Warm Glow appears only where it leads into red: the start of the trend stroke and the horizon glow in the sky field. Do not use it as a flat fill, a text colour, or a state colour.
 
@@ -474,7 +512,7 @@ The palette is a weather-chart palette: navy, blue, white, pale sky, a warm glow
 - **Figure** (600, 17px): The weight in each history row, the link-row count, and the step heading (650). Goal names, fieldset legends, phone buttons, and phone text fields use 17px at weight 650 or 400.
 - **Body** (400, 16px, line-height 1.4): Running text. Desktop text fields and buttons use 16px. The date in a history row uses 16px at weight 500.
 - **Secondary** (400, 15px): The display name in the header (600), top-bar links (500), the change caption, the goal verdict, the range-menu items, the section-bar link (600), notices (600), data-table cells, the file name in the file control, the count line in the page heading, and the labels (400, Ink Soft) and values (600) in the phone weigh-in detail list.
-- **Detail** (400, 14px): The time and body fat in the header, the goal trend line, projection tables, field labels (600), hints, history times, the phone count line, the file button (650), label names in label/value lists, and the Edit and Delete links in the Measurements table (500). The source key in the phone count line uses 13px.
+- **Detail** (400, 14px): The time and body fat in the header, the goal trend line, projection tables, field labels (600), hints, history times, the phone count line, the file button (650), label names in label/value lists, and the Edit and Delete links in the Weigh-ins table (500). The source key in the phone count line uses 13px.
 - **Label** (650, 13px, 0.04em, uppercase): The section labels: "Trend", "Goals", the Profile section headings, fieldset legends on desktop forms, and the month headings on Weigh-ins. Data-table headers and the projection table caption use the same style at 12px. The "At goal" mark and status tags use it at 11px.
 - **Axis** (400, 11.5px): Chart axis labels. The Today and target-date labels use 10.5px. The goal label uses weight 650 in Ink. The legend uses 13px. Axis text has a 3px halo in the ground colour (`paint-order: stroke`) so that it reads over bands and dots.
 - **Tab** (600, 10.5px): Phone tab labels. The current tab uses weight 700.
@@ -494,7 +532,7 @@ The shell (`body.shell`) is fixed to the screen edges (`position: fixed; inset: 
 
 The Today header has two lines: the display name, then a row with the weight on the left and the time and body fat stacked and right-aligned on the right. The Weigh-ins, Add weigh-in, Delete weigh-in, and Profile headers are compact: the page name on the left and an optional `.sky-action` button on the right, on one baseline. A screen pushed from a list uses a compact header with a back link (`.sky-back`) instead. This header is a three-column grid (1fr auto 1fr): the back link on the left, the page name in the centre at 17px, and an empty spacer on the right. The weigh-in detail uses this header.
 
-The order on Today is: header, the scale alerts (only when a scale needs attention, at the top of the sheet), the "Trend" section bar with the range button in its right corner, the meteogram, the change figure and the legend below the chart, then the "Goals" section bar with an "Edit" link and the goal blocks. Weigh-ins holds a count line with the source key, then the history grouped by month. Each row opens the weigh-in detail. The weigh-in detail holds the 48px weight, the detail list, an optional hint, and the action buttons, 14px apart. Add weigh-in holds the date-and-time field, the weight and body-fat pair, an optional "Assigned to" select, and two buttons. In editing mode the same screen has the title "Edit weigh-in", one "Save changes" button, and a Cancel action that returns to the detail. Delete weigh-in holds the caution, the 48px weight, a quiet line with the date and the source, and two buttons. Profile holds the display-name field, the goal fieldsets, the Save button, the Scales section (32px below the form), and the Sign out button below a hairline.
+The order on Today is: header, the confirmation lines (after an action), the guest prompts (only for a recent guest weigh-in near the trend of the user), the scale alerts (only when a scale needs attention), the "Trend" section bar with the range button in its right corner, the meteogram, the change figure and the legend below the chart, then the "Goals" section bar with an "Edit" link and the goal blocks. Weigh-ins holds a count line with the source key, the guest link row (only when the user can claim a guest weigh-in), then the history grouped by month. Guest weigh-ins holds a hint, then the guest list. Not my weigh-in holds the question, the 48px weight, a quiet line with the date and the scale, a hint, and two buttons. Each row opens the weigh-in detail. The weigh-in detail holds the 48px weight, the detail list, an optional hint, and the action buttons, 14px apart. Add weigh-in holds the date-and-time field, the weight and body-fat pair, an optional "Assigned to" select, and two buttons. In editing mode the same screen has the title "Edit weigh-in", one "Save changes" button, and a Cancel action that returns to the detail. Delete weigh-in holds the caution, the 48px weight, a quiet line with the date and the source, and two buttons. Profile holds the display-name field, the goal fieldsets, the Save button, the Scales section (32px below the form), and the Sign out button below a hairline.
 
 The sheet padding is 18px at the top and 28px at the bottom. Sections start 28px apart (`section`). Section bars are 36px minimum (`bar`). The chart, the change figure, and the projection table sit 10px below the element above them (`stack`). Rows use 12px vertical padding (`row`). History rows are 46px minimum in a five-column grid (1fr 18px 64px 56px 10px: time, source icon, body fat, weight, chevron) with a 12px gap. Touch targets are 36px minimum for the range button, `.sky-action`, and the section-bar link, 44px for range-menu items and the back link, 46px to 52px for buttons, and 49px for tabs.
 
@@ -506,6 +544,13 @@ The ground tint runs the full window width under the sky field. A `main::before`
 Pages with a side column use `.split`: a main column and a 280px to 340px side column, with a 56px gap (`column-gap`). `.split-even` uses two equal columns. Both stack to one column at 900px with a 36px gap. Sections in a column are 36px apart (`section-wide`). Running text has a 64ch maximum. Forms are 560px wide, or 880px for `.form-wide`. Notices are 720px wide maximum. The wide meteogram is 860px maximum. Projection tables are 520px maximum.
 
 Below 1040px the top-bar links move into a `<details>` menu. Below 640px, data tables hide the `.hide-narrow` columns, field pairs stack, and the action buttons fill the row.
+
+Below 640px, the Weigh-ins table keeps its row actions in view:
+- A source legend line (`.source-legend`) shows above the table. It is hidden at 641px and wider.
+- The Source column shows the icon only. The label stays in visually hidden text.
+- The headers shorten from "Weight (kg)" and "Body fat (%)" to "kg" and "Fat %" (`.wide-label` and `.narrow-label`).
+- The date cell drops the year and stacks the date over the time, with no wrap inside the date.
+- The row actions are 10px apart.
 
 ### Sign-in pages
 The phone sign-in page and the desktop sign-in page below 900px show the hero illustration (`art/hero.jpg`, 2:3) at `cover`, anchored at the bottom, over Navy Ink. The form sits in the sky area above the scale. At 900px and wider, the illustration sits on the right at full window height. A Navy Ink gradient from the left covers the area outside the image and fades out a third of the way into it. The form starts at `max(8vw, 40px)` from the left and 18vh from the top.
@@ -522,13 +567,13 @@ On desktop, the meteogram is a size container. Container queries at 480px, 640px
 The system uses no `box-shadow`. Depth comes from two tonal planes: the sky field over the ground. The sky field has three layers: the linear navy-to-blue gradient, the radial warm glow at the lower right, and the isobar texture (`art/texture.webp`, white lines with alpha) at 0.16 opacity on the phone and 0.14 on desktop. The texture sits on an `::after` layer behind the content (`isolation: isolate`, `z-index: -1`). Inside the chart, the pale sky bands and the trend area fill give the only tonal layering. The open range menu sits above the chart with a ground fill and a 1px Control Rule border only.
 
 ### Named Rules
-**The Named Gradients Rule.** Gradients appear only in these places: the sky field, the ground tint, the trend stroke, the trend area fill, the body-fat bars, the phone primary button, the desktop primary button, the current range-menu item, the goal rule, the current-tab rule, and the phone notice. Every other surface is a flat fill. Do not add a gradient to a new surface without a new rule.
+**The Named Gradients Rule.** Gradients appear only in these places: the sky field, the ground tint, the trend stroke, the trend area fill, the body-fat bars, the phone primary button (with "Yes, it's mine" and the filled "Mine"), the desktop primary button, the current range-menu item, the goal rule, the current-tab rule, and the phone notice. Every other surface is a flat fill. Do not add a gradient to a new surface without a new rule.
 
 **The No Shadow Rule.** Do not use `box-shadow` or `drop-shadow` to show elevation. This includes the range menu. The today halo is a filled circle in Temperature Red, not a shadow.
 
 ## Shapes
 
-Controls use a 10px radius: buttons, text fields, selects, the file control, the range button, `.sky-action`, the segment group, notices, the alert, the command box, and the sign-in error box. The range menu uses 12px. Range-menu items and the file button use 8px. Segment buttons use 9px inside the 10px group. The just-added history row uses 6px. The scrollbar thumb on desktop uses 6px. The focus ring and `code` use 4px. The current-tab and current-link rules have a 3px radius on the corners away from the edge. The sky field, the tab bar, the rows, the goal blocks, and the chart have square edges. Step numbers are 30px circles.
+Controls use a 10px radius: buttons, text fields, selects, the file control, the range button, `.sky-action`, the segment group, notices, the alert, the guest prompt and its buttons, the guest link row, the command box, and the sign-in error box. The range menu uses 12px. Range-menu items and the file button use 8px. Segment buttons use 9px inside the 10px group. The just-added history row uses 6px. The scrollbar thumb on desktop uses 6px. The focus ring and `code` use 4px. The current-tab and current-link rules have a 3px radius on the corners away from the edge. The sky field, the tab bar, the rows, the goal blocks, and the chart have square edges. Step numbers are 30px circles.
 
 Borders are 1px. The goal blocks have a 2px gradient rule on top (`--rule-grad`, Ink to Rain Blue, left to right). The month headings on Weigh-ins, the Scales list, data-table headers, label/value lists, link-row lists, and the first registration step use a 1.5px ink rule. The step-number ring is 1.5px. The file control has a 1.5px dashed Input Rule border. The current phone tab has a 3px rule across the top of its cell, inset 22% from each side, with a gradient from Rain Blue to Tab On. The current desktop link and the current section tab have a 3px Sky Text rule along the bottom.
 
@@ -578,7 +623,7 @@ A notice has 12px by 14px padding, a 10px radius, and 15px text at weight 600. O
 - **Phone tab bar:** Three equal cells: Today, Weigh-ins, and Profile. Each cell is 49px tall with a 24px line icon over a 10.5px label in Ink Soft. The current tab uses Tab On for the icon and the label, weight 700, a 2.4 icon stroke, and a 3px gradient rule across the top of the cell. The tab bar has a ground fill and a 1px Hairline top rule. The focus ring sits inside the cell (offset -4px).
 - **Desktop top bar:** 52px tall on the sky field, with a 1px Sky Rule line below it. The links are 15px at weight 500 in Sky Soft. Hover: Sky Text. The current link is Sky Text at weight 650 with a 3px Sky Text rule along the bottom. The right group holds the Phone app link, the Admin link for staff, the user name after a Sky Rule divider, and the Sign out button. The focus ring on the sky field is Sky Fat, offset -4px.
 - **Narrow-screen menu:** Below 1040px, a `<details class="menu">` replaces the top bar. The summary is 52px tall with a line icon that changes from three bars to a cross. Rows are 46px tall, 17px in Sky Soft, separated by Sky Rule lines. The current row is Sky Text at weight 650.
-- **Section tabs:** Inside the desktop page heading, for views of one section (Measurements: list, graph, import). The tabs are 42px tall, 15px in Sky Soft, 24px apart. The current tab is Sky Text at weight 650 with a 3px Sky Text rule along the bottom edge of the sky field.
+- **Section tabs:** Inside the desktop page heading, for views of one section (Weigh-ins: list, graph, import). The tabs are 42px tall, 15px in Sky Soft, 24px apart. The current tab is Sky Text at weight 650 with a 3px Sky Text rule along the bottom edge of the sky field.
 - **Links:** Links use the parent text colour with a 1px underline at a 3px offset. A skip link at the top of each desktop page shows on focus.
 - **Page transitions:** Both surfaces use cross-document view transitions (`@view-transition { navigation: auto; }`). The phone header has the transition name `sky`. The desktop sky field has the transition name `top`. Reduced motion turns the transitions off.
 - **Scrollbars:** Scrollbars use the world colours on a Ground track. On the phone, `scrollbar-color` sets a Control Rule thumb. On desktop, `scrollbar-color` sets an Input Rule thumb. The desktop `::-webkit-scrollbar` is 12px, with a Control Rule thumb in a 3px Ground border and an Input Rule thumb on hover.
@@ -615,9 +660,10 @@ Each weigh-in has a source (`Measurement.source`): how the reading was made.
 - **Values:** `scale`, `manual`, and `import`. The labels are "Scale", "Manual", and "Imported".
 - **Default:** A reading without a recorded source counts as Scale.
 - **Edit:** Only a manual weigh-in can be edited (`Measurement.editable`).
-- **Delete:** Every weigh-in can be deleted.
+- **Delete:** A manual or imported weigh-in can be deleted.
+- **Not my weigh-in:** A scale weigh-in cannot be deleted. The user moves it to Guest instead.
 
-**The One Term Rule.** Each concept has one term. "Source" is how a reading was made. "Assigned to" is the scale that a reading belongs to. The phone detail, the desktop table header, and both edit forms use these terms.
+**The One Term Rule.** Each concept has one term. "Weigh-in" is the user-facing noun for one measurement. Do not use "reading" or "measurement" in copy. "Source" is how a weigh-in was made. "Assigned to" is the scale that a weigh-in belongs to. The phone detail, the desktop table header, and both edit forms use these terms. The Not-my-weigh-in confirmation labels the device "Scale". The desktop section that lists them is also called Weigh-ins.
 
 ### Source icon
 The source icon (`helvetic/templates/helvetic/_source_icon.html`) is a 14 × 14 inline SVG with `aria-hidden="true"`. It uses a `currentColor` stroke at 1.4, round caps and joins, and no fill.
@@ -629,7 +675,8 @@ The icon appears in four places:
 - **Weigh-ins rows:** In Ink Soft, centred in its 18px column, with the label in `.sr-only` text and in a `title`.
 - **Source key:** In the count line on Weigh-ins ("245 readings · Scale · Manual · Imported"). Each key is the icon and the label at 13px, 5px apart.
 - **Weigh-in detail:** Before the label in the Source row, 6px apart, in the row text colour.
-- **Measurements table:** In the Source column, before the label, in Ink Soft.
+- **Weigh-ins table:** In the Source column, before the label, in Ink Soft. Below 640px the column shows the icon only.
+- **Source legend (desktop, below 640px):** A line above the Weigh-ins table: each icon and its label at 13px in Ink Soft, 6px apart, with 8px before each icon after the first.
 
 ### History rows (phone)
 Weigh-ins opens with a count line ("245 readings") at 14px in Ink Soft, followed by the source key. Each month starts with a Label heading on a 1.5px ink rule. Each row is a link to the weigh-in detail. The row grid has five columns (1fr 18px 64px 56px 10px): the date and time, the source icon, the body fat in Rain Blue Ink (right-aligned), the weight (right-aligned), and a chevron. The chevron is a 7 × 12 line in Ink Soft at stroke 1.4. Pressed: the row gets a Pale Sky Band fill. 1px Hairline rules separate the rows. After an add, the new row (`li.is-new`) has a Pale Sky Band fill with a 6px radius, extended 10px past the column on each side. It shows once.
@@ -638,8 +685,8 @@ Weigh-ins opens with a count line ("245 readings") at 14px in Ink Soft, followed
 The detail screen (`app/reading.html`) shows one weigh-in. It uses the compact header with the back link "‹ Weigh-ins" and the title "Weigh-in".
 - **Figure:** The weight at 48px weight 600 in Ink, with "kg" at 19px in Ink Soft.
 - **Detail list (`.detail-list`):** A 1.5px ink rule on top. Each row has 12px vertical padding and a 1px Hairline rule below. The label is on the left at 15px in Ink Soft. The value is on the right at 15px weight 600. The rows are Date and time, Body fat, Source, and Assigned to. A reading with no body fat shows "Not measured".
-- **Hint:** A reading that cannot be edited shows a hint at 14px in Ink Soft, for example "Readings from the scale cannot be edited. You can delete this weigh-in."
-- **Actions:** The primary button "Edit weigh-in" (manual weigh-ins only), then the outline button "Delete weigh-in", 12px apart.
+- **Hint:** A reading that cannot be edited shows a hint at 14px in Ink Soft. A scale weigh-in reads "Readings from the scale cannot be edited. If this is someone else's weigh-in, move it to Guest." An imported weigh-in reads "Imported readings cannot be edited. You can delete this weigh-in."
+- **Actions:** The primary button "Edit weigh-in" (manual weigh-ins only), then one outline button, 12px apart. A scale weigh-in has "Not my weigh-in". Other weigh-ins have "Delete weigh-in".
 
 ### Delete confirmation
 Both surfaces confirm a delete on a separate page (`app/delete.html`, `measurement_delete.html`).
@@ -648,6 +695,51 @@ Both surfaces confirm a delete on a separate page (`app/delete.html`, `measureme
 - **Actions:** The safe action "Keep it" is the primary button. "Delete weigh-in" is the neutral outline button (see The Validation Only Rule). The phone header also has a Cancel action.
 - **Result:** After the delete, a notice names the deleted reading, for example "Deleted the weigh-in: 75.7 kg on 27 Nov 2026, 07:46."
 
+### Not-my-weigh-in confirmation
+Both surfaces confirm the move on a separate page (`app/disown.html`, `measurement_disown.html`). The page title is "Not my weigh-in".
+- **Caution first:** The page starts with the question "Move this weigh-in to Guest?". On the phone it is 17px at weight 600, and a hint follows the facts: "It leaves your weigh-ins and your trend. The person it belongs to can then claim it." On desktop the question and the hint are one notice.
+- **Facts:** The phone shows the 48px weight and a quiet line with the date and "<name> scale". Desktop shows a label/value list: Date and time, Weight, and Scale.
+- **Actions:** "Keep it" is the primary button. "Move to Guest" is the neutral outline button. The phone header also has a Cancel action.
+- **Result:** A confirmation line "Moved to Guest: <weigh-in>." with an Undo button.
+
+### Guest delete confirmation (desktop, staff)
+The guest weigh-ins page has two toolbar rows: the "Assign to" select with "Assign selected" (primary), then "Delete selected" (outline) in its own row (`.toolbar-end`). "Delete selected" opens `guest_delete.html`.
+- **Caution first:** A notice: "Delete 3 guest weigh-ins? You cannot undo this."
+- **Facts:** A label/value list with one row for each selected weigh-in: the date and the scale as the label, the weight as the value.
+- **Actions:** "Keep them" is the primary button. "Delete 3 weigh-ins" is the neutral outline button. With no selection, the page shows a quiet line and a Back button.
+
+### Guest prompt (phone)
+The guest prompt (`app/_guest_prompt.html`) asks about a recent guest weigh-in near the trend of the user. It sits on Today above the scale alerts, one for each weigh-in.
+- **Shape:** Flat Pale Sky Band fill, 1px Control Rule border, 10px radius, 12px 14px 6px padding, 12px below each prompt.
+- **Question:** "Was this your weigh-in?" at 15px weight 650 in Ink.
+- **Line:** 14px in Ink Soft, 2px below the question: "<kg> on the <scale> scale at <time>. That is 1.2 kg from your trend." The weight is in Ink at weight 650.
+- **Actions:** A row 6px below the line, 18px apart. "Yes, it's mine" is 44px tall with the button gradient fill (`--btn-grad`), white 15px text at weight 650, and 16px side padding. "Not me" is a 44px text button at 15px weight 600 in Ink Soft with a 1px underline at a 3px offset.
+- **Not amber:** The prompt is a question, not a warning. It uses the band, not the Warn tokens (see The Amber Warns Rule).
+
+### Guest weigh-ins (phone)
+- **Link row (`.guest-link`):** On Weigh-ins, above the history. A Pale Sky Band fill, 10px radius, 46px minimum, 14px side padding, 15px text at weight 600 in Ink, and the row chevron on the right: "3 guest weigh-ins you can claim".
+- **Screen (`app/guests.html`):** A compact header with the back link "‹ Weigh-ins" and the title "Guest weigh-ins". A hint follows: "The scale could not match these weigh-ins to a person. Claim the ones that are yours."
+- **List (`.guest-list`):** A 1.5px ink rule on top. Each row has 12px top and 4px bottom padding and a 1px Hairline rule below. The weight is 17px at weight 600. The note below it is 14px in Ink Soft: the date, the scale, and the distance from the trend. The actions follow: "Mine" and "Not me".
+- **Near and far:** Rows within 3 kg of the trend (`guests.CLOSE_KG`) come first. Their "Mine" is the filled gradient button. A far row (`li.is-far`) shows its weight in Ink Soft, and its "Mine" is the outline button (`.prompt-out`: transparent fill, 1px Input Rule border, Ink text, 44px).
+
+### Confirmation line
+A confirmation (`app/_messages.html`, `.confirm`) follows an action on the phone. It is one quiet line at 14px in Ink Soft with `role="status"`, 12px above the next element. It names the result, for example "Added to your weigh-ins: 75.6 kg on 28 Nov 2026, 07:41."
+- **Undo:** A text button at weight 650 in Ink, 44px tall, with a 1px underline at a 3px offset, 14px after the text.
+- **Undo applies to:** "Snooze 1 week" and "Turn off warnings" (Undo turns the scale warnings back on), Not my weigh-in, "Yes, it's mine" and "Mine", and "Not me".
+- **Live hold:** While a line with Undo shows, a live reload waits, for at most 60 s after the page loads.
+
+### Live updates (phone)
+Today and Weigh-ins reload when their data changes. The page carries a short token (`helvetic/live.py`) and polls `GET /app/live.json`.
+- **Polling:** Every 8 s for the first 10 minutes, then every 30 s. The page does not poll when it is hidden. When it shows again, it checks at once and starts the 10 minutes again.
+- **Reload:** The page reloads when the token changes and keeps the sheet scroll position.
+- **Wait:** The reload waits while a menu is open, while a field has focus, or while an Undo is less than 60 s old.
+- **New weigh-in:** When the newest weigh-in changed, the page gets `.is-fresh`. The today marker replays its landing (520ms, `cubic-bezier(0.16, 1, 0.3, 1)`, 200ms delay). The today halo pulses three times (1.2s ease-out, 400ms delay, fill mode `backwards`), so the halo returns to rest. The first Weigh-ins row fades from Pale Sky Band to transparent over 1.6s.
+- **No glow:** The header weight changes with no animation and no `text-shadow`.
+- **Reduced motion:** All of this motion is off under `prefers-reduced-motion: reduce`.
+
+### Scale settings (desktop)
+The scale edit page has a "Guest weigh-ins" fieldset with a hint and one switch: "Scale users can claim guest weigh-ins". When the switch is on, the users of the scale see its guest weigh-ins and get the guest prompt. The owner of the scale can always claim them.
+
 ### Edit weigh-in
 On the phone, the Add weigh-in screen has an editing mode: the title "Edit weigh-in", one "Save changes" button, and a Cancel action that returns to the detail. On desktop, `measurement_edit.html` uses the shared field partial (`_field.html`) for Date and time, Weight, Body fat, and Assigned to. The page heading has a line in Sky Soft: "A manual weigh-in from <date>". The actions are "Save changes" (primary) and Cancel. After a save, a notice names the saved reading.
 
@@ -655,7 +747,7 @@ On the phone, the Add weigh-in screen has an editing mode: the title "Edit weigh
 The empty state on Today and on Overview shows the empty-state illustration, then a Title heading ("Step on the scale"), Ink Soft text, and two links (My profile, My devices) at weight 600, 20px apart. The other desktop empty states have no illustration.
 
 ### Data tables (desktop)
-Headers use the 12px Label style in Ink Soft over a 1.5px ink rule. Cells are 15px with 11px by 14px padding and a 1px Hairline rule below. The first and last cells have no outer padding. Hover: the row gets a Pale Sky Band fill. Numbers align right and do not wrap. The weight cell is 16px at weight 600. Body fat uses Rain Blue Ink. Status tags use the 11px Label style in Ink Soft, or Ink when on. The Measurements table has a Source column (the source icon and the label in Ink Soft, no wrap) and an "Assigned to" column. Its last column (`.data .row-actions`) is right-aligned and holds the row actions: Edit (manual weigh-ins only) and Delete. Each action is a link at 14px weight 500 in Ink Soft, 32px tall, 14px apart. Hover and focus change it to Ink. Each link has `.sr-only` text that names the weigh-in, and the column header is `.sr-only` "Actions". Below 640px, `.hide-narrow` columns are hidden and side padding drops to 8px. A pager below the table holds the previous and next buttons and the page count.
+Headers use the 12px Label style in Ink Soft over a 1.5px ink rule. Cells are 15px with 11px by 14px padding and a 1px Hairline rule below. The first and last cells have no outer padding. Hover: the row gets a Pale Sky Band fill. Numbers align right and do not wrap. The weight cell is 16px at weight 600. Body fat uses Rain Blue Ink. Status tags use the 11px Label style in Ink Soft, or Ink when on. The Weigh-ins table has a Source column (the source icon and the label in Ink Soft, no wrap) and an "Assigned to" column. Its last column (`.data .row-actions`) is right-aligned and holds the row actions: Edit (manual weigh-ins only), then "Not mine" for a scale weigh-in or Delete for other weigh-ins. Each action is a link at 14px weight 500 in Ink Soft, 32px tall, 14px apart. Hover and focus change it to Ink. Each link has `.sr-only` text that names the weigh-in, and the column header is `.sr-only` "Actions". Below 640px, `.hide-narrow` columns are hidden and side padding drops to 8px. A pager below the table holds the previous and next buttons and the page count.
 
 ### Label/value lists and link rows (desktop)
 - **Label/value list (`.facts`):** A 1.5px ink rule on top, then rows with 11px vertical padding and a 1px Hairline rule below. The label is 14px in Ink Soft. The value is 16px at weight 600.
@@ -716,8 +808,16 @@ The steps are a numbered list. Each step has a 1px Hairline rule on top (1.5px i
 - **Do** put the caution first on a delete confirmation, and make the safe action ("Keep it") the primary button.
 - **Do** name the deleted or saved reading in the confirmation notice.
 - **Do** show the source of every weigh-in with its 14px source icon and its label: Scale, Manual, or Imported.
-- **Do** offer Edit only for manual weigh-ins, and offer Delete for every weigh-in.
+- **Do** offer Edit only for manual weigh-ins. Offer Delete for manual and imported weigh-ins, and "Not my weigh-in" for scale weigh-ins.
 - **Do** use "Assigned to" for the scale that a reading belongs to, and "Source" for how the reading was made.
+- **Do** use "weigh-in" as the user-facing noun. Use a non-breaking hyphen (U+2011) in "weigh‑in" where a line break would split the word.
+- **Do** show the guest prompt as a question on Pale Sky Band with a 1px Control Rule border, above the scale alerts on Today.
+- **Do** put guest weigh-ins within 3 kg of the trend first, with a filled "Mine". Give far rows the outline "Mine" and a weight in Ink Soft.
+- **Do** put the caution first on a Not-my-weigh-in confirmation, and make "Keep it" the primary button and "Move to Guest" the outline button.
+- **Do** give a reversible action a one-line confirmation in Ink Soft with an Undo text button.
+- **Do** poll for live updates only while the page is visible, and hold a reload while a menu is open, a field has focus, or an Undo is less than 60 s old.
+- **Do** mark a new weigh-in from a live update with the today-pin landing, three halo pulses with fill mode `backwards`, and a band fade on the first Weigh-ins row.
+- **Do** keep the Weigh-ins row actions in view below 640px: show the source legend, icon-only sources, short headers, and a stacked date without the year.
 - **Do** give a phone screen pushed from a list a back link (`.sky-back`) with the list name.
 - **Do** use the Warn tokens only for a scale that needs attention: a battery at 20 % or less, or no contact for 7 days or more.
 - **Do** put a non-breaking space before every "%".
@@ -729,7 +829,7 @@ The steps are a numbered list. Each step has a 1px Hairline rule on top (1.5px i
 - **Do** separate flat surfaces with 1px hairlines.
 - **Do** give every gradient custom property and every token on the ground a value in the `prefers-color-scheme: dark` block of both stylesheets.
 - **Do** draw icons as inline SVG lines with a `currentColor` stroke.
-- **Do** respect `prefers-reduced-motion` for the chart animation, the today halo, the page transitions, and the waiting dot.
+- **Do** respect `prefers-reduced-motion` for the chart animation, the today halo, the page transitions, the waiting dot, and the live-update marks.
 - **Do** add the safe-area insets to the phone header top padding and the tab bar bottom padding.
 - **Do** keep chart text near 12px on screen on desktop with container queries.
 - **Do** keep the prompt with every generated image in `art/`.
@@ -741,6 +841,8 @@ The steps are a numbered list. Each step has a 1px Hairline rule on top (1.5px i
 - **Don't** stack content in cards on a grey ground.
 - **Don't** use red to mean a bad result. Red belongs to the trend.
 - **Don't** use red or Error for a scale warning. A scale warning uses amber.
+- **Don't** use amber for a question to the user, such as the guest prompt.
+- **Don't** add a `text-shadow` or a glow to the weight after a live update.
 - **Don't** add an accent hue outside the palette. The palette is navy, blue, warm glow, red, and rain blue on neutral grounds, with amber for scale warnings only.
 - **Don't** put the wordmark in a header. The wordmark appears only on the sign-in pages.
 - **Don't** load fonts, stylesheets, or scripts from a CDN. Both surfaces must run offline on the LAN with no build step.

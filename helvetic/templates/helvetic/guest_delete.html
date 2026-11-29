@@ -1,0 +1,23 @@
+{% extends "helvetic/base.html" %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Delete guest weigh-ins · optim{% endblock %}
+{% block heading %}Delete guest weigh-ins{% endblock %}
+
+{% block content %}
+<form method="post" class="form" action="{% url 'guest_measurements' %}">
+  {% csrf_token %}
+  {% if selected %}
+  <p class="notice">Delete {{ selected|length }} guest weigh-in{{ selected|length|pluralize }}? You cannot undo this.</p>
+  <dl class="facts">
+    {% for m in selected %}
+    <div><dt>{{ m.when|date:"D j M Y, H:i" }} · {{ m.scale.ssid|default:m.scale.hw_address }}</dt><dd>{{ m.weight_kg|floatformat:1 }}&nbsp;kg</dd></div>
+    <input type="hidden" name="measurement" value="{{ m.pk }}">
+    {% endfor %}
+  </dl>
+  <p class="actions"><a class="btn is-primary" href="{% url 'guest_measurements' %}">Keep them</a><button type="submit" class="btn" name="action" value="delete-confirmed">Delete {{ selected|length }} weigh-in{{ selected|length|pluralize }}</button></p>
+  {% else %}
+  <p class="quiet">No guest weigh-ins are selected.</p>
+  <p class="actions"><a class="btn" href="{% url 'guest_measurements' %}">Back</a></p>
+  {% endif %}
+</form>
+{% endblock %}

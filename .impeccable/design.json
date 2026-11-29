@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T23:19:27+00:00",
+  "generatedAt": "2026-11-29T01:02:49+00:00",
   "title": "Design System: optim",
   "extensions": {
     "colorMeta": {
@@ -841,6 +841,16 @@
         "name": "today-halo",
         "value": "2.4s ease-in-out, 1s delay, 2 iterations",
         "purpose": "The halo behind the today marker pulses twice (scale 0.85 to 1.25, opacity 0.22 to 0.06), then rests. Off under reduced motion."
+      },
+      {
+        "name": "live-fresh",
+        "value": "land 520ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both; halo-fresh 1.2s ease-out 400ms 3 backwards; fresh-row 1.6s ease-out both",
+        "purpose": "After a live reload with a new newest weigh-in (body.is-fresh): the today marker replays its landing, the today halo pulses three times (scale 0.6 to 2.2, opacity 0.4 to 0) and returns to rest, and the first Weigh-ins row fades from Pale Sky Band to transparent. No text-shadow on the weight. Off under reduced motion."
+      },
+      {
+        "name": "live-poll",
+        "value": "8 s for 10 min, then 30 s; reload hold 60 s after load while an Undo shows",
+        "purpose": "Live token polling on Today and Weigh-ins (GET /app/live.json). Visible pages only. Not an animation."
       }
     ],
     "breakpoints": [
@@ -1000,7 +1010,7 @@
       "kind": "nav",
       "refersTo": "top-bar",
       "description": "52px navy bar with Sky Soft links, the current link in Sky Text with a 3px bottom rule, and an outline Sign out button.",
-      "html": "<nav class=\"ds-top\"><ul><li><a href=\"#\" aria-current=\"page\">Overview</a></li><li><a href=\"#\">Measurements</a></li><li><a href=\"#\">My devices</a></li></ul><span class=\"ds-who\">anna</span><button type=\"button\" class=\"ds-out\">Sign out</button></nav>",
+      "html": "<nav class=\"ds-top\"><ul><li><a href=\"#\" aria-current=\"page\">Overview</a></li><li><a href=\"#\">Weigh-ins</a></li><li><a href=\"#\">My devices</a></li></ul><span class=\"ds-who\">anna</span><button type=\"button\" class=\"ds-out\">Sign out</button></nav>",
       "css": ".ds-top{display:flex;align-items:stretch;gap:24px;min-height:52px;padding:0 32px;background:radial-gradient(55% 170% at 100% 130%, rgba(240,138,93,.7) 0%, rgba(216,59,45,.28) 34%, transparent 64%), linear-gradient(172deg, #0B1830 0%, #13243A 36%, #284E8C 100%);border-bottom:1px solid rgba(185,200,219,.24);font-family:var(--font,system-ui,sans-serif)}.ds-top ul{display:flex;flex:1;gap:4px;margin:0;padding:0;list-style:none}.ds-top li{display:flex}.ds-top a{position:relative;display:flex;align-items:center;padding:0 10px;font-size:15px;font-weight:500;color:#B9C8DB;text-decoration:none;white-space:nowrap}.ds-top a:hover{color:#FFFFFF}.ds-top a[aria-current=page]{color:#FFFFFF;font-weight:650}.ds-top a[aria-current=page]::after{content:\"\";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;background:#FFFFFF;border-radius:3px 3px 0 0}.ds-top a:focus-visible,.ds-out:focus-visible{outline:2px solid #9CC3F5;outline-offset:-4px}.ds-who{align-self:center;padding-left:12px;font-size:14px;color:#B9C8DB;border-left:1px solid rgba(185,200,219,.24)}.ds-out{align-self:center;min-height:32px;padding:0 12px;font:inherit;font-size:14px;font-weight:600;color:#FFFFFF;background:transparent;border:1px solid #6B84A6;border-radius:10px;cursor:pointer}.ds-out:hover{border-color:#B9C8DB}"
     },
     {
@@ -1087,7 +1097,7 @@
       "name": "Data Table",
       "kind": "custom",
       "refersTo": "data-header",
-      "description": "Desktop table: 12px uppercase headers over a 1.5px ink rule, hairline rows, a band on hover, numbers right-aligned. The Measurements table adds a Source column and right-aligned Edit and Delete row actions in Ink Soft.",
+      "description": "Desktop table: 12px uppercase headers over a 1.5px ink rule, hairline rows, a band on hover, numbers right-aligned. The Weigh-ins table adds a Source column and right-aligned Edit and Delete row actions in Ink Soft.",
       "html": "<table class=\"ds-data\"><thead><tr><th>Date</th><th class=\"num\">Weight (kg)</th><th class=\"num\">Body fat (%)</th><th>Source</th><th><span class=\"sr\">Actions</span></th></tr></thead><tbody><tr><td><b>Sat 28 Nov</b> <span>07:35</span></td><td class=\"num kg\">75.6</td><td class=\"num fat\">24.1</td><td class=\"soft\"><svg class=\"ds-src\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><rect x=\"1\" y=\"3\" width=\"12\" height=\"8.5\" rx=\"2\"/><path d=\"M4.2 7.6a2.8 2.8 0 0 1 5.6 0\"/><path d=\"M7 7.6l1.4-1.7\"/><path d=\"M3.5 11.5v1.2M10.5 11.5v1.2\"/></svg> Scale</td><td class=\"acts\"><a href=\"#\">Delete</a></td></tr><tr><td><b>Fri 27 Nov</b> <span>07:46</span></td><td class=\"num kg\">75.7</td><td class=\"num fat\">24.1</td><td class=\"soft\"><svg class=\"ds-src\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M2 12l.6-2.8L9.4 2.4a1.3 1.3 0 0 1 1.9 0l.3.3a1.3 1.3 0 0 1 0 1.9L4.8 11.4z\"/><path d=\"M8.4 3.4l2.2 2.2\"/></svg> Manual</td><td class=\"acts\"><a href=\"#\">Edit</a><a href=\"#\">Delete</a></td></tr></tbody></table>",
       "css": ".ds-data{width:100%;max-width:720px;border-collapse:collapse;font-size:15px;font-family:var(--font,system-ui,sans-serif);font-variant-numeric:tabular-nums;color:var(--ink,#13243A)}.ds-data th,.ds-data td{padding:11px 14px;text-align:left;vertical-align:baseline;border-bottom:1px solid var(--rule,#E3E9F0)}.ds-data th:first-child,.ds-data td:first-child{padding-left:0}.ds-data th:last-child,.ds-data td:last-child{padding-right:0}.ds-data thead th{padding-top:0;padding-bottom:8px;font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft,#52627A);white-space:nowrap;border-bottom:1.5px solid var(--ink,#13243A)}.ds-data tbody tr:hover{background:var(--band,#EAF2F9)}.ds-data .num{text-align:right;white-space:nowrap}.ds-data .kg{font-size:16px;font-weight:600}.ds-data .fat{color:var(--fat-ink,#2F6FC4)}.ds-data td b{font-weight:500}.ds-data td span{margin-left:8px;color:var(--ink-soft,#52627A)}.ds-data .soft{color:var(--ink-soft,#52627A);white-space:nowrap}.ds-data .acts{white-space:nowrap;text-align:right}.ds-data .acts a{display:inline-flex;align-items:center;min-height:32px;margin-left:14px;font-size:14px;font-weight:500;color:var(--ink-soft,#52627A)}.ds-data .acts a:hover,.ds-data .acts a:focus-visible{color:var(--ink,#13243A)}.ds-data .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ds-src{display:inline-block;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}"
     },
@@ -1170,11 +1180,51 @@
       "description": "The Scales section on the phone Profile tab: a Label heading, a 1.5px ink rule, and 56px rows with the battery glyph and level on the right. Each row shows its warning state with a text button to change it.",
       "html": "<section class=\"ds-scales\"><h2>Scales</h2><ul class=\"ds-scale-list\"><li><div class=\"ds-scale-main\"><span class=\"ds-scale-name\">Bathroom</span><span class=\"ds-scale-note\">Last upload 28 Nov, 07:12</span><form class=\"ds-scale-alert-form\"><button type=\"button\" class=\"ds-text-btn\">Turn off warnings</button></form></div><span class=\"ds-scale-battery\"><svg class=\"ds-battery\" width=\"22\" height=\"12\" viewBox=\"0 0 22 12\" aria-hidden=\"true\"><rect class=\"ds-battery-case\" x=\"0.75\" y=\"0.75\" width=\"18\" height=\"10.5\" rx=\"2.5\"/><rect class=\"ds-battery-cap\" x=\"19.5\" y=\"3.75\" width=\"2\" height=\"4.5\" rx=\"1\"/><rect class=\"ds-battery-fill\" x=\"2.5\" y=\"2.5\" width=\"11.5\" height=\"7\" rx=\"1.2\"/></svg>72&nbsp;%</span></li><li class=\"is-low\"><div class=\"ds-scale-main\"><span class=\"ds-scale-name\">Hallway</span><span class=\"ds-scale-note\">Last upload 27 Nov, 21:40</span><span class=\"ds-scale-warn\">Battery at 15&nbsp;%. Replace the batteries soon.</span><form class=\"ds-scale-alert-form\"><span class=\"ds-scale-alert-state\">Snoozed until 5 Dec</span><button type=\"button\" class=\"ds-text-btn\">Turn on now</button></form></div><span class=\"ds-scale-battery\"><svg class=\"ds-battery\" width=\"22\" height=\"12\" viewBox=\"0 0 22 12\" aria-hidden=\"true\"><rect class=\"ds-battery-case\" x=\"0.75\" y=\"0.75\" width=\"18\" height=\"10.5\" rx=\"2.5\"/><rect class=\"ds-battery-cap\" x=\"19.5\" y=\"3.75\" width=\"2\" height=\"4.5\" rx=\"1\"/><rect class=\"ds-battery-fill\" x=\"2.5\" y=\"2.5\" width=\"2.4\" height=\"7\" rx=\"1.2\"/></svg>15&nbsp;%</span></li><li><div class=\"ds-scale-main\"><span class=\"ds-scale-name\">Cabin</span><span class=\"ds-scale-note\">Last upload 12 Nov, 08:03</span><span class=\"ds-scale-warn\">No upload for 16 days. The batteries may be empty, or the scale may be off the Wi&#8209;Fi.</span><form class=\"ds-scale-alert-form\"><span class=\"ds-scale-alert-state\">Warnings off</span><button type=\"button\" class=\"ds-text-btn\">Turn on warnings</button></form></div><span class=\"ds-scale-battery\"><svg class=\"ds-battery is-stale\" width=\"22\" height=\"12\" viewBox=\"0 0 22 12\" aria-hidden=\"true\"><rect class=\"ds-battery-case\" x=\"0.75\" y=\"0.75\" width=\"18\" height=\"10.5\" rx=\"2.5\"/><rect class=\"ds-battery-cap\" x=\"19.5\" y=\"3.75\" width=\"2\" height=\"4.5\" rx=\"1\"/></svg><span class=\"ds-scale-stale\">40&nbsp;%<small>on 12 Nov</small></span></span></li></ul></section>",
       "css": ".ds-scales{max-width:400px;font-family:var(--font,system-ui,sans-serif);color:var(--ink,#13243A)}.ds-scales h2{margin:0 0 10px;font-size:13px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft,#52627A)}.ds-scale-list{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink,#13243A)}.ds-scale-list li{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:12px 0;border-bottom:1px solid var(--rule,#E3E9F0)}.ds-scale-main{display:grid;gap:2px;min-width:0}.ds-scale-name{font-size:17px;font-weight:600}.ds-scale-note{font-size:14px;color:var(--ink-soft,#52627A)}.ds-scale-warn{margin-top:4px;font-size:14px;font-weight:600;color:var(--warn,#8F5400)}.ds-scale-battery{flex:none;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink,#13243A)}.ds-scale-list li.is-low .ds-scale-battery{color:var(--warn,#8F5400)}.ds-scale-stale{display:grid;justify-items:end;font-weight:500;line-height:1.2;color:var(--ink-soft,#52627A)}.ds-scale-stale small{font-size:12px}.ds-battery{flex:none;display:block}.ds-battery-case{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.7}.ds-battery-cap{fill:currentColor;opacity:.7}.ds-battery-fill{fill:currentColor}.ds-battery.is-stale .ds-battery-case{stroke-dasharray:2.5 2}.ds-scale-alert-form{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:2px 0 0}.ds-scale-alert-state{font-size:13px;font-weight:600;color:var(--ink-soft,#52627A)}.ds-text-btn{min-height:36px;padding:0;font:inherit;font-size:13px;font-weight:650;color:var(--warn,#8F5400);background:none;border:0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}.ds-text-btn:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px;border-radius:4px}.ds-scale-alert-form .ds-text-btn{color:var(--ink-soft,#52627A);font-weight:600}.ds-battery{margin-top:3px}.ds-alert span{flex:1;color:var(--ink,#13243A)}.ds-alert-chevron{flex:none;align-self:center;fill:none;stroke:var(--warn,#8F5400);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ds-battery{flex:none;display:block}.ds-battery-case{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.7}.ds-battery-cap{fill:currentColor;opacity:.7}.ds-battery-fill{fill:currentColor}.ds-battery.is-stale .ds-battery-case{stroke-dasharray:2.5 2}"
+    },
+    {
+      "name": "Guest Prompt",
+      "kind": "card",
+      "refersTo": "guest-prompt",
+      "description": "A question on Today, above the scale alerts, for a recent guest weigh-in near the trend of the user. Pale Sky Band with a 1px Control Rule border, never amber. Yes, it's mine is the gradient button; Not me is a text button.",
+      "html": "<div class=\"ds-prompt\"><p class=\"q\">Was this your weigh-in?</p><p class=\"r\"><b>75.6&nbsp;kg</b> on the Bathroom scale at 07:41. That is 0.4&nbsp;kg from your trend.</p><form class=\"acts\"><button type=\"button\" class=\"ds-yes\">Yes, it's mine</button><button type=\"button\" class=\"ds-no\">Not me</button></form></div>",
+      "css": ".ds-prompt{font-family:var(--font,system-ui,sans-serif);max-width:400px;padding:12px 14px 6px;color:var(--ink,#13243A);background:var(--band,#EAF2F9);border:1px solid var(--seg-rule,#CBD6E3);border-radius:10px;font-variant-numeric:tabular-nums}.ds-prompt p{margin:0}.ds-prompt .q{font-size:15px;font-weight:650}.ds-prompt .r{margin-top:2px;font-size:14px;color:var(--ink-soft,#52627A)}.ds-prompt .r b{color:var(--ink,#13243A);font-weight:650}.ds-prompt .acts{display:flex;align-items:center;gap:0 18px;margin:6px 0 0}.ds-yes{min-height:44px;padding:0 16px;font:inherit;font-size:15px;font-weight:650;color:#fff;background:linear-gradient(135deg,#13243A,#2B4F86);border:0;border-radius:10px;cursor:pointer}.ds-yes:active{opacity:.85}.ds-out{min-height:44px;padding:0 16px;font:inherit;font-size:15px;font-weight:650;color:var(--ink,#13243A);background:transparent;border:1px solid var(--input-rule,#7D8FA8);border-radius:10px;cursor:pointer}.ds-out:active{background:var(--band,#EAF2F9)}.ds-no{min-height:44px;padding:0;font:inherit;font-size:15px;font-weight:600;color:var(--ink-soft,#52627A);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ds-yes:focus-visible,.ds-out:focus-visible,.ds-no:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}"
+    },
+    {
+      "name": "Guest List",
+      "kind": "custom",
+      "refersTo": "guest-row",
+      "description": "The Guest weigh-ins screen list and the Weigh-ins link row. Rows within 3 kg of the trend come first with a filled Mine. Far rows (is-far) get the outline Mine and a weight in Ink Soft.",
+      "html": "<div class=\"ds-guests\"><a class=\"ds-guest-link\" href=\"#\"><span>2 guest weigh-ins you can claim</span><svg width=\"7\" height=\"12\" viewBox=\"0 0 7 12\" aria-hidden=\"true\"><path d=\"M1 1l5 5-5 5\"/></svg></a><ul class=\"ds-guest-list\"><li><div class=\"main\"><span class=\"kg\">75.6&nbsp;kg</span><span class=\"note\">Sat 28 Nov, 07:41 · Bathroom · 0.4&nbsp;kg from your trend</span></div><form class=\"acts\"><button type=\"button\" class=\"ds-yes\">Mine</button><button type=\"button\" class=\"ds-no\">Not me</button></form></li><li class=\"is-far\"><div class=\"main\"><span class=\"kg\">58.2&nbsp;kg</span><span class=\"note\">Fri 27 Nov, 21:10 · Bathroom · 17.0&nbsp;kg from your trend</span></div><form class=\"acts\"><button type=\"button\" class=\"ds-out\">Mine</button><button type=\"button\" class=\"ds-no\">Not me</button></form></li></ul></div>",
+      "css": ".ds-guests{font-family:var(--font,system-ui,sans-serif);max-width:400px;color:var(--ink,#13243A);font-variant-numeric:tabular-nums}.ds-guest-link{display:flex;align-items:center;justify-content:space-between;min-height:46px;margin-bottom:14px;padding:0 14px;font-size:15px;font-weight:600;color:var(--ink,#13243A);text-decoration:none;background:var(--band,#EAF2F9);border-radius:10px}.ds-guest-link svg{fill:none;stroke:var(--ink-soft,#52627A);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.ds-guest-link:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}.ds-guest-list{list-style:none;margin:14px 0 0;padding:0;border-top:1.5px solid var(--ink,#13243A)}.ds-guest-list li{padding:12px 0 4px;border-bottom:1px solid var(--rule,#E3E9F0)}.ds-guest-list .main{display:grid;gap:2px}.ds-guest-list .kg{font-size:17px;font-weight:600}.ds-guest-list .note{font-size:14px;color:var(--ink-soft,#52627A)}.ds-guest-list li.is-far .kg{color:var(--ink-soft,#52627A)}.ds-guest-list .acts{display:flex;align-items:center;gap:0 18px;margin:6px 0 0}.ds-yes{min-height:44px;padding:0 16px;font:inherit;font-size:15px;font-weight:650;color:#fff;background:linear-gradient(135deg,#13243A,#2B4F86);border:0;border-radius:10px;cursor:pointer}.ds-yes:active{opacity:.85}.ds-out{min-height:44px;padding:0 16px;font:inherit;font-size:15px;font-weight:650;color:var(--ink,#13243A);background:transparent;border:1px solid var(--input-rule,#7D8FA8);border-radius:10px;cursor:pointer}.ds-out:active{background:var(--band,#EAF2F9)}.ds-no{min-height:44px;padding:0;font:inherit;font-size:15px;font-weight:600;color:var(--ink-soft,#52627A);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ds-yes:focus-visible,.ds-out:focus-visible,.ds-no:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}"
+    },
+    {
+      "name": "Disown Confirm",
+      "kind": "custom",
+      "refersTo": "button-primary",
+      "description": "Not-my-weigh-in confirmation for a scale weigh-in: the question first, the weight and the scale, a hint, Keep it as primary and Move to Guest as the neutral outline button.",
+      "html": "<div class=\"ds-del\"><p class=\"q\">Move this weigh-in to Guest?</p><p class=\"kg\"><span>75.7</span> kg</p><p class=\"quiet\">Fri 27 Nov 2026, 07:46 · Bathroom scale</p><p class=\"hint\">It leaves your weigh-ins and your trend. The person it belongs to can then claim it.</p><a class=\"primary\" href=\"#\">Keep it</a><button type=\"button\" class=\"outline\">Move to Guest</button></div>",
+      "css": ".ds-del{font-family:var(--font,system-ui,sans-serif);display:grid;gap:14px;max-width:360px;color:var(--ink,#13243A);font-variant-numeric:tabular-nums}.ds-del p{margin:0}.ds-del .q{font-size:17px;font-weight:600}.ds-del .kg{font-size:19px;color:var(--ink-soft,#52627A)}.ds-del .kg span{font-size:48px;font-weight:600;letter-spacing:-.04em;color:var(--ink,#13243A)}.ds-del .quiet{font-size:15px;color:var(--ink-soft,#52627A)}.ds-del .hint{font-size:14px;color:var(--ink-soft,#52627A)}.ds-del .primary,.ds-del .outline{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;font-family:var(--font,system-ui,sans-serif);font-size:17px;font-weight:650;text-decoration:none;cursor:pointer}.ds-del .primary{background:linear-gradient(135deg,#13243A,#2B4F86);color:#fff;margin-top:8px}.ds-del .primary:active{opacity:.85}.ds-del .outline{background:transparent;color:var(--ink,#13243A);border:1px solid var(--input-rule,#7D8FA8)}.ds-del .outline:active{background:var(--band,#EAF2F9)}.ds-del .primary:focus-visible,.ds-del .outline:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px}"
+    },
+    {
+      "name": "Undo Confirmation",
+      "kind": "custom",
+      "refersTo": "confirm-line",
+      "description": "One quiet Ink Soft line after a reversible action, with an Undo text button. While it shows, a live reload waits for at most 60 s.",
+      "html": "<div class=\"ds-confirm\" role=\"status\"><span>Moved to Guest: 75.7&nbsp;kg on 27 Nov 2026, 07:46.</span><form><button type=\"button\">Undo</button></form></div>",
+      "css": ".ds-confirm{font-family:var(--font,system-ui,sans-serif);display:flex;align-items:center;flex-wrap:wrap;gap:0 14px;max-width:400px;font-size:14px;color:var(--ink-soft,#52627A);font-variant-numeric:tabular-nums}.ds-confirm form{margin:0}.ds-confirm button{min-height:44px;padding:0;font:inherit;font-weight:650;color:var(--ink,#13243A);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ds-confirm button:focus-visible{outline:2px solid var(--focus,#3D7FD9);outline-offset:2px;border-radius:4px}"
+    },
+    {
+      "name": "Source Legend",
+      "kind": "custom",
+      "refersTo": "source-legend",
+      "description": "Desktop Weigh-ins below 640px: a key line above the table, so the Source column can show icons only.",
+      "html": "<p class=\"ds-legend\"><svg class=\"ds-src\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><rect x=\"1\" y=\"3\" width=\"12\" height=\"8.5\" rx=\"2\"/><path d=\"M4.2 7.6a2.8 2.8 0 0 1 5.6 0\"/><path d=\"M7 7.6l1.4-1.7\"/><path d=\"M3.5 11.5v1.2M10.5 11.5v1.2\"/></svg> Scale <svg class=\"ds-src\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M2 12l.6-2.8L9.4 2.4a1.3 1.3 0 0 1 1.9 0l.3.3a1.3 1.3 0 0 1 0 1.9L4.8 11.4z\"/><path d=\"M8.4 3.4l2.2 2.2\"/></svg> Manual <svg class=\"ds-src\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M7 1.5v7\"/><path d=\"M4.2 5.8L7 8.6l2.8-2.8\"/><path d=\"M1.8 9v2.3c0 .7.5 1.2 1.2 1.2h8c.7 0 1.2-.5 1.2-1.2V9\"/></svg> Imported</p>",
+      "css": ".ds-legend{font-family:var(--font,system-ui,sans-serif);display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0;font-size:13px;color:var(--ink-soft,#52627A)}.ds-legend .ds-src{margin-left:8px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.ds-legend .ds-src:first-child{margin-left:0}"
     }
   ],
   "narrative": {
     "northStar": "The Meteogram",
-    "overview": "The system shows weight as a weather forecast graphic. A sky field at the top holds the page name or the latest reading. Below it, a sheet holds the trend chart, the goals, and the data. The chart shows a smoothed trend curve through raw reading dots, with body-fat bars along its base. The curve runs from a warm orange to temperature red over a faint red area fill. Without a weight goal, today is at the right edge of the chart. With a weight goal, a forecast pane follows today.\n\nThe system has two surfaces in one world. The phone app at `/app/` is a fixed shell: a sky header at the top, a three-tab bar at the bottom, and a sheet between them that scrolls. Its screens are sign-in, Today, Weigh-ins, Add weigh-in, and Profile. The desktop pages are all other pages except the Django admin: Overview, Measurements, the graph, CSV import, guest weigh-ins, My devices, the scale registration pages, My profile, Users, and sign-in. They use a sky field that holds the top bar and the page heading, over a wide sheet. The phone app uses `helvetic/static/helvetic/app/app.css`. The desktop pages use `helvetic/static/helvetic/site/site.css`. Both files declare the same colour tokens. The product name on screen is `optim`, in lowercase.\n\nThe system is dense and has no shadows. The sky field is a pre-dawn sky: a navy-to-blue gradient, a warm glow at the lower right, and an isobar texture. The ground is white with a faint pale-sky tint at the top. The chart, the primary actions, and the goal rules use gradients. All other surfaces are flat fills separated by hairline rules. The system has no stacked cards on a grey ground. Figures use tabular numerals so that columns of readings align. Generated illustrations in the sky palette fill the sign-in pages and the empty states.",
+    "overview": "The system shows weight as a weather forecast graphic. A sky field at the top holds the page name or the latest reading. Below it, a sheet holds the trend chart, the goals, and the data. The chart shows a smoothed trend curve through raw reading dots, with body-fat bars along its base. The curve runs from a warm orange to temperature red over a faint red area fill. Without a weight goal, today is at the right edge of the chart. With a weight goal, a forecast pane follows today.\n\nThe system has two surfaces in one world. The phone app at `/app/` is a fixed shell: a sky header at the top, a three-tab bar at the bottom, and a sheet between them that scrolls. Its screens are sign-in, Today, Weigh-ins, Add weigh-in, and Profile. The desktop pages are all other pages except the Django admin: Overview, Weigh-ins, the graph, CSV import, guest weigh-ins, My devices, the scale registration pages, My profile, Users, and sign-in. They use a sky field that holds the top bar and the page heading, over a wide sheet. The phone app uses `helvetic/static/helvetic/app/app.css`. The desktop pages use `helvetic/static/helvetic/site/site.css`. Both files declare the same colour tokens. The product name on screen is `optim`, in lowercase.\n\nThe system is dense and has no shadows. The sky field is a pre-dawn sky: a navy-to-blue gradient, a warm glow at the lower right, and an isobar texture. The ground is white with a faint pale-sky tint at the top. The chart, the primary actions, and the goal rules use gradients. All other surfaces are flat fills separated by hairline rules. The system has no stacked cards on a grey ground. Figures use tabular numerals so that columns of readings align. Generated illustrations in the sky palette fill the sign-in pages and the empty states.",
     "keyCharacteristics": [
       "A pre-dawn sky field over a white ground with a faint tint, in light mode and dark mode.",
       "One trend curve per chart, warm to red, with today marked by a red dot and a halo.",
@@ -1192,7 +1242,7 @@
       },
       {
         "name": "The Amber Warns Rule",
-        "body": "Amber is the only warning hue. It marks a scale that needs attention: a low battery or a silent scale. Do not use amber for the trend, for validation, or for decoration. Do not use red or Error for a scale warning.",
+        "body": "Amber is the only warning hue. It marks a scale that needs attention: a low battery or a silent scale. Do not use amber for the trend, for validation, or for decoration. Do not use red or Error for a scale warning. A question to the user, such as the guest prompt, is not a warning: it uses Pale Sky Band.",
         "section": "colors"
       },
       {
@@ -1222,7 +1272,7 @@
       },
       {
         "name": "The Named Gradients Rule",
-        "body": "Gradients appear only in these places: the sky field, the ground tint, the trend stroke, the trend area fill, the body-fat bars, the phone primary button, the desktop primary button, the current range-menu item, the goal rule, the current-tab rule, and the phone notice. Every other surface is a flat fill. Do not add a gradient to a new surface without a new rule.",
+        "body": "Gradients appear only in these places: the sky field, the ground tint, the trend stroke, the trend area fill, the body-fat bars, the phone primary button (with \"Yes, it's mine\" and the filled \"Mine\"), the desktop primary button, the current range-menu item, the goal rule, the current-tab rule, and the phone notice. Every other surface is a flat fill. Do not add a gradient to a new surface without a new rule.",
         "section": "elevation"
       },
       {
@@ -1232,7 +1282,7 @@
       },
       {
         "name": "The One Term Rule",
-        "body": "Each concept has one term. \"Source\" is how a reading was made. \"Assigned to\" is the scale that a reading belongs to. The phone detail, the desktop table header, and both edit forms use these terms.",
+        "body": "Each concept has one term. \"Weigh-in\" is the user-facing noun for one measurement. Do not use \"reading\" or \"measurement\" in copy. \"Source\" is how a weigh-in was made. \"Assigned to\" is the scale that a weigh-in belongs to. The phone detail, the desktop table header, and both edit forms use these terms. The Not-my-weigh-in confirmation labels the device \"Scale\". The desktop section that lists them is also called Weigh-ins.",
         "section": "components"
       }
     ],
@@ -1248,8 +1298,16 @@
       "Do put the caution first on a delete confirmation, and make the safe action (\"Keep it\") the primary button.",
       "Do name the deleted or saved reading in the confirmation notice.",
       "Do show the source of every weigh-in with its 14px source icon and its label: Scale, Manual, or Imported.",
-      "Do offer Edit only for manual weigh-ins, and offer Delete for every weigh-in.",
+      "Do offer Edit only for manual weigh-ins. Offer Delete for manual and imported weigh-ins, and \"Not my weigh-in\" for scale weigh-ins.",
       "Do use \"Assigned to\" for the scale that a reading belongs to, and \"Source\" for how the reading was made.",
+      "Do use \"weigh-in\" as the user-facing noun. Use a non-breaking hyphen (U+2011) in \"weigh‑in\" where a line break would split the word.",
+      "Do show the guest prompt as a question on Pale Sky Band with a 1px Control Rule border, above the scale alerts on Today.",
+      "Do put guest weigh-ins within 3 kg of the trend first, with a filled \"Mine\". Give far rows the outline \"Mine\" and a weight in Ink Soft.",
+      "Do put the caution first on a Not-my-weigh-in confirmation, and make \"Keep it\" the primary button and \"Move to Guest\" the outline button.",
+      "Do give a reversible action a one-line confirmation in Ink Soft with an Undo text button.",
+      "Do poll for live updates only while the page is visible, and hold a reload while a menu is open, a field has focus, or an Undo is less than 60 s old.",
+      "Do mark a new weigh-in from a live update with the today-pin landing, three halo pulses with fill mode `backwards`, and a band fade on the first Weigh-ins row.",
+      "Do keep the Weigh-ins row actions in view below 640px: show the source legend, icon-only sources, short headers, and a stacked date without the year.",
       "Do give a phone screen pushed from a list a back link (`.sky-back`) with the list name.",
       "Do use the Warn tokens only for a scale that needs attention: a battery at 20 % or less, or no contact for 7 days or more.",
       "Do put a non-breaking space before every \"%\".",
@@ -1261,7 +1319,7 @@
       "Do separate flat surfaces with 1px hairlines.",
       "Do give every gradient custom property and every token on the ground a value in the `prefers-color-scheme: dark` block of both stylesheets.",
       "Do draw icons as inline SVG lines with a `currentColor` stroke.",
-      "Do respect `prefers-reduced-motion` for the chart animation, the today halo, the page transitions, and the waiting dot.",
+      "Do respect `prefers-reduced-motion` for the chart animation, the today halo, the page transitions, the waiting dot, and the live-update marks.",
       "Do add the safe-area insets to the phone header top padding and the tab bar bottom padding.",
       "Do keep chart text near 12px on screen on desktop with container queries.",
       "Do keep the prompt with every generated image in `art/`."
@@ -1273,6 +1331,8 @@
       "Don't stack content in cards on a grey ground.",
       "Don't use red to mean a bad result. Red belongs to the trend.",
       "Don't use red or Error for a scale warning. A scale warning uses amber.",
+      "Don't use amber for a question to the user, such as the guest prompt.",
+      "Don't add a `text-shadow` or a glow to the weight after a live update.",
       "Don't add an accent hue outside the palette. The palette is navy, blue, warm glow, red, and rain blue on neutral grounds, with amber for scale warnings only.",
       "Don't put the wordmark in a header. The wordmark appears only on the sign-in pages.",
       "Don't load fonts, stylesheets, or scripts from a CDN. Both surfaces must run offline on the LAN with no build step."

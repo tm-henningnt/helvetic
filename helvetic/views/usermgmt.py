@@ -80,9 +80,19 @@ class GuestMeasurementView(StaffRequiredMixin, View):
     if profile_id.isdigit():
       profile = UserProfile.objects.filter(pk=profile_id, user__is_active=True).select_related('user').first()
     if not ids:
-      return render(request, self.template_name, self._context('Select one or more measurements.'))
+      return render(request, self.template_name, self._context('Select one or more weigh-ins.'))
+    action = request.POST.get('action')
+    if action == 'delete':
+      # Show a confirm page that lists the selected weigh-ins.
+      selected = Measurement.objects.filter(pk__in=ids, user__isnull=True).select_related('scale').order_by('-when')
+      return render(request, 'helvetic/guest_delete.html', {'selected': selected})
+    if action == 'delete-confirmed':
+      count, _ = Measurement.objects.filter(pk__in=ids, user__isnull=True).delete()
+      noun = 'weigh-in' if count == 1 else 'weigh-ins'
+      messages.success(request, f'Deleted {count} guest {noun}.')
+      return redirect('guest_measurements')
     if profile is None:
       return render(request, self.template_name, self._context('Select a profile.'))
     count = Measurement.objects.filter(pk__in=ids, user__isnull=True).update(user=profile.user)
-    messages.success(request, f'Assigned {count} measurement(s) to {profile.user.get_username()}.')
+    messages.success(request, f'Assigned {count} weigh-in(s) to {profile.user.get_username()}.')
     return redirect('guest_measurements')

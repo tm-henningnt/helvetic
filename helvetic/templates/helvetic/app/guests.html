@@ -1,0 +1,40 @@
+{% extends "helvetic/app/base.html" %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Guest weigh-ins · optim{% endblock %}
+{% block body_class %}shell{% endblock %}
+
+{% block body %}
+<header class="sky sky-compact">
+  <div class="sky-inner">
+    <a class="sky-back" href="{% url 'app_history' %}"><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6"/></svg>Weigh-ins</a>
+    <h1>Guest weigh-ins</h1>
+    <span class="sky-back-spacer" aria-hidden="true"></span>
+  </div>
+</header>
+
+<main class="sheet">
+  {% include "helvetic/app/_messages.html" %}
+  <p class="hint">The scale could not match these weigh-ins to a person. Claim the ones that are yours. {% if has_trend %}Each row shows how far it is from your trend.{% endif %}</p>
+  {% if readings %}
+  <ul class="guest-list">
+    {% for m in readings %}
+    <li{% if not m.close %} class="is-far"{% endif %}>
+      <div class="guest-main">
+        <span class="guest-kg">{{ m.weight_kg|floatformat:1 }}&nbsp;kg</span>
+        <span class="guest-note">{{ m.when|date:"D j M, H:i" }} · {{ m.scale.ssid|default:m.scale.hw_address }}{% if m.distance is not None %} · {{ m.distance|floatformat:1 }}&nbsp;kg from your trend{% endif %}</span>
+      </div>
+      <form class="guest-actions" method="post" action="{% url 'guest_claim' m.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'app_guests' %}">
+        <button type="submit" name="action" value="claim" class="{% if m.close %}prompt-yes{% else %}prompt-out{% endif %}">Mine</button>
+        <button type="submit" name="action" value="dismiss" class="prompt-no">Not me</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="quiet">No guest weigh-ins to claim.</p>
+  {% endif %}
+</main>
+{% include "helvetic/app/_tabbar.html" with tab="history" %}
+{% endblock %}

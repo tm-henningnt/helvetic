@@ -63,7 +63,7 @@ class ScaleConfigForm(forms.ModelForm):
 
   class Meta:
     model = Scale
-    fields = ['unit', 'users']
+    fields = ['unit', 'users', 'members_can_claim']
     widgets = {'unit': forms.RadioSelect}
 
   def __init__(self, *args, owner=None, **kwargs):

@@ -31,7 +31,7 @@
   <figcaption>
     <p class="change">
       {% if change_text %}<b>{{ change_text }}</b> <span>trend, {{ change_since }}</span>
-      {% elif in_range_count %}<span>One reading in this range. The trend needs two.</span>
+      {% elif in_range_count %}<span>One weigh-in in this range. The trend needs two.</span>
       {% else %}<span>No weigh-ins in the {{ range_text }}.</span>{% endif %}
     </p>
     {% if chart.dots %}

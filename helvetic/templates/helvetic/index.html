@@ -49,8 +49,8 @@
           {% elif g.status == 'eta' %}Reached around <b>{{ g.eta|date:"j M Y" }}</b> at the current trend.{% if g.offset_text %} {{ g.offset_text }}.{% endif %}
           {% elif g.status == 'far' %}Not reached within 5 years at the current trend.
           {% elif g.status == 'never' %}Not reached at the current trend.{% if g.value_at_target_text %} On {{ g.target_date|date:"j M Y" }}: <b>{{ g.value_at_target_text }}</b>.{% endif %}
-          {% elif g.status == 'no_trend' %}No projection yet. It needs readings that span 7 days in the last 4 weeks.
-          {% else %}No readings for this metric yet.{% endif %}
+          {% elif g.status == 'no_trend' %}No projection yet. It needs weigh-ins that span 7 days in the last 4 weeks.
+          {% else %}No weigh-ins for this metric yet.{% endif %}
         </p>
         {% if g.months %}
         <table class="proj">
@@ -74,7 +74,7 @@
     <section class="empty">
       <img class="empty-art" src="{% static 'helvetic/art/empty.png' %}" alt="" width="220" height="220"><img class="empty-art empty-art-dark" src="{% static 'helvetic/art/empty-dark.png' %}" alt="" width="220" height="220">
       <h2>Step on the scale</h2>
-      <p>Your readings show here after the Aria uploads them. That takes about a minute.</p>
+      <p>Your weigh-ins show here after the Aria uploads them. That takes about a minute.</p>
       {% if not profile %}
       <p>First create your profile. The scale uses it to show your name and to calculate body fat.</p>
       <p class="actions"><a class="btn is-primary" href="{% url 'profile_edit' %}">Create profile</a></p>
@@ -82,10 +82,10 @@
       <p>No scale is registered to your account yet. Register the Aria, or ask the owner of the household scale to assign your profile to it.</p>
       <p class="actions"><a class="btn is-primary" href="{% url 'register_index' %}">Register an Aria</a><a class="btn" href="{% url 'measurement_import' %}">Import a CSV file</a></p>
       {% elif not assigned %}
-      <p>Your profile is not assigned to a scale yet. Helvetic stores a reading that it cannot match to an assigned profile as a guest weigh-in. Ask the owner of the scale to assign your profile to it.</p>
+      <p>Your profile is not assigned to a scale yet. optim stores a weigh-in that it cannot match to an assigned profile as a guest weigh-in. Ask the owner of the scale to assign your profile to it.</p>
       <p class="actions"><a class="btn" href="{% url 'scale_list' %}">My devices</a></p>
       {% else %}
-      <p>Your profile is assigned to a scale. Step on the scale and wait for the upload, or import older readings from a CSV file.</p>
+      <p>Your profile is assigned to a scale. Step on the scale and wait for the upload, or import older weigh-ins from a CSV file.</p>
       <p class="actions"><a class="btn" href="{% url 'measurement_import' %}">Import a CSV file</a></p>
       {% endif %}
     </section>
@@ -117,9 +117,9 @@
     <section class="section" aria-labelledby="jobs-heading">
       <h2 id="jobs-heading">Data</h2>
       <ul class="links">
-        <li><a href="{% url 'measurement_list' %}"><span class="link-name">All measurements</span><span class="link-note">Every reading with its trend</span>{% if total_count %}<span class="link-count">{{ total_count }}</span>{% endif %}</a></li>
+        <li><a href="{% url 'measurement_list' %}"><span class="link-name">All weigh-ins</span><span class="link-note">Every weigh-in with its trend</span>{% if total_count %}<span class="link-count">{{ total_count }}</span>{% endif %}</a></li>
         <li><a href="{% url 'measurement_import' %}"><span class="link-name">Import CSV</span><span class="link-note">Helvetic or Fitbit weight export</span></a></li>
-        <li><a href="{% url 'measurement_export' %}"><span class="link-name">Export CSV</span><span class="link-note">All your readings in one file</span></a></li>
+        <li><a href="{% url 'measurement_export' %}"><span class="link-name">Export CSV</span><span class="link-note">All your weigh-ins in one file</span></a></li>
         <li><a href="{% url 'register_index' %}"><span class="link-name">Register an Aria</span><span class="link-note">Connect a scale to this server</span></a></li>
       </ul>
     </section>
@@ -128,7 +128,7 @@
     <section class="section" aria-labelledby="household-heading">
       <h2 id="household-heading">Household</h2>
       <ul class="links">
-        <li><a href="{% url 'guest_measurements' %}"><span class="link-name">Guest weigh-ins</span><span class="link-note">{% if guest_count %}Readings to assign to a profile{% else %}Nothing to assign{% endif %}</span><span class="link-count{% if not guest_count %} is-zero{% endif %}">{{ guest_count }}</span></a></li>
+        <li><a href="{% url 'guest_measurements' %}"><span class="link-name">Guest weigh-ins</span><span class="link-note">{% if guest_count %}Weigh-ins to assign to a profile{% else %}Nothing to assign{% endif %}</span><span class="link-count{% if not guest_count %} is-zero{% endif %}">{{ guest_count }}</span></a></li>
         <li><a href="{% url 'user_list' %}"><span class="link-name">Users</span><span class="link-note">Accounts in this household</span><span class="link-count">{{ user_count }}</span></a></li>
       </ul>
     </section>

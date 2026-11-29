@@ -148,6 +148,36 @@ urlpatterns = [
   ),
 
   re_path(
+    r'^app/history/(?P<pk>\d+)/not-mine/$',
+    readings.AppReadingDisownView.as_view(),
+    name='app_reading_disown'
+  ),
+
+  re_path(
+    r'^measurements/(?P<pk>\d+)/not-mine/$',
+    readings.SiteReadingDisownView.as_view(),
+    name='measurement_disown'
+  ),
+
+  re_path(
+    r'^app/live\.json$',
+    app.AppLiveView.as_view(),
+    name='app_live'
+  ),
+
+  re_path(
+    r'^app/guests/$',
+    readings.AppGuestListView.as_view(),
+    name='app_guests'
+  ),
+
+  re_path(
+    r'^guests/(?P<pk>\d+)/claim/$',
+    readings.GuestClaimView.as_view(),
+    name='guest_claim'
+  ),
+
+  re_path(
     r'^measurements/(?P<pk>\d+)/edit/$',
     readings.SiteReadingEditView.as_view(),
     name='measurement_edit'

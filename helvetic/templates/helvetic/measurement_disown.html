@@ -1,0 +1,17 @@
+{% extends "helvetic/base.html" %}
+{# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
+{% block title %}Not my weigh-in · Weigh-ins · optim{% endblock %}
+{% block heading %}Not my weigh-in{% endblock %}
+
+{% block content %}
+<form method="post" class="form">
+  {% csrf_token %}
+  <p class="notice">Move this weigh-in to Guest? It leaves your weigh-ins and your trend. The person it belongs to can then claim it.</p>
+  <dl class="facts">
+    <div><dt>Date and time</dt><dd>{{ m.when|date:"l j F Y, H:i" }}</dd></div>
+    <div><dt>Weight</dt><dd>{{ m.weight_kg|floatformat:1 }}&nbsp;kg</dd></div>
+    <div><dt>Scale</dt><dd>{{ m.scale.ssid|default:m.scale.hw_address }}</dd></div>
+  </dl>
+  <p class="actions"><a class="btn is-primary" href="{{ cancel_url }}">Keep it</a><button type="submit" class="btn">Move to Guest</button></p>
+</form>
+{% endblock %}

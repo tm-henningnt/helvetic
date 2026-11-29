@@ -102,6 +102,18 @@ body.shell {
   overflow: hidden;
 }
 
+/* In an iPhone home-screen app with a translucent status bar, iOS sizes the
+   viewport as if the status bar were still there, so a shell pinned to the
+   viewport stops one status bar short of the screen bottom. Size the shell
+   from the screen instead. The script in base.html sets --app-h; the
+   fallback adds the status bar height. */
+@media (display-mode: standalone) {
+  body.shell {
+    bottom: auto;
+    height: var(--app-h, calc(100% + env(safe-area-inset-top)));
+  }
+}
+
 .shell .sky, .shell .tabbar { flex: none; }
 
 .shell .sheet {
@@ -1177,3 +1189,100 @@ html:has(.login-page) { background: var(--navy-ink); }
 }
 .sky-back svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sky-compact .sky-inner:has(.sky-back) h1 { font-size: 17px; text-align: center; }
+
+/* "Was this your weigh-in?" prompt and the guest list. The prompt is a
+   question, not a warning, so it uses the pale-sky band and not amber. */
+.prompt {
+  margin-bottom: 12px;
+  padding: 12px 14px 6px;
+  background: var(--band);
+  border: 1px solid var(--seg-rule);
+  border-radius: 10px;
+}
+.prompt-q { font-size: 15px; font-weight: 650; }
+.prompt-r { margin-top: 2px; font-size: 14px; color: var(--ink-soft); }
+.prompt-r b { color: var(--ink); font-weight: 650; }
+
+.prompt-actions, .guest-actions { display: flex; align-items: center; gap: 0 18px; margin: 6px 0 0; }
+
+.prompt-yes {
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  color: #FFFFFF;
+  background: var(--btn-grad);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.prompt-no {
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.guest-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  margin-bottom: 14px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--band);
+  border-radius: 10px;
+}
+
+.guest-list { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1.5px solid var(--ink); }
+.guest-list li { padding: 12px 0 4px; border-bottom: 1px solid var(--rule); }
+.guest-main { display: grid; gap: 2px; }
+.guest-kg { font-size: 17px; font-weight: 600; }
+.guest-note { font-size: 14px; color: var(--ink-soft); }
+
+/* After a live reload with a new reading, the today pin on the chart lands
+   and its halo pulses. The header weight changes plainly. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-fresh .meteogram .today {
+    animation: land 520ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+  }
+  .is-fresh .meteogram .today-halo {
+    animation: halo-fresh 1.2s ease-out 400ms 3 backwards;
+  }
+  .is-fresh .history ol:first-of-type > li:first-of-type > a { animation: fresh-row 1.6s ease-out both; }
+}
+
+@keyframes halo-fresh {
+  0% { transform: scale(0.6); opacity: 0.4; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+@keyframes fresh-row { from { background: var(--band); } to { background: transparent; } }
+
+/* A guest reading far from the user's trend gets a quiet outline button. */
+.prompt-out {
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--input-rule);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.guest-list li.is-far .guest-kg { color: var(--ink-soft); }

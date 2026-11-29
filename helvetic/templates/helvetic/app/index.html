@@ -24,6 +24,7 @@
 
 <main class="sheet">
   {% include "helvetic/app/_messages.html" %}
+  {% include "helvetic/app/_guest_prompt.html" %}
   {% for a in scale_alerts %}
     {% url 'app_settings' as alert_link %}{% include "helvetic/_scale_alert.html" with link=alert_link|add:'#scales' %}
   {% endfor %}
@@ -31,8 +32,8 @@
   <section class="empty">
     <img class="empty-art" src="{% static 'helvetic/art/empty.png' %}" alt="" width="220" height="220"><img class="empty-art empty-art-dark" src="{% static 'helvetic/art/empty-dark.png' %}" alt="" width="220" height="220">
     <h2>Step on the scale</h2>
-    <p>Your readings show here after the Aria uploads them. That takes about a minute.</p>
-    <p>No reading after that? Make sure that you have a profile and that your profile is assigned to the scale.</p>
+    <p>Your weigh-ins show here after the Aria uploads them. That takes about a minute.</p>
+    <p>No weigh-in after that? Make sure that you have a profile and that your profile is assigned to the scale.</p>
     <p class="empty-links"><a href="{% url 'profile' %}">My profile</a><a href="{% url 'scale_list' %}">My devices</a></p>
   </section>
   {% else %}
@@ -83,7 +84,7 @@
       <figcaption>
         <p class="change">
           {% if change_text %}<b>{{ change_text }}</b> <span>trend, {{ change_since }}</span>
-          {% elif in_range_count %}<span>One reading in this range. The trend needs two.</span>
+          {% elif in_range_count %}<span>One weigh-in in this range. The trend needs two.</span>
           {% else %}<span>No weigh-ins in the {{ range_text }}.</span>{% endif %}
         </p>
         {% if chart.dots %}
@@ -116,8 +117,8 @@
         {% elif g.status == 'eta' %}Reached around <b>{{ g.eta|date:"j M Y" }}</b>{% if g.offset_text %}. {{ g.offset_text }}.{% else %}.{% endif %}
         {% elif g.status == 'far' %}Not reached within 5 years at the current trend.
         {% elif g.status == 'never' %}Not reached at the current trend.{% if g.value_at_target_text %} On {{ g.target_date|date:"j M Y" }}: <b>{{ g.value_at_target_text }}</b>.{% endif %}
-        {% elif g.status == 'no_trend' %}No projection yet. It needs readings that span 7 days in the last 4 weeks.
-        {% else %}No readings for this metric yet.{% endif %}
+        {% elif g.status == 'no_trend' %}No projection yet. It needs weigh-ins that span 7 days in the last 4 weeks.
+        {% else %}No weigh-ins for this metric yet.{% endif %}
       </p>
       {% if g.months %}
       <table class="proj">

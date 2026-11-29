@@ -40,6 +40,12 @@ class Scale(models.Model):
 		blank=True
 	)
 
+	members_can_claim = models.BooleanField(
+		'Scale users can claim guest weigh-ins',
+		default=False,
+		help_text='Users assigned to this scale can see its guest weigh-ins and claim their own.'
+	)
+
 	auth_code = models.CharField(
 		'Authorisation code, in base16 encoding',
 		max_length=32,
@@ -179,6 +185,32 @@ class ScaleAlertSetting(models.Model):
 	class Meta:
 		constraints = [
 			models.UniqueConstraint(fields=['user', 'scale'], name='one_alert_setting_per_scale'),
+		]
+
+class GuestDismissal(models.Model):
+	"""
+	A user said that a guest weigh-in is not theirs. The app does not ask
+	that user about it again.
+	"""
+	NOT_ME = 'not_me'
+	SENT_BACK = 'sent_back'
+	KIND_CHOICES = (
+		(NOT_ME, 'Not me'),
+		(SENT_BACK, 'Sent back to Guest'),
+	)
+
+	user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='guest_dismissals')
+	measurement = models.ForeignKey('Measurement', on_delete=models.CASCADE, related_name='dismissals')
+	kind = models.CharField(
+		max_length=9,
+		choices=KIND_CHOICES,
+		default=NOT_ME,
+		help_text='"Not me" on a guest weigh-in, or "Not mine" on the user\'s own scale weigh-in.'
+	)
+
+	class Meta:
+		constraints = [
+			models.UniqueConstraint(fields=['user', 'measurement'], name='one_dismissal_per_reading'),
 		]
 
 class Goal(models.Model):

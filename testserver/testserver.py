@@ -1,15 +1,12 @@
-#!/usr/bin/env python
-from __future__ import print_function 
-from bottle import request, response, get, post, run, template
+#!/usr/bin/env python3
+
+from wsgiref.simple_server import WSGIRequestHandler, make_server
+from binascii import crc_hqx
 from time import time
 from datetime import datetime
 import struct
 from os import environ
 from sys import argv
-
-#from crc16 import crc16xmodem
-from crcmod.predefined import mkCrcFun
-crc16xmodem = mkCrcFun('xmodem')
 
 # user details
 GENDERS = {'f': 0, 'm': 2}
@@ -24,60 +21,21 @@ height = int(environ.get('HEL_HEIGHT', 1900)) # millimetres
 name = name[:20].upper().ljust(20)
 age = 1 if age < 1 else age
 
-log_buffer = []
-def log(f, *args):
-	global log_buffer
-	now = datetime.now().isoformat()
-	o = f % args
-	d = '%s: %s' % (now, o)
-	print(d)
-	log_buffer.append(d)
-	log_buffer = log_buffer[-10:]
-
 def get_config():
 	return 'name: %s\ntolerance: %d - %d grams\nage: %d years\ngender: 0x%02x\nheight: %d millimetres' % (
 		name, min_tolerance, max_tolerance, age, gender, height)
 
 
-@get('/scale/register')
-def register():
-	log('register query = %r', dict(request.query))
-	return ''
-
-@get('/scale/validate')
-def validate():
-	# Context: https://github.com/micolous/helvetic/issues/1
-	log('validate query = %r', dict(request.query))
-	return 'T'
-
-
-@post('/scale/upload')
-def upload():
-	log('headers = %r', dict(request.headers))
-	response.set_header('Content-Type', 'application/octet-stream;charset=UTF-8')
-
-	body = request.body.read()
-	# version 3 protocol
-	proto_ver, battery_pc, mac, authcode = struct.unpack('<LL6s16s', body[:30])
-	body = body[30:]
-	log('upload: %d / %d%% / %r / %r', proto_ver, battery_pc, mac, authcode)
-
-	fw_ver, unknown2, ts, measurement_count = struct.unpack('<LLLL', body[:16])
-	body = body[16:]
-	log('fw = %d / u33 = %d / ts = %d / count = %d', fw_ver, unknown2, ts, measurement_count)
-
-	for x in range(measurement_count):
-		if len(body) < 32:
-			log('oops, not enough bytes to decode measurement!')
-			break
-
-		id2, imp, weight, ts, uid, fat1, covar, fat2 = \
-			struct.unpack('<LLLLLLLL', body[:32])
-		log('id2 = %d / imp = %d / weight = %.3f / ts = %d', id2, imp, weight/1000., ts)
-		log('uid = %d / fat1 = %d / covar = %d / fat2 = %d', uid, fat1, covar, fat2)
-		body = body[32:]
-
-	log('checksum = %r', body)
+def upload(body):
+	if not 48 <= len(body) <= 48 + 17 * 32:
+		raise ValueError('Invalid upload size')
+	version, battery, _, _, firmware, _, _, count = struct.unpack_from('<LL6s16sLLLL', body)
+	checksum, = struct.unpack_from('<H', body, len(body) - 2)
+	if version != 3 or len(body) != 48 + count * 32 or crc_hqx(body[:-2], 0) != checksum:
+		raise ValueError('Invalid upload')
+	print('Upload: firmware %d, battery %d%%, %d readings' % (firmware, battery, count))
+	for _, _, weight, ts, uid, fat, _, _ in struct.iter_unpack('<8L', body[46:-2]):
+		print('user %d, %.3f kg, %.3f%%, timestamp %d' % (uid, weight / 1000, fat / 1000, ts))
 
 	d = struct.pack('<LBBBLL16x20sLLLBLLLLLLLLL',
 		int(time()), # timestamp
@@ -89,7 +47,7 @@ def upload():
 		
 		1, # userid = 1
 		#'ABC' + (' '*17), # Initials of user
-		name,
+		name.encode("ascii", errors="replace"),
 		
 		min_tolerance, # min tolerance (weight, g)
 		max_tolerance, # max tolerance (weight, g)
@@ -111,19 +69,42 @@ def upload():
 
 	return struct.pack('<100sHH',
 		d,
-		crc16xmodem(d), # checksum
+		crc_hqx(d, 0), # checksum
 		(0x19 + (1 * 0x4d)), # size of message
 	)
 
-@get('/')
-def index():
-	global log_buffer
-	response.set_header('Content-Type', 'text/plain')
-	return 'helvetic testserver.py server status\n\nConfig:\n%s\n\nLog:\n%s' % (
-		get_config(), '\n'.join(log_buffer))
+
+def application(environ, start_response):
+	method, path = environ['REQUEST_METHOD'], environ['PATH_INFO']
+	status, content_type = '200 OK', 'text/plain'
+	if method == 'GET' and path == '/scale/register':
+		body = b''
+	elif method == 'GET' and path == '/scale/validate':
+		body = b'T'
+	elif method == 'GET' and path == '/':
+		body = b'Helvetic diagnostic server is running. Readings are available in the local console.\n'
+	elif method == 'POST' and path == '/scale/upload':
+		try:
+			size = int(environ.get('CONTENT_LENGTH') or 0)
+			if not 48 <= size <= 48 + 17 * 32:
+				raise ValueError('Invalid upload size')
+			body = upload(environ['wsgi.input'].read(size))
+			content_type = 'application/octet-stream'
+		except ValueError:
+			status, body = '400 Bad Request', b'Invalid Aria upload'
+	else:
+		status, body = '404 Not Found', b''
+	start_response(status, [('Content-Type', content_type), ('Content-Length', str(len(body)))])
+	return [body]
 
 
-print('helvetic testserver.py')
-print(get_config())
-run(host=argv[1], port=int(argv[2]))
+class DiagnosticRequestHandler(WSGIRequestHandler):
+	def log_request(self, code='-', size='-'):
+		# Registration query strings contain pairing credentials.
+		self.log_message('%s %s %s', self.command, self.path.partition('?')[0], code)
 
+
+if __name__ == '__main__':
+	print(get_config())
+	with make_server(argv[1], int(argv[2]), application, handler_class=DiagnosticRequestHandler) as server:
+		server.serve_forever()

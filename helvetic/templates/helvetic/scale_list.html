@@ -3,7 +3,7 @@
 {% block title %}My devices · optim{% endblock %}
 {% block heading %}My devices{% endblock %}
 {% block sky_meta %}{% if object_list %}<p class="sky-meta">{{ object_list|length }} scale{{ object_list|length|pluralize }}</p>{% endif %}{% endblock %}
-{% block sky_actions %}<div class="sky-actions"><a class="sky-btn is-primary" href="{% url 'register_index' %}">Register an Aria</a></div>{% endblock %}
+{% block sky_actions %}{% if perms.helvetic.add_scale %}<div class="sky-actions"><a class="sky-btn is-primary" href="{% url 'register_index' %}">Register an Aria</a></div>{% endif %}{% endblock %}
 
 {% block content %}
 {% if object_list %}
@@ -14,7 +14,8 @@
         <th scope="col">Scale</th>
         <th scope="col" class="hide-narrow">MAC address</th>
         <th scope="col" class="hide-narrow">Users</th>
-        <th scope="col">Last upload</th>
+        <th scope="col">Last contact</th>
+        <th scope="col" class="hide-narrow">Latest scale reading</th>
         <th scope="col" class="num">Battery</th>
         <th scope="col" class="hide-narrow">Units</th>
         <th scope="col" class="hide-narrow num">Firmware</th>
@@ -28,6 +29,7 @@
         <td class="hide-narrow mono">{{ scale.hw_address }}</td>
         <td class="hide-narrow">{% for p in scale.users.all %}{{ p.display_name|default:p.user.get_username }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="soft">None</span>{% endfor %}</td>
         <td>{% if scale.last_upload %}{{ scale.last_upload|date:"j M Y, H:i" }}{% else %}<span class="soft">None yet</span>{% endif %}</td>
+        <td class="hide-narrow">{{ scale.last_reading|date:"j M Y, H:i"|default:"None yet" }}</td>
         <td class="num">{% if scale.battery_percent is not None %}{{ scale.battery_percent }}&nbsp;%{% else %}<span class="soft">–</span>{% endif %}</td>
         <td class="hide-narrow">{{ scale.get_unit_display }}</td>
         <td class="hide-narrow num">{% if scale.fw_version %}{{ scale.fw_version }}{% else %}<span class="soft">–</span>{% endif %}</td>
@@ -41,9 +43,9 @@
 {% else %}
 <section class="empty">
   <h2>No scales yet</h2>
-  <p>Register your Aria to connect it to this server. The registration takes about five minutes and needs a computer with a terminal.</p>
+  {% if perms.helvetic.add_scale %}<p>Register your Aria to connect it to this server. The registration takes about five minutes and needs a computer with a terminal.</p>{% endif %}
   <p>Someone else in the household owns the scale? Ask the owner to assign your profile to it.</p>
-  <p class="actions"><a class="btn is-primary" href="{% url 'register_index' %}">Register an Aria</a></p>
+  {% if perms.helvetic.add_scale %}<p class="actions"><a class="btn is-primary" href="{% url 'register_index' %}">Register an Aria</a></p>{% endif %}
 </section>
 {% endif %}
 {% endblock %}

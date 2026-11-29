@@ -13,6 +13,11 @@
 
   <fieldset class="fieldset">
     <legend>Device</legend>
+    <dl class="facts">
+      <div><dt>Registration</dt><dd>{{ object.registered_at|date:"j M Y, H:i"|default:"Date unavailable" }}</dd></div>
+      <div><dt>Last device contact</dt><dd>{{ object.last_seen|date:"j M Y, H:i"|default:"No recorded contact" }}</dd></div>
+      <div><dt>Last reading received</dt><dd>{{ object.last_reading_received_at|date:"j M Y, H:i"|default:"Receipt time unavailable" }}</dd></div>
+    </dl>
     {% include "helvetic/_field.html" with field=form.name %}
     {% if object.ssid %}<p class="hint form-gap">Wi-Fi network: {{ object.ssid }}</p>{% endif %}
   </fieldset>
@@ -31,6 +36,18 @@
   <fieldset class="fieldset">
     <legend>{{ form.users.label }}</legend>
     <p class="hint form-gap">Choose who uses this scale. A user needs to fill in their height and date of birth before their profile syncs to the scale.</p>
+    <p>{{ members|length }} of {{ profile_limit }} slots assigned.</p>
+    {% if members|length > profile_limit %}<p class="notice is-error">This scale has more assignments than slots. Choose up to {{ profile_limit }} profiles and save.</p>{% endif %}
+    {% if members %}
+    <dl class="facts">
+      {% for p in members %}
+      <div><dt>{{ p.user.get_username }} · {{ p.short_name }}</dt><dd>
+        {% if not p.user.is_active %}Inactive{% elif not p.ready_for_scale %}Missing {% if not p.height %}height{% if not p.birth_date %} and {% endif %}{% endif %}{% if not p.birth_date %}date of birth{% endif %}{% elif p.has_slot %}Ready{% else %}Outside the eight device slots{% endif %}
+        {% if p.last_sent %} · Last sent {{ p.last_sent|date:"j M Y, H:i" }}{% else %} · No recorded sync{% endif %}
+      </dd></div>
+      {% endfor %}
+    </dl>
+    {% endif %}
     {% if form.users.field.queryset %}
     <div class="choices">
       {% for cb in form.users %}

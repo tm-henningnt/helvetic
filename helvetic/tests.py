@@ -3,7 +3,7 @@ import struct
 from datetime import date, timedelta, timezone, datetime
 from decimal import Decimal
 
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
 from django.test import TestCase, Client
 from django.urls import reverse
 
@@ -21,6 +21,12 @@ from testserver.scaleclient import build_request, parse_response, _USER_SIZE, cr
 
 def make_user(username='testuser', password='testpass'):
     return User.objects.create_user(username=username, password=password)
+
+
+def make_registrar():
+    user = make_user()
+    user.user_permissions.add(Permission.objects.get(codename='add_scale', content_type__app_label='helvetic'))
+    return user
 
 
 def make_profile(user, short_name='Alice', birth_date=None, height=1700,
@@ -340,7 +346,7 @@ class ScaleRegisterViewTest(TestCase):
 
     def setUp(self):
         self.client = Client()
-        self.user = make_user()
+        self.user = make_registrar()
         self.url = reverse('scaleapi_register')
 
     def _make_token(self, key='VALIDKEY12'):
@@ -466,7 +472,7 @@ class RegistrationViewTest(TestCase):
     def setUp(self):
         self.client = Client()
         self.url = reverse('register_index')
-        self.user = make_user()
+        self.user = make_registrar()
 
     def test_unauthenticated_redirects_to_login(self):
         resp = self.client.get(self.url)
@@ -801,7 +807,7 @@ class RegistrationStatusViewTest(TestCase):
 
     def setUp(self):
         self.client = Client()
-        self.user = make_user()
+        self.user = make_registrar()
         self.url = reverse('register_status')
 
     def test_unauthenticated_redirects_to_login(self):
@@ -809,41 +815,35 @@ class RegistrationStatusViewTest(TestCase):
         self.assertEqual(resp.status_code, 302)
         self.assertIn('/accounts/login', resp['Location'])
 
-    def test_no_new_scale_shows_waiting_page(self):
+    def test_waiting_requires_a_current_attempt(self):
         self.client.force_login(self.user)
-        session = self.client.session
-        session['initial_scale_count'] = 0
-        session.save()
-        resp = self.client.get(self.url)
-        self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'Waiting')
+        self.assertContains(self.client.get(self.url), 'Registration ended')
+        self.client.post(reverse('register_curl'))
+        self.assertContains(self.client.get(self.url), 'Waiting for the scale')
 
-    def test_new_scale_redirects_to_scale_list(self):
-        make_scale(self.user)
+    def test_registration_can_be_cancelled_without_consuming_another_attempt(self):
         self.client.force_login(self.user)
-        session = self.client.session
-        session['initial_scale_count'] = 0
-        session.save()
-        resp = self.client.get(self.url)
-        self.assertRedirects(resp, reverse('scale_list'))
+        self.client.post(reverse('register_curl'))
+        old = self.client.session['registration_attempt']
+        self.client.post(reverse('register_curl'))
+        self.assertContains(self.client.post(f'{self.url}?attempt={old}'), 'Registration ended')
+        self.assertContains(self.client.get(self.url), 'Waiting for the scale')
+        self.assertContains(self.client.post(self.url), 'Registration ended')
+        self.assertFalse(AuthorisationToken.objects.filter(user=self.user).exists())
 
-    def test_redirects_clears_session_key(self):
-        make_scale(self.user)
+    def test_unrelated_scale_does_not_finish_registration(self):
         self.client.force_login(self.user)
-        session = self.client.session
-        session['initial_scale_count'] = 0
-        session.save()
-        self.client.get(self.url)
-        self.assertNotIn('initial_scale_count', self.client.session)
+        self.client.post(reverse('register_curl'))
+        make_scale(self.user)
+        self.assertContains(self.client.get(self.url), 'Waiting for the scale')
 
-    def test_existing_scale_does_not_trigger_redirect(self):
-        make_scale(self.user)
+    def test_expired_attempt_stops_polling(self):
         self.client.force_login(self.user)
-        session = self.client.session
-        session['initial_scale_count'] = 1  # already knew about that scale
-        session.save()
-        resp = self.client.get(self.url)
-        self.assertEqual(resp.status_code, 200)
+        self.client.post(reverse('register_curl'))
+        AuthorisationToken.objects.update(expires=utcnow() - timedelta(seconds=1))
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Registration ended')
+        self.assertNotContains(response, 'location.reload')
 
 
 # ---------------------------------------------------------------------------
@@ -1037,19 +1037,23 @@ class CurlRegistrationViewSessionTest(TestCase):
 
     def setUp(self):
         self.client = Client()
-        self.user = make_user()
+        self.user = make_registrar()
         self.url = reverse('register_curl')
 
-    def test_post_stores_initial_scale_count_in_session(self):
-        make_scale(self.user)
+    def test_post_tracks_the_specific_pairing_attempt(self):
         self.client.force_login(self.user)
-        self.client.post(self.url)
-        self.assertEqual(self.client.session['initial_scale_count'], 1)
+        response = self.client.post(self.url)
+        token = AuthorisationToken.objects.get(user=self.user)
+        self.assertEqual(self.client.session['registration_attempt'], token.pk)
+        self.assertContains(response, f'?attempt={token.pk}')
 
-    def test_post_with_no_scales_stores_zero(self):
+    def test_restarting_supersedes_the_previous_command(self):
         self.client.force_login(self.user)
         self.client.post(self.url)
-        self.assertEqual(self.client.session['initial_scale_count'], 0)
+        old = self.client.session['registration_attempt']
+        self.client.post(self.url)
+        self.assertNotEqual(self.client.session['registration_attempt'], old)
+        self.assertFalse(AuthorisationToken.objects.filter(pk=old).exists())
 
 
 # ---------------------------------------------------------------------------
@@ -2103,6 +2107,14 @@ class AppSettingsViewTest(TestCase):
         self.assertContains(resp, 'Enter a value from 20 to 300.')
         self.assertFalse(Goal.objects.exists())
 
+    def test_goal_inputs_have_metric_specific_labels_and_link_errors(self):
+        resp = self._post(**{'weight-target': '5'})
+        for metric, label in Goal.METRIC_CHOICES:
+            self.assertContains(resp, f'for="id_{metric}-target">{label} target')
+            self.assertContains(resp, f'for="id_{metric}-target_date">{label} target date (optional)')
+        self.assertContains(resp, 'aria-describedby="weight-target-error"')
+        self.assertContains(resp, 'id="weight-target-error"')
+
     def test_rejects_past_target_date(self):
         resp = self._post(**{'weight-target': '70', 'weight-target_date': '2000-01-01'})
         self.assertContains(resp, 'Enter a date after today.')
@@ -2353,9 +2365,12 @@ class ScaleStatusTest(TestCase):
         self.assertFalse(st.battery_current)
         self.assertEqual(st.battery_fill, 0)
         self.assertTrue(st.short.startswith('No upload for 9 days'))
-        # A newer reading counts as contact too.
+        # Reading time is a fallback only for a legacy scale without last_seen.
         Measurement.objects.create(user=self.user, scale=self.scale,
                                    when=self.now - timedelta(days=1), weight=70000)
+        self.assertEqual(self._status().state, self.devices.SILENT)
+        self.scale.last_seen = None
+        self.scale.save()
         self.assertEqual(self._status().state, self.devices.LOW)
 
     def test_battery_fill_is_bounded(self):

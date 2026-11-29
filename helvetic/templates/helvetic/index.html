@@ -81,7 +81,7 @@
       {% elif not profile.ready_for_scale %}
       <p>Enter your height and date of birth to finish your profile for the scale.</p>
       <p class="actions"><a class="btn is-primary" href="{% url 'profile_edit' %}">Complete profile</a></p>
-      {% elif not scales %}
+      {% elif not scales and perms.helvetic.add_scale %}
       <p>No scale is registered to your account yet. Register the Aria, or ask the owner of the household scale to assign your profile to it.</p>
       <p class="actions"><a class="btn is-primary" href="{% url 'register_index' %}">Register an Aria</a><a class="btn" href="{% url 'measurement_import' %}">Import a CSV file</a></p>
       {% elif not assigned %}
@@ -113,7 +113,7 @@
         {% endfor %}
       </ul>
       {% else %}
-      <p class="quiet">No scales yet. <a href="{% url 'register_index' %}">Register an Aria</a></p>
+      <p class="quiet">No scales yet. {% if perms.helvetic.add_scale %}<a href="{% url 'register_index' %}">Register an Aria</a>{% else %}Ask the household owner to assign your profile.{% endif %}</p>
       {% endif %}
     </section>
 
@@ -123,7 +123,7 @@
         <li><a href="{% url 'measurement_list' %}"><span class="link-name">All weigh-ins</span><span class="link-note">Every weigh-in with its trend</span>{% if total_count %}<span class="link-count">{{ total_count }}</span>{% endif %}</a></li>
         <li><a href="{% url 'measurement_import' %}"><span class="link-name">Import CSV</span><span class="link-note">Helvetic or Fitbit weight export</span></a></li>
         <li><a href="{% url 'measurement_export' %}"><span class="link-name">Export CSV</span><span class="link-note">All your weigh-ins in one file</span></a></li>
-        <li><a href="{% url 'register_index' %}"><span class="link-name">Register an Aria</span><span class="link-note">Connect a scale to this server</span></a></li>
+        {% if perms.helvetic.add_scale %}<li><a href="{% url 'register_index' %}"><span class="link-name">Register an Aria</span><span class="link-note">Connect a scale to this server</span></a></li>{% endif %}
       </ul>
     </section>
 

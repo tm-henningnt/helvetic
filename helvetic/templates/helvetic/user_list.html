@@ -26,10 +26,16 @@
         <td>{% if u.is_active %}Active{% else %}<span class="soft">Inactive</span>{% endif %}</td>
         <td class="act">
           <a class="btn is-small" href="{% url 'user_profile_names' u.pk %}">Edit names<span class="sr-only"> for {{ u.username }}</span></a>
-          {% if u.is_active and u != request.user %}{% if not u.is_superuser or request.user.is_superuser %}
+          {% if u.can_manage_account %}
+          <a class="btn is-small" href="{% url 'user_password_reset' u.pk %}">Reset password<span class="sr-only"> for {{ u.username }}</span></a>
+          {% if u.is_active %}
           <form method="post" action="{% url 'user_deactivate' u.pk %}">
             {% csrf_token %}
             <button type="submit" class="btn is-small" onclick="return confirm('Deactivate {{ u.username|escapejs }}? The account can no longer sign in.')">Deactivate<span class="sr-only"> {{ u.username }}</span></button>
+          </form>
+          {% else %}
+          <form method="post" action="{% url 'user_reactivate' u.pk %}">{% csrf_token %}
+            <button class="btn is-small" type="submit">Reactivate<span class="sr-only"> {{ u.username }}</span></button>
           </form>
           {% endif %}{% endif %}
         </td>
@@ -40,5 +46,5 @@
     </tbody>
   </table>
 </div>
-<p class="quiet goal-foot">A deactivated account keeps its weigh-ins and cannot sign in. Reactivate it in the <a href="{% url 'admin:auth_user_changelist' %}">admin</a>.</p>
+<p class="quiet goal-foot">A deactivated account keeps its weigh-ins and cannot sign in.</p>
 {% endblock %}

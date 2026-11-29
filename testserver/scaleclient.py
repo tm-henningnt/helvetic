@@ -77,10 +77,10 @@ def parse_response(data):
     ts, units, status, unknown1, user_count = struct.unpack('<LBBBL', body[:11])
     offset = 11
 
+    if len(body) < offset + user_count * _USER_SIZE + 12:
+        raise ValueError('Response contains fewer profiles than advertised')
     users = []
     for _ in range(user_count):
-        if offset + _USER_SIZE > len(body):
-            break
         uid, name, min_w, max_w, age, gender, height, w1, fat, covar, w2, uts = \
             struct.unpack(_USER_STRUCT, body[offset:offset + _USER_SIZE])
         users.append({
@@ -119,7 +119,7 @@ def main():
                         help='Weight in grams (default: 80000, or HEL_WEIGHT)')
     parser.add_argument('--user-id', type=int,
                         default=int(os.environ.get('HEL_USER_ID', 1)),
-                        help='User slot 1-8 (default: 1, or HEL_USER_ID)')
+                        help='Django user ID (default: 1, or HEL_USER_ID)')
     parser.add_argument('--body-fat', type=float,
                         default=float(os.environ.get('HEL_BODY_FAT', 0.0)),
                         help='Body fat %% (default: 0.0, or HEL_BODY_FAT)')
@@ -151,8 +151,8 @@ def main():
     )
 
     print('Connecting to %s:%d' % (args.host, args.port))
-    print('MAC: %s  auth: %s  weight: %dg  user_id: %d  body_fat: %.1f%%' % (
-        args.mac.upper(), args.auth.upper(), args.weight, args.user_id, args.body_fat))
+    print('MAC: %s  weight: %dg  user_id: %d  body_fat: %.1f%%' % (
+        args.mac.upper(), args.weight, args.user_id, args.body_fat))
 
     conn = http.client.HTTPConnection(args.host, args.port, timeout=10)
     conn.request('POST', '/scale/upload', body=payload, headers={

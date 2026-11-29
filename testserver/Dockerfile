@@ -1,7 +1,5 @@
-FROM alpine:3.8
-RUN apk add --no-cache python2 py2-bottle py2-crcmod; addgroup helv; adduser -D -G helv helv
-ADD testserver.py /opt/
-
-USER helv
-EXPOSE 8000/tcp
-CMD ["/opt/testserver.py", "0.0.0.0", "8000"]
+FROM python:3.13.14-slim-trixie
+COPY testserver.py /opt/testserver.py
+USER 10001:10001
+EXPOSE 8000
+CMD ["python", "/opt/testserver.py", "0.0.0.0", "8000"]

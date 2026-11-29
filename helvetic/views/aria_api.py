@@ -4,6 +4,7 @@ aria_api.py - implements handlers which are for the Aria to talk to helvetic.
 """
 from __future__ import absolute_import
 
+from hashlib import sha256
 from base64 import b16encode
 from binascii import crc_hqx
 from secrets import compare_digest
@@ -18,7 +19,7 @@ from string import hexdigits
 import struct
 from time import time
 
-from ..models import AuthorisationToken, Measurement, Scale, utcnow
+from ..models import AuthorisationToken, DeviceObservation, Measurement, ProfileSync, Scale, utcnow
 
 
 class ScaleValidateView(View):
@@ -59,11 +60,11 @@ class ScaleRegisterView(View):
 			return HttpResponseBadRequest("Invalid SSID")
 
 		auth_token = AuthorisationToken.lookup_token(token)
-		if auth_token is None or not auth_token.user.is_active:
+		if auth_token is None or not auth_token.user.has_perm("helvetic.add_scale") or not auth_token.user.is_active:
 			return HttpResponseForbidden("Bad auth token")
 
 		try:
-			scale, created = Scale.objects.get_or_create(hw_address=serial, defaults={
+			scale, _ = Scale.objects.get_or_create(hw_address=serial, defaults={
 				"ssid": ssid,
 				"owner": auth_token.user,
 			})
@@ -71,9 +72,10 @@ class ScaleRegisterView(View):
 			return HttpResponse(status=409)
 		if scale.owner_id != auth_token.user_id:
 			return HttpResponse(status=409)
-		if not created and scale.ssid != ssid:
-			scale.ssid = ssid
-			scale.save(update_fields=["ssid"])
+		scale.ssid = ssid
+		scale.registered_at = utcnow()
+		scale.last_registration_id = auth_token.pk
+		scale.save(update_fields=["ssid", "registered_at", "last_registration_id"])
 		auth_token.delete()
 		return HttpResponse("")
 
@@ -121,25 +123,33 @@ class ScaleUploadView(View):
 		scale.auth_code = auth_code
 		scale.battery_percent = battery_pc
 		scale.fw_version = fw_ver
-		scale.last_seen = utcnow()
-		scale.save(update_fields=["auth_code", "battery_percent", "fw_version", "last_seen"])
-
-		scale_users = list(scale.users.filter(
-			user__is_active=True, birth_date__isnull=False, height__gt=0,
-		).order_by("pk")[:8])
-		user_ids = {profile.user_id for profile in scale_users}
 		now = utcnow()
-		Measurement.objects.bulk_create([
-			Measurement(
+		scale.last_seen = now
+
+		scale_users = list(scale.response_profiles())
+		user_ids = {profile.user_id for profile in scale_users}
+		new_measurements = []
+		for reading in readings:
+			# Fingerprint the device record before clock correction or user assignment.
+			fingerprint = sha256(struct.pack("<8L", *reading)).hexdigest()
+			_, created = DeviceObservation.objects.get_or_create(scale=scale, fingerprint=fingerprint)
+			if not created:
+				continue
+			_, _, weight, ts, uid, fat, _, _ = reading
+			new_measurements.append(Measurement(
 				user_id=uid if uid in user_ids else None,
 				scale=scale,
 				when=now - timedelta(seconds=scale_now - ts),
 				weight=weight,
 				# The scale sends 0 when it cannot measure body fat.
 				body_fat=Decimal(fat) / 1000 if fat else None,
-			)
-			for _, _, weight, ts, uid, fat, _, _ in readings
-		])
+			))
+		device_fields = ["auth_code", "battery_percent", "fw_version", "last_seen"]
+		if new_measurements:
+			Measurement.objects.bulk_create(new_measurements)
+			scale.last_reading_received_at = now
+			device_fields.append("last_reading_received_at")
+		scale.save(update_fields=device_fields)
 
 		response = struct.pack('<LBBBL',
 			int(time()), # Fill with current time, to account for processing delay
@@ -187,6 +197,10 @@ class ScaleUploadView(View):
 			trailer, 
 		)
 
+		ProfileSync.objects.bulk_create(
+			[ProfileSync(scale=scale, profile=profile, last_sent=now) for profile in scale_users],
+			update_conflicts=True, update_fields=["last_sent"], unique_fields=["scale", "profile"],
+		)
 		hr = HttpResponse(response, content_type='application/octet-stream')
 		# Content-Length is a required element
 		hr['Content-Length'] = str(len(response))

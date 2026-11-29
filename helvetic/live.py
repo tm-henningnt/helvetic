@@ -10,22 +10,20 @@ Guest) and the guest weigh-ins that the app would ask the user about.
 """
 import hashlib
 
-from django.db.models import Count, Max, Sum
+from django.db.models import Count, Max
 
 from . import guests
 from .models import Measurement
 
 
 def stamp(user, now):
-  # Imported here: views.webui imports this package's models at load time.
-  from .views.webui import user_points
-  agg = Measurement.objects.filter(user=user).aggregate(
-    n=Count('pk'), last_pk=Max('pk'), last_when=Max('when'),
-    weights=Sum('weight'), fats=Sum('body_fat'))
-  points = user_points(user)
-  trend_kg = points[-1].trend if points else None
-  prompts = sorted(m.pk for m in guests.prompt_candidates(user, now, trend_kg))
-  raw = '|'.join(str(v) for v in (*agg.values(), prompts))
+  own = Measurement.objects.filter(user=user).aggregate(
+    count=Count('pk'), newest=Max('pk'), revision=Max('modified_at'))
+  # The history badge covers the full claim window. The prompt expires sooner.
+  cutoff = now - guests.PROMPT_WINDOW
+  eligible = guests.claimable_guests(user, now).order_by('pk').values_list('pk', 'modified_at', 'when')
+  guest_state = [(pk, modified, when >= cutoff) for pk, modified, when in eligible]
+  raw = repr((own, guest_state))
   return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
 

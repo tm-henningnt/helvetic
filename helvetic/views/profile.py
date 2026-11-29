@@ -1,11 +1,13 @@
 # -*- mode: python; indent-tabs-mode: nil; tab-width: 2 -*-
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import PasswordChangeView
 from django.db import transaction
 from django.shortcuts import redirect, render
-from django.views.generic import View
+from django.urls import reverse_lazy
+from django.views.generic import View, UpdateView
 
 from .. import projection
-from ..forms import GoalForm
+from ..forms import GoalForm, UserProfileForm
 from ..models import Goal, UserProfile
 from ..site_forms import SiteProfileForm, mark_invalid
 from .webui import display_name
@@ -108,3 +110,31 @@ class ProfileEditView(LoginRequiredMixin, View):
             defaults={'target': target, 'target_date': f.cleaned_data['target_date']},
           )
     return redirect('profile')
+
+
+class AppScaleProfileView(LoginRequiredMixin, UpdateView):
+  login_url = reverse_lazy('app_login')
+  form_class = UserProfileForm
+  template_name = 'helvetic/app/account_form.html'
+  success_url = reverse_lazy('app_settings')
+  extra_context = {'heading': 'Scale profile', 'cancel_url': reverse_lazy('app_settings')}
+
+  def get_object(self):
+    return getattr(self.request.user, 'userprofile', None) or UserProfile(user=self.request.user)
+
+  @transaction.atomic
+  def form_valid(self, form):
+    data = form.cleaned_data
+    UserProfile.objects.update_or_create(user=self.request.user, defaults={
+      'short_name': data['short_name'], 'height': data['height_cm'] * 10,
+      'birth_date': data['birth_date'], 'gender': data['gender'],
+    })
+    return redirect(self.success_url)
+
+  def form_invalid(self, form):
+    return super().form_invalid(mark_invalid(form))
+
+
+class HouseholdPasswordChangeView(LoginRequiredMixin, PasswordChangeView):
+  def form_invalid(self, form):
+    return super().form_invalid(mark_invalid(form))

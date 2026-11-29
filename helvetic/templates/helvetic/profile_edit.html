@@ -5,6 +5,7 @@
 {% block sky_meta %}<p class="sky-meta">{% if is_new %}The scale needs a profile to show your name and to calculate body fat.{% else %}Signed in as <b>{{ user.get_username }}</b>{% endif %}</p>{% endblock %}
 
 {% block content %}
+<p class="form-gap"><a href="{% url 'password_change' %}">Change password</a></p>
 <form method="post" class="form form-wide" novalidate>
   {% csrf_token %}
   {% if form.non_field_errors %}

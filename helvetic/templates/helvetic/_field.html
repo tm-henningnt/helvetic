@@ -3,13 +3,13 @@
 <div class="field{% if field.errors %} has-error{% endif %}">
   <label class="choice" for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
   {% if field.errors %}<p class="field-error" id="{{ field.auto_id }}-error">{{ field.errors|join:" " }}</p>{% endif %}
-  {% if field.help_text %}<p class="hint">{{ field.help_text }}</p>{% endif %}
+  {% if field.help_text %}<div class="hint" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
 </div>
 {% else %}
 <div class="field{% if field.errors %} has-error{% endif %}"{% if field_id %} id="{{ field_id }}"{% endif %}{% if field_hidden %} hidden{% endif %}>
   <label for="{{ field.id_for_label }}">{{ field.label }}</label>
   {{ field }}
   {% if field.errors %}<p class="field-error" id="{{ field.auto_id }}-error">{{ field.errors|join:" " }}</p>{% endif %}
-  {% if field.help_text %}<p class="hint">{{ field.help_text }}</p>{% endif %}
+  {% if field.help_text %}<div class="hint" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
 </div>
 {% endif %}

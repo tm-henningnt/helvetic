@@ -38,7 +38,7 @@ The server implements the original Wi-Fi Aria protocol v3. The project protocol 
 - **Scale status** — warnings for a low battery or a scale that has stopped uploading, which each user can snooze or turn off
 - **CSV export** — download your data in helvetic format (`date`, `weight_kg`, `body_fat_pct`)
 - **CSV import** — import history from helvetic exports or Fitbit weight exports (kg or lbs); duplicates skipped automatically
-- **User management** — staff can create, list, and deactivate accounts and set names for the app and scale
+- **User management** — staff can create accounts, set profile names, reset member passwords, and deactivate or reactivate members
 
 ---
 
@@ -143,10 +143,10 @@ HELVETIC_DEBUG=1 PYTHONPATH=.. ../env/bin/python manage.py runserver 127.0.0.1:8
 
 ## Registering a Scale
 
-1. Log in and go to **Scales → Register new scale**.
+1. Sign in as the household administrator and open **My devices → Register an Aria**. Registration requires the Django permission `helvetic.add_scale`, which the superuser already has.
 2. Follow the curl instructions — they give you the exact command to send to the scale's temporary AP (`192.168.240.1`).
-3. After running the curl command, reconnect your computer to your home network and click **Check status**.
-4. Set up profiles under **My profile**, or have staff set names under **Users → Edit names**. As the scale owner, open its settings to assign profiles. The Aria learns each assigned profile on its next successful upload after that user fills in their height and date of birth. Readings from user IDs without a complete, active, assigned profile are stored as guest measurements.
+3. After running the curl command, reconnect your computer to your home network and click **I ran the command**.
+4. Set up profiles under **My profile**, or have staff set names under **Users → Edit names**. As the scale owner, open its settings to assign up to eight profiles. Pending profiles reserve a slot. Settings show missing fields and when the server last included each profile in a response. The Aria learns each assigned profile on its next successful upload after that user fills in their height and date of birth. Readings from user IDs without a complete, active, assigned profile are stored as guest measurements.
 
 ---
 
@@ -169,7 +169,9 @@ HELVETIC_DEBUG=1 PYTHONPATH=.. ../env/bin/python manage.py runserver 127.0.0.1:8
 | `/measurements/graph/` | Weight and body-fat chart |
 | `/measurements/export.csv` | Download your data as CSV |
 | `/measurements/import/` | Import from helvetic or Fitbit CSV |
-| `/users/` | User list (staff only) |
+| `/users/` | Staff account management, password resets and reactivation |
+| `/app/settings/scale-profile/` | Edit your own scale profile and return to the app |
+| `/app/settings/password/` or `/accounts/password_change/` | Change your own password |
 | `/users/create/` | Create a user (staff only) |
 | `/users/<id>/profile/` | Set a user's app display name and scale short name (staff only) |
 | `/admin/` | Django admin |
@@ -186,7 +188,7 @@ The app opens without browser controls. The header and the tab bar stay in place
 
 - **Today** shows the latest reading, the trend chart, and the goals. Use the menu in the corner of the chart to set the time range.
 - **Weigh-ins** shows all readings, grouped by month. Tap **Add** to type in a reading. **Add and enter another** saves it and opens the form again with the date one day earlier, so you can enter past readings one after another.
-- **Settings** sets the display name and the goals, and has **Sign out**.
+- **Profile** lets you edit your app name, goals, scale profile, and password.
 
 The red line is the trend. It is an exponential moving average with a 10-day time constant. The trend changes slowly, so day-to-day changes in water and food have less effect. The change figure compares the trend at the start of the range with the trend now. The grey dots are the readings from the scale. The blue bars show body fat when the scale measured it. The trend line has a break where there are no readings for more than 21 days.
 
@@ -194,7 +196,7 @@ The red line is the trend. It is an exponential moving average with a 10-day tim
 
 Each user can set one goal for weight (kg), one for body fat (%), and one for BMI. Each goal has an optional target date. A BMI goal needs the height in **My profile**. To remove a goal, clear its target and save.
 
-The app projects each goal as a straight line from the trend now. The slope is the least-squares slope of the trend over the last 28 days. A projection needs readings that span at least 7 days in that period.
+The app projects each goal from the date and trend value of the latest observation. The slope is the least-squares slope of the trend over the last 28 days. A projection needs readings that span at least 7 days in that period.
 
 - If the trend moves toward the target, the app shows the projected date. If the goal has a target date, it also shows how many days, weeks, or months before or after the target date that is.
 - If the trend moves away from the target, or is flat, the goal is not reached. If the goal has a target date, the app shows the projected value on that date.
@@ -205,7 +207,7 @@ The app projects each goal as a straight line from the trend now. The slope is t
 The scale stores a reading as a guest reading when it cannot match the reading to an assigned profile. Staff users can assign guest readings to any active user on the web:
 
 1. Open **Guest weigh-ins** in the navigation bar.
-2. Select the readings.
+2. Filter by scale or date if needed, then select the readings.
 3. Select the user in **Assign to**.
 4. Click **Assign selected**.
 
@@ -221,12 +223,9 @@ PYTHONPATH=.. ../env/bin/python manage.py test helvetic --settings=helv_test.tes
 
 **Test server** (lightweight stand-in for the FitBit cloud API, for protocol exploration):
 
-Point a real Aria scale at it via DNS spoof (same setup as Helvetic). It decodes and logs measurements to stdout without the full Django stack. Visit `http://localhost/` for config and recent log.
+Point a real Aria scale at it via DNS spoof (same setup as Helvetic). It decodes and logs measurements to stdout without the full Django stack. The HTTP status page reports availability. The local console holds diagnostic measurements.
 
 ```bash
-# Install testserver dependencies (separate from the main app)
-env/bin/pip install -r testserver/requirements.txt
-
 # Must listen on port 80 so the scale can reach it
 env/bin/python testserver/testserver.py 0.0.0.0 80
 

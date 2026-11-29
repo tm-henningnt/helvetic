@@ -7,6 +7,11 @@
 {% block content %}
 <p class="quiet measure form-gap">The scale stores a weigh-in as a guest weigh-in when it cannot match it to an assigned profile. Select the weigh-ins and the user they belong to.</p>
 
+<form method="get" class="toolbar">
+  {% for field in filters %}{% include "helvetic/_field.html" %}{% endfor %}
+  <button class="btn" type="submit">Filter</button>
+  {% if request.GET %}<a href="{% url 'guest_measurements' %}">Clear filters</a>{% endif %}
+</form>
 {% if error %}<div class="notices"><p class="notice is-error" role="alert">{{ error }}</p></div>{% endif %}
 
 {% if measurements %}
@@ -27,7 +32,7 @@
   <div class="toolbar toolbar-end">
     <button type="submit" class="btn" name="action" value="delete">Delete selected</button>
   </div>
-  {% if total > page_size %}<p class="quiet form-gap">Showing the newest {{ page_size }} of {{ total }} guest weigh-ins.</p>{% endif %}
+
   <div class="table-wrap">
     <table class="data">
       <thead>
@@ -53,10 +58,17 @@
     </table>
   </div>
 </form>
+{% if page_obj.has_other_pages %}
+<nav class="pager" aria-label="Guest weigh-in pages">
+  {% if page_obj.has_previous %}<a class="btn" href="{% querystring page=page_obj.previous_page_number %}">Previous</a>{% endif %}
+  <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a class="btn" href="{% querystring page=page_obj.next_page_number %}">Next</a>{% endif %}
+</nav>
+{% endif %}
 {% else %}
 <section class="empty">
   <h2>No guest weigh-ins</h2>
-  <p>Every weigh-in matches a profile. A weigh-in shows here when someone without an assigned profile steps on the scale.</p>
+  <p>There are no guest weigh-ins matching this view. A weigh-in shows here when someone without an assigned profile steps on the scale.</p>
 </section>
 {% endif %}
 {% endblock %}

@@ -190,22 +190,21 @@ class AppHistoryView(AppMixin, TemplateView):
   def get_context_data(self, **kwargs):
     ctx = super().get_context_data(**kwargs)
     tz = timezone.get_current_timezone()
-    history = list(Measurement.objects
-                   .filter(user=self.request.user)
-                   .order_by('-when', '-pk'))
+    history = Measurement.objects.filter(user=self.request.user).order_by('-when', '-pk')
     try:
       limit = max(HISTORY_PAGE, int(self.request.GET.get('limit', HISTORY_PAGE)))
     except ValueError:
       limit = HISTORY_PAGE
-    shown = history[:limit]
+    total = history.count()
+    shown = list(history[:min(limit, total)])
     ctx.update({
       'months': [
         (month, list(group))
         for month, group in groupby(
           shown, key=lambda p: timezone.localtime(p.when, tz).strftime('%B %Y'))
       ],
-      'total_count': len(history),
-      'more': len(history) - len(shown),
+      'total_count': total,
+      'more': total - len(shown),
       'next_limit': limit + HISTORY_PAGE * 2,
       'added': _own_measurement(self.request.user, self.request.GET.get('added')),
       'guest_count': guests.claimable_guests(self.request.user, timezone.now()).count(),

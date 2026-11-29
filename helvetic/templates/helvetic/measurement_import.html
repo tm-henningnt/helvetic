@@ -13,7 +13,7 @@
     <div class="notices">{% for error in form.non_field_errors %}<p class="notice is-error" role="alert">{{ error }}</p>{% endfor %}</div>
     {% endif %}
     {% include "helvetic/_field.html" with field=form.scale %}
-    {% if not form.scale.field.queryset %}<p class="hint form-note">You own no scale to import into. <a href="{% url 'register_index' %}">Register an Aria</a> first.</p>{% endif %}
+    {% if not form.scale.field.queryset %}<p class="hint form-note">You own no scale to import into. {% if perms.helvetic.add_scale %}<a href="{% url 'register_index' %}">Register an Aria</a> first.{% endif %}</p>{% endif %}
     {% include "helvetic/_field.html" with field=form.format %}
     {% include "helvetic/_field.html" with field=form.fitbit_weight_unit field_id="fitbit-unit-group" %}
     <div class="field{% if form.file.errors %} has-error{% endif %}">

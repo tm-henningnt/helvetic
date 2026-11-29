@@ -4,7 +4,7 @@
 {% block heading %}Delete guest weigh-ins{% endblock %}
 
 {% block content %}
-<form method="post" class="form" action="{% url 'guest_measurements' %}">
+<form method="post" class="form" >
   {% csrf_token %}
   {% if selected %}
   <p class="notice">Delete {{ selected|length }} guest weigh-in{{ selected|length|pluralize }}? You cannot undo this.</p>
@@ -14,10 +14,10 @@
     <input type="hidden" name="measurement" value="{{ m.pk }}">
     {% endfor %}
   </dl>
-  <p class="actions"><a class="btn is-primary" href="{% url 'guest_measurements' %}">Keep them</a><button type="submit" class="btn" name="action" value="delete-confirmed">Delete {{ selected|length }} weigh-in{{ selected|length|pluralize }}</button></p>
+  <p class="actions"><a class="btn is-primary" href="{{ request.get_full_path }}">Keep them</a><button type="submit" class="btn" name="action" value="delete-confirmed">Delete {{ selected|length }} weigh-in{{ selected|length|pluralize }}</button></p>
   {% else %}
   <p class="quiet">No guest weigh-ins are selected.</p>
-  <p class="actions"><a class="btn" href="{% url 'guest_measurements' %}">Back</a></p>
+  <p class="actions"><a class="btn" href="{{ request.get_full_path }}">Back</a></p>
   {% endif %}
 </form>
 {% endblock %}

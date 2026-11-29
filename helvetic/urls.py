@@ -1,8 +1,19 @@
 # -*- mode: python; indent-tabs-mode: nil; tab-width: 2 -*-
-from django.urls import re_path
+from django.utils.text import format_lazy
+from django.urls import path, re_path, reverse_lazy
 from .views import app, aria_api, measurements, readings, profile, registration, usermgmt, webui
 
 urlpatterns = [
+  path('users/<int:pk>/reactivate/', usermgmt.UserDeactivateView.as_view(active=True), name='user_reactivate'),
+  path('users/<int:pk>/password/', usermgmt.StaffPasswordResetView.as_view(), name='user_password_reset'),
+  path('app/settings/scale-profile/', profile.AppScaleProfileView.as_view(), name='app_scale_profile'),
+  path('app/settings/password/', profile.HouseholdPasswordChangeView.as_view(
+    template_name='helvetic/app/account_form.html', success_url=format_lazy('{}?saved=1', reverse_lazy('app_settings')),
+    extra_context={'heading': 'Change password', 'cancel_url': reverse_lazy('app_settings')},
+    login_url=reverse_lazy('app_login')), name='app_password_change'),
+  path('accounts/password_change/', profile.HouseholdPasswordChangeView.as_view(
+    template_name='helvetic/change_password.html', success_url=reverse_lazy('password_changed')), name='password_change'),
+  path('accounts/password_change/done/', usermgmt.PasswordChangedView.as_view(), name='password_changed'),
   re_path(
     r'^scale/register$',
     aria_api.ScaleRegisterView.as_view(),

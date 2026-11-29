@@ -1,12 +1,12 @@
 # testserver
 
-Two standalone tools for working with the FitBit Aria protocol without running the full Helvetic Django stack. The standalone test server requires `pip install -r testserver/requirements.txt`. The simulator uses the Python standard library. Do not expose either to the public internet.
+Two standalone tools for working with the FitBit Aria protocol without running the full Helvetic Django stack. Both tools use the Python 3 standard library. Do not expose either to the public internet.
 
 ---
 
 ## testserver.py — fake Fitbit cloud
 
-Implements the Aria upload API (`POST /scale/upload`). Point a real Aria scale at it via DNS spoof to observe decoded measurements without a database. Logs to stdout; status page at `http://localhost/`.
+Implements the Aria upload API (`POST /scale/upload`). Point a real Aria scale at it via DNS spoof to observe decoded measurements without a database. Readings go to the local console. The health page is at `http://localhost/`.
 
 ### Running
 

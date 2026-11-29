@@ -3,13 +3,15 @@
 projection.py - project goal metrics forward from the smoothed trend.
 
 The projection is a straight line. Its slope is the least-squares slope of
-the trend over the last SLOPE_WINDOW before the latest reading.
+the trend over the most recent SLOPE_WINDOW ending on the household date.
 """
 import calendar
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from dateutil.relativedelta import relativedelta
+
+from django.utils import timezone
 
 from . import trend
 from .models import Goal
@@ -43,7 +45,7 @@ class Series:
   def latest(self):
     return self.values[-1] if self.values else None
 
-  def slope_per_day(self):
+  def slope_per_day(self, today=None):
     """
     Return the least-squares slope over the window, or None when the
     readings in the window span less than MIN_SPAN.
@@ -51,7 +53,9 @@ class Series:
     if not self.values:
       return None
     end = self.values[-1][0]
-    window = [(w, v) for w, v in self.values if w >= end - SLOPE_WINDOW]
+    today = today or timezone.localdate(end)
+    cutoff = today - SLOPE_WINDOW
+    window = [(w, v) for w, v in self.values if cutoff <= timezone.localdate(w) <= today]
     if len(window) < 2 or window[-1][0] - window[0][0] < MIN_SPAN:
       return None
     xs = [(w - end).total_seconds() / 86400 for w, _ in window]
@@ -136,10 +140,13 @@ def project(goal, series, today):
   if series is None or series.latest is None:
     return proj
 
-  _, current = series.latest
-  origin = today
+  observed, current = series.latest
+  origin = timezone.localdate(observed)
   proj.current = current
-  slope = series.slope_per_day()
+  if today - origin > SLOPE_WINDOW or origin > today:
+    proj.status = 'no_trend'
+    return proj
+  slope = series.slope_per_day(today)
   gap = target - current
 
   if abs(gap) <= TOLERANCE:

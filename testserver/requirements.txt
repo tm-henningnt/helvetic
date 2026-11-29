@@ -1,2 +1,1 @@
-bottle
-crcmod
+# The diagnostic server and simulator use the Python 3 standard library.

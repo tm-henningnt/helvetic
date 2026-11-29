@@ -5,7 +5,7 @@ from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.validators import RegexValidator
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 from .models import Goal, Measurement, Scale, UserProfile
@@ -82,6 +82,34 @@ class ScaleConfigForm(forms.ModelForm):
     field.queryset = (UserProfile.objects.filter(allowed).select_related('user')
                       .order_by('user__username').distinct())
     field.label_from_instance = lambda p: str(p) if p.ready_for_scale else f'{p} (profile incomplete)'
+
+  def clean_users(self):
+    users = self.cleaned_data['users']
+    if len(users) > Scale.PROFILE_LIMIT:
+      raise forms.ValidationError(f'Choose at most {Scale.PROFILE_LIMIT} profiles, including pending profiles.')
+    return users
+
+  @transaction.atomic
+  def save(self, commit=True):
+    scale = super().save(commit=False)
+    if commit:
+      fields = None if scale._state.adding else ['name', 'unit', 'members_can_claim']
+      scale.save(update_fields=fields)
+      self.save_m2m()
+      scale.profile_syncs.exclude(profile__in=self.cleaned_data['users']).delete()
+    return scale
+
+
+class GuestFilterForm(forms.Form):
+  scale = forms.ModelChoiceField(queryset=Scale.objects.order_by('name', 'pk'), required=False, empty_label='All scales')
+  date_from = forms.DateField(required=False, label='From', widget=forms.DateInput(attrs={'type': 'date'}))
+  date_to = forms.DateField(required=False, label='Through', widget=forms.DateInput(attrs={'type': 'date'}))
+
+  def clean(self):
+    data = super().clean()
+    if data.get('date_from') and data.get('date_to') and data['date_from'] > data['date_to']:
+      self.add_error('date_to', 'Choose a date on or after the start date.')
+    return data
 
 
 class MeasurementImportForm(forms.Form):
@@ -210,6 +238,8 @@ class GoalForm(forms.Form):
 
   def clean_target_date(self):
     target_date = self.cleaned_data['target_date']
+    if target_date == self.initial.get('target_date'):
+      return target_date
     if target_date is not None and target_date <= timezone.localdate():
       raise forms.ValidationError('Enter a date after today.')
     return target_date
@@ -217,7 +247,7 @@ class GoalForm(forms.Form):
   def clean(self):
     cleaned = super().clean()
     if cleaned.get('target') is None and cleaned.get('target_date') is not None \
-        and 'target' not in self.errors:
+        and 'target' not in self.errors and not self.initial.get('target'):
       self.add_error('target', 'Enter a target, or clear the date.')
     return cleaned
 

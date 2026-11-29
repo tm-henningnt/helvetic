@@ -24,5 +24,6 @@
 !helvetic/static/helvetic/art/*.webp
 helvetic/tests.py
 helvetic/tests_site.py
+helvetic/test_correctness.py
 helv_test/helv_test/test_settings.py
 **/__pycache__

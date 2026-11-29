@@ -2,8 +2,7 @@
 """
 devices.py - scale status for the web UI: battery level and upload age.
 
-The Aria uploads only after a weigh-in, and it sends no signal when its
-batteries are empty. A scale that has not uploaded for SILENT_AFTER is
+Uploads can contain readings or just a settings request. A scale that has not uploaded for SILENT_AFTER is
 therefore reported as silent: its batteries may be empty, or it may be
 off the network.
 """
@@ -11,6 +10,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from django.db.models import Max, Q
+from django.db.models.functions import Coalesce
 
 from .models import Scale, ScaleAlertSetting
 
@@ -25,15 +25,18 @@ LOW = 'low'
 SILENT = 'silent'
 
 
+def accessible_scales(user):
+  return Scale.objects.filter(Q(owner=user) | Q(users__user=user)).distinct()
+
+
 def user_scales(user):
   """
   Return the scales that the user owns or is assigned to, with the time
-  of the newest reading as last_upload.
+  of the latest scale reading and last device contact.
   """
-  return (Scale.objects
-          .filter(Q(owner=user) | Q(users__user=user))
-          .distinct()
-          .annotate(last_upload=Max('measurement__when'))
+  return (accessible_scales(user)
+          .annotate(last_reading=Max('measurement__when', filter=Q(measurement__source='scale')))
+          .annotate(last_upload=Coalesce('last_seen', 'last_reading'))
           .order_by('name', 'pk'))
 
 
@@ -87,8 +90,7 @@ def scale_status(scale, now):
   annotation from user_scales().
   """
   name = str(scale)
-  contacts = [t for t in (scale.last_seen, getattr(scale, 'last_upload', None)) if t]
-  last = max(contacts) if contacts else None
+  last = scale.last_seen or getattr(scale, 'last_upload', None)
   battery = scale.battery_percent
 
   if last is None:
@@ -135,4 +137,4 @@ def scale_statuses(user, now):
 
 
 def can_use(user, scale):
-  return user_scales(user).filter(pk=scale.pk).exists()
+  return accessible_scales(user).filter(pk=scale.pk).exists()

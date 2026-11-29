@@ -587,6 +587,7 @@ body.shell {
 }
 
 .settings section + section { margin-top: 28px; }
+.settings > .field + .field { margin-top: 16px; }
 .settings h2 { margin-bottom: 10px; }
 
 .field { display: grid; gap: 6px; }
@@ -620,30 +621,28 @@ body.shell {
 
 .field-error { margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--error); }
 
-.goal-field {
-  margin: 0;
-  padding: 14px 0 0;
-  border: 0;
-  border-top: 1px solid var(--rule);
-}
-
-.goal-field + .goal-field { margin-top: 16px; }
-
-.goal-field legend {
-  float: left;
+.goal-inputs {
   width: 100%;
-  margin-bottom: 10px;
-  padding: 0;
-  font-size: 17px;
-  font-weight: 650;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
 }
 
-.field-pair {
-  clear: both;
-  display: grid;
-  grid-template-columns: 1fr 1.25fr;
-  gap: 12px;
+.goal-inputs thead th {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
 }
+
+.goal-inputs th:first-child { width: 29%; }
+.goal-inputs th:nth-child(2) { width: 25%; }
+.goal-inputs th, .goal-inputs td { padding: 4px 6px 4px 0; }
+.goal-inputs :is(th, td):last-child { padding-right: 0; }
+.goal-inputs tbody th { font-size: 16px; font-weight: 600; }
+.goal-inputs small { font-size: 14px; font-weight: 400; }
+.goal-inputs .field { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.goal-inputs input { min-width: 0; padding-inline: 6px; }
+.goal-inputs td[colspan] p { margin-top: 0; }
 
 .btn-primary, .btn-outline {
   width: 100%;

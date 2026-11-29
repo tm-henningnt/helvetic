@@ -25,35 +25,52 @@
         {% if name_form.display_name.errors %}<p class="field-error" id="name-error">{{ name_form.display_name.errors.0 }}</p>{% endif %}
         <p class="hint">Shown in the app. Leave it empty to use your login name, {{ user.get_username }}.</p>
       </div>
-      {% if not profile.ready_for_scale %}
-      <p class="hint"><a href="{% url 'profile_edit' %}">Complete your profile</a> to sync it to the scale.</p>
+      {% if profile.ready_for_scale %}
+      <p class="hint"><a href="{% url 'app_scale_profile' %}">Edit scale profile</a></p>
+      {% else %}
+      <p class="hint"><a href="{% url 'app_scale_profile' %}">Complete your profile</a> to sync it to the scale.</p>
       {% endif %}
       {% else %}
-      <p class="quiet">Create your profile before you set a display name. <a href="{% url 'profile_edit' %}">Create profile</a></p>
+      <p class="quiet">Create your profile before you set a display name. <a href="{% url 'app_scale_profile' %}">Create profile</a></p>
       {% endif %}
     </section>
 
     <section id="goals" aria-labelledby="goals-heading">
       <h2 id="goals-heading">Goals</h2>
-      <p class="hint">Leave a target empty to remove that goal. The target date is optional.</p>
-      {% for metric, label, unit, form in goal_forms %}
-      <fieldset class="goal-field">
-        <legend>{{ label }}</legend>
-        <div class="field-pair">
-          <div class="field">
-            <label for="{{ form.target.id_for_label }}">Target{% if unit %} ({{ unit }}){% endif %}</label>
-            <input type="number" name="{{ form.target.html_name }}" id="{{ form.target.id_for_label }}" value="{{ form.target.value|default_if_none:'' }}" inputmode="decimal" step="0.1"{% if form.target.errors %} aria-invalid="true" aria-describedby="{{ metric }}-target-error"{% endif %}>
-          </div>
-          <div class="field">
-            <label for="{{ form.target_date.id_for_label }}">Target date</label>
-            <input type="date" name="{{ form.target_date.html_name }}" id="{{ form.target_date.id_for_label }}" value="{{ form.target_date.value|date:'Y-m-d'|default:form.target_date.value|default_if_none:'' }}"{% if form.target_date.errors %} aria-invalid="true" aria-describedby="{{ metric }}-date-error"{% endif %}>
-          </div>
-        </div>
-        {% if form.target.errors %}<p class="field-error" id="{{ metric }}-target-error">{{ form.target.errors.0 }}</p>{% endif %}
-        {% if form.target_date.errors %}<p class="field-error" id="{{ metric }}-date-error">{{ form.target_date.errors.0 }}</p>{% endif %}
-        {% if metric == 'bmi' and not profile.height %}<p class="hint">A BMI goal needs your height. <a href="{% url 'profile_edit' %}">Set your height</a></p>{% endif %}
-      </fieldset>
-      {% endfor %}
+      <table class="goal-inputs" aria-labelledby="goals-heading">
+        <thead><tr>
+          <th scope="col">Metric</th>
+          <th scope="col">Target</th>
+          <th scope="col">Date (optional)</th>
+        </tr></thead>
+        <tbody>
+          {% for metric, label, unit, form in goal_forms %}
+          <tr>
+            <th scope="row">{{ label }}{% if unit %} <small>({{ unit }})</small>{% endif %}</th>
+            <td>
+              <div class="field">
+                <label class="sr-only" for="{{ form.target.id_for_label }}">{{ label }} target{% if unit %} ({{ unit }}){% endif %}</label>
+                <input type="number" name="{{ form.target.html_name }}" id="{{ form.target.id_for_label }}" value="{{ form.target.value|default_if_none:'' }}" inputmode="decimal" step="0.1"{% if form.target.errors %} aria-invalid="true" aria-describedby="{{ metric }}-target-error"{% endif %}>
+              </div>
+            </td>
+            <td>
+              <div class="field">
+                <label class="sr-only" for="{{ form.target_date.id_for_label }}">{{ label }} target date (optional)</label>
+                <input type="date" name="{{ form.target_date.html_name }}" id="{{ form.target_date.id_for_label }}" value="{{ form.target_date.value|date:'Y-m-d'|default:form.target_date.value|default_if_none:'' }}"{% if form.target_date.errors %} aria-invalid="true" aria-describedby="{{ metric }}-date-error"{% endif %}>
+              </div>
+            </td>
+          </tr>
+          {% if form.errors or metric == 'bmi' and not profile.height %}
+          <tr><td colspan="3">
+            {% if form.target.errors %}<p class="field-error" id="{{ metric }}-target-error">{{ form.target.errors.0 }}</p>{% endif %}
+            {% if form.target_date.errors %}<p class="field-error" id="{{ metric }}-date-error">{{ form.target_date.errors.0 }}</p>{% endif %}
+            {% if metric == 'bmi' and not profile.height %}<p class="hint">A BMI goal needs your height. <a href="{% url 'app_scale_profile' %}">Set your height</a></p>{% endif %}
+          </td></tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="hint">Clear the target to remove a goal.</p>
     </section>
 
     <button type="submit" class="btn-primary">Save</button>
@@ -96,6 +113,7 @@
     {% endif %}
   </section>
 
+  <p class="hint"><a href="{% url 'app_password_change' %}">Change password</a></p>
   <form action="{% url 'logout' %}" method="post" class="signout">
     {% csrf_token %}
     <input type="hidden" name="next" value="{% url 'app_login' %}">

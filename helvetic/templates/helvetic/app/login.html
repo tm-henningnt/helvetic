@@ -12,9 +12,11 @@
     <p class="login-error" role="alert">That username and password do not match. Try again.</p>
     {% endif %}
     <label for="{{ form.username.id_for_label }}">Username</label>
-    <input type="text" name="username" id="{{ form.username.id_for_label }}" value="{{ form.username.value|default:'' }}" autocomplete="username" autocapitalize="none" autocorrect="off" required{% if not form.username.value %} autofocus{% endif %}>
+    <input type="text" name="username" id="{{ form.username.id_for_label }}" value="{{ form.username.value|default:'' }}" autocomplete="username" autocapitalize="none" autocorrect="off" required{% if form.username.errors %} aria-invalid="true" aria-describedby="username-error"{% endif %}{% if form.username.errors or not form.username.value %} autofocus{% endif %}>
+    {% if form.username.errors %}<p class="login-error" id="username-error" role="alert">Enter your username.</p>{% endif %}
     <label for="{{ form.password.id_for_label }}">Password</label>
-    <input type="password" name="password" id="{{ form.password.id_for_label }}" autocomplete="current-password" required{% if form.username.value %} autofocus{% endif %}>
+    <input type="password" name="password" id="{{ form.password.id_for_label }}" autocomplete="current-password" required{% if form.password.errors %} aria-invalid="true" aria-describedby="password-error"{% endif %}{% if form.username.value and not form.username.errors %} autofocus{% endif %}>
+    {% if form.password.errors %}<p class="login-error" id="password-error" role="alert">Enter your password.</p>{% endif %}
     <input type="hidden" name="next" value="{{ next|default:'/app/' }}">
     <button type="submit">Sign in</button>
   </form>

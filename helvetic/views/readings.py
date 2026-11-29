@@ -89,7 +89,7 @@ class ReadingEditView(View):
     m.weight = int(d['weight'] * 1000)
     m.body_fat = d['body_fat']
     m.scale = d['scale']
-    m.save(update_fields=['when', 'weight', 'body_fat', 'scale'])
+    m.save(update_fields=['when', 'weight', 'body_fat', 'scale', 'modified_at'])
     messages.success(request, f'Saved the weigh-in: {_label(m)}.')
     return redirect(self._done_url(m))
 
@@ -156,7 +156,9 @@ class ReadingDisownView(View):
 
   def post(self, request, pk):
     m = self._reading_or_404(pk)
-    guests.disown(request.user, m)
+    if not guests.disown(request.user, m):
+      messages.info(request, 'That weigh-in has already moved.')
+      return redirect(self.list_url)
     messages.success(request, f'Moved to Guest: {_label(m)}.', extra_tags=f'reclaim-{m.pk}')
     return redirect(self.list_url)
 

@@ -12,8 +12,9 @@ from datetime import timedelta
 
 from django.db import transaction
 from django.db.models import Q
+from django.utils import timezone
 
-from .devices import user_scales
+from .devices import accessible_scales
 from .models import GuestDismissal, Measurement
 
 # The app asks about guest readings this recent.
@@ -29,7 +30,7 @@ def claimable_scales(user):
   Scales whose guest readings the user can claim: the scales the user owns,
   and the scales the user is assigned to that allow claims.
   """
-  return user_scales(user).filter(Q(owner=user) | Q(members_can_claim=True))
+  return accessible_scales(user).filter(Q(owner=user) | Q(members_can_claim=True))
 
 
 def claimable_guests(user, now, since=LIST_WINDOW):
@@ -37,7 +38,7 @@ def claimable_guests(user, now, since=LIST_WINDOW):
   Guest readings the user can claim and has not dismissed, newest first.
   """
   return (Measurement.objects
-          .filter(user__isnull=True, scale__in=claimable_scales(user), when__gte=now - since)
+          .filter(source=Measurement.SCALE, user__isnull=True, scale__in=claimable_scales(user), when__gte=now - since)
           .exclude(dismissals__user=user)
           .select_related('scale')
           .order_by('-when', '-pk'))
@@ -72,10 +73,7 @@ def claim(user, m, now):
   claim it, or when someone else claimed it first.
   """
   allowed = claimable_guests(user, now, since=timedelta(days=36500)).filter(pk=m.pk)
-  if not allowed.exists():
-    return False
-  with transaction.atomic():
-    return Measurement.objects.filter(pk=m.pk, user__isnull=True).update(user=user) == 1
+  return allowed.update(user=user, modified_at=now) == 1
 
 
 def dismiss(user, m):
@@ -93,7 +91,7 @@ def unclaim(user, m):
   """
   if m.source != Measurement.SCALE:
     return False
-  return Measurement.objects.filter(pk=m.pk, user=user).update(user=None) == 1
+  return Measurement.objects.filter(pk=m.pk, user=user).update(user=None, modified_at=timezone.now()) == 1
 
 
 def reclaim(user, m):
@@ -104,7 +102,7 @@ def reclaim(user, m):
   if not sent.exists():
     return False
   with transaction.atomic():
-    if not Measurement.objects.filter(pk=m.pk, user__isnull=True).update(user=user):
+    if not Measurement.objects.filter(pk=m.pk, user__isnull=True).update(user=user, modified_at=timezone.now()):
       return False
     sent.delete()
   return True
@@ -118,7 +116,8 @@ def disown(user, m):
   if m.user_id != user.pk or m.source != Measurement.SCALE:
     return False
   with transaction.atomic():
-    Measurement.objects.filter(pk=m.pk, user=user).update(user=None)
+    if not Measurement.objects.filter(pk=m.pk, user=user).update(user=None, modified_at=timezone.now()):
+      return False
     GuestDismissal.objects.update_or_create(user=user, measurement=m,
                                             defaults={'kind': GuestDismissal.SENT_BACK})
   return True

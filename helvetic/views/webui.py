@@ -10,7 +10,6 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Max, Q
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
@@ -230,19 +229,14 @@ class IndexView(LoginRequiredMixin, TemplateView):
       'assigned': profile is not None and profile.used_scales.exists(),
     })
     if user.is_staff:
-      ctx['guest_count'] = Measurement.objects.filter(user__isnull=True).count()
+      ctx['guest_count'] = Measurement.objects.filter(user__isnull=True, source=Measurement.SCALE).count()
       ctx['user_count'] = User.objects.filter(is_active=True).count()
     return ctx
 
 
 class ScaleListView(LoginRequiredMixin, ListView):
   def get_queryset(self):
-    return (Scale.objects
-            .filter(Q(owner=self.request.user) | Q(users__user=self.request.user))
-            .distinct()
-            .annotate(last_upload=Max('measurement__when'))
-            .prefetch_related('users__user')
-            .order_by('name', 'pk'))
+    return devices.user_scales(self.request.user).prefetch_related('users__user')
 
 
 class ScaleEditView(LoginRequiredMixin, UpdateView):
@@ -256,6 +250,17 @@ class ScaleEditView(LoginRequiredMixin, UpdateView):
     if obj.owner_id != self.request.user.pk:
       raise PermissionDenied
     return obj
+
+  def get_context_data(self, **kwargs):
+    ctx = super().get_context_data(**kwargs)
+    members = list(self.object.users.select_related('user').order_by('user__username'))
+    sent = dict(self.object.profile_syncs.values_list('profile_id', 'last_sent'))
+    response_ids = set(self.object.response_profiles().values_list('pk', flat=True))
+    for profile in members:
+      profile.has_slot = profile.pk in response_ids
+      profile.last_sent = sent.get(profile.pk)
+    ctx.update(members=members, profile_limit=Scale.PROFILE_LIMIT)
+    return ctx
 
   def form_invalid(self, form):
     mark_invalid(form)

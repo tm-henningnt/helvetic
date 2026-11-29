@@ -1,14 +1,16 @@
 {% extends "helvetic/base.html" %}
 {# -*- mode: html; indent-tabs-mode: nil; tab-width: 2 -*- #}
-{% block title %}Waiting for the Aria · optim{% endblock %}
-{% block heading %}Waiting for the Aria{% endblock %}
-{% block sky_meta %}<p class="sky-meta">This page checks for your scale every 5 seconds.</p>{% endblock %}
+{% block title %}{% if pending %}Waiting for the Aria{% else %}Registration ended{% endif %} · optim{% endblock %}
+{% block heading %}{% if pending %}Waiting for the Aria{% else %}Registration ended{% endif %}{% endblock %}
+{% block sky_meta %}{% if pending %}<p class="sky-meta">Checking every 5 seconds.</p>{% endif %}{% endblock %}
 
 {% block content %}
+{% if pending %}
 <div class="split">
   <section aria-labelledby="wait-heading">
     <p class="waiting" id="wait-heading" role="status"><span class="pulse" aria-hidden="true"></span>Waiting for the scale to contact Helvetic</p>
     <p class="quiet measure goal-foot">The scale usually registers 30 to 60 seconds after you run the command. When it does, this page opens My devices.</p>
+    <form method="post" class="actions">{% csrf_token %}<button type="submit" class="btn">Cancel registration</button></form>
   </section>
   <aside>
     <div class="section-bar"><h2>Still waiting after two minutes?</h2></div>
@@ -16,13 +18,17 @@
       <li><a href="{% url 'register_index' %}"><span class="link-name">Start again</span><span class="link-note">Make sure that you ran the command on the scale's network</span></a></li>
       <li><a href="{% url 'scale_list' %}"><span class="link-name">Check My devices</span><span class="link-note">Open the list of scales now</span></a></li>
     </ul>
-    <p class="quiet measure goal-foot">Check that your computer is back on the home network and that the DNS redirect for <code>aria.fitbit.com</code> points at this server.</p>
+    <p class="quiet measure goal-foot">Check that your computer is back on the home network and that the DNS entries for <code>aria.fitbit.com</code> and <code>www.fitbit.com</code> point at this server.</p>
   </aside>
 </div>
+{% else %}
+<p class="quiet">This setup attempt has expired, been canceled, or been replaced. Start registration again to get a fresh command.</p>
+<p class="actions"><a class="btn is-primary" href="{% url 'register_index' %}">Start registration</a></p>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
-<script>
+{% if pending %}<script>
   setTimeout(function () { location.reload(); }, 5000);
-</script>
+</script>{% endif %}
 {% endblock %}

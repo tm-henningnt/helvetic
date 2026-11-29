@@ -10,6 +10,11 @@ def utcnow():
 	return datetime.now(timezone.utc)
 
 class Scale(models.Model):
+	PROFILE_LIMIT = 8
+	registered_at = models.DateTimeField(null=True, editable=False)
+	last_reading_received_at = models.DateTimeField(null=True, editable=False)
+	last_registration_id = models.PositiveBigIntegerField(null=True, editable=False)
+
 	name = models.CharField(
 		'Scale name',
 		max_length=64,
@@ -78,7 +83,7 @@ class Scale(models.Model):
 
 	owner = models.ForeignKey(
 		User,
-		on_delete=models.CASCADE,
+		on_delete=models.PROTECT,
 		help_text='Owner of these scales.',
 		related_name='owned_scales'
 	)
@@ -89,6 +94,10 @@ class Scale(models.Model):
 		related_name='used_scales',
 		blank=True
 	)
+
+	def response_profiles(self):
+		return self.users.filter(user__is_active=True, birth_date__isnull=False, height__gt=0).select_related(
+			'user').order_by('pk')[:self.PROFILE_LIMIT]
 
 	def __str__(self):
 		return self.name or (f'Aria {self.pk}' if self.pk is not None else 'Aria')
@@ -273,10 +282,29 @@ class Goal(models.Model):
 	def __str__(self):
 		return f'{self.user} {self.metric} {self.target}'
 
+class DeviceObservation(models.Model):
+	"""A receipt survives claiming or deleting the associated reading."""
+	scale = models.ForeignKey(Scale, on_delete=models.CASCADE)
+	fingerprint = models.CharField(max_length=64)
+
+	class Meta:
+		constraints = [models.UniqueConstraint(fields=['scale', 'fingerprint'], name='unique_device_observation')]
+
+
+class ProfileSync(models.Model):
+	scale = models.ForeignKey(Scale, on_delete=models.CASCADE, related_name='profile_syncs')
+	profile = models.ForeignKey(UserProfile, on_delete=models.CASCADE)
+	last_sent = models.DateTimeField()
+
+	class Meta:
+		constraints = [models.UniqueConstraint(fields=['scale', 'profile'], name='unique_profile_sync')]
+
+
 class Measurement(models.Model):
+	modified_at = models.DateTimeField(auto_now=True, null=True)
 	user = models.ForeignKey(
 		User,
-		on_delete=models.SET_NULL,
+		on_delete=models.PROTECT,
 		blank=True,
 		null=True,
 		related_name='measurement'

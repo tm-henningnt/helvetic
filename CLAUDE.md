@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Is
 
-Helvetic is a Django app that replaces the FitBit Aria scale's cloud service. It intercepts scale communication (requires local DNS spoofing to redirect `aria.fitbit.com`) and stores weight/body-fat measurements locally. Implements the FitBit Aria protocol v3 (binary, CRC-16-CCITT/xmodem).
+Helvetic is a Django app that replaces the FitBit Aria scale's cloud service. It intercepts scale communication (requires local DNS spoofing to redirect `aria.fitbit.com` and `www.fitbit.com` for the scale) and stores weight/body-fat measurements locally. Implements the FitBit Aria protocol v3 (binary, CRC-16-CCITT/xmodem).
 
 ## Development Rules
 
@@ -34,11 +34,6 @@ PYTHONPATH=.. ../env/bin/python manage.py test helvetic
 
 Test server (lightweight stand-in for the FitBit cloud API — point a real Aria scale at it via DNS spoof to observe raw protocol traffic):
 ```bash
-# Install testserver dependencies (separate from the main app)
-python3 -m venv testserver/env
-testserver/env/bin/pip install -r testserver/requirements.txt
-
-env/bin/python testserver/testserver.py <host> <port>
 # Must listen on port 80 so the scale can reach it
 # e.g.: env/bin/python testserver/testserver.py 0.0.0.0 80
 # or via Docker:
@@ -46,7 +41,7 @@ docker build -t helvetictest testserver/
 docker run -p 80:8000 -it helvetictest
 ```
 
-Decoded measurements are logged to stdout. Visit `http://localhost/` for config and recent log.
+Decoded measurements are logged to stdout. The HTTP root reports availability.
 
 Scale client (Aria scale simulator — sends one upload to validate DNS spoof end-to-end; scale must exist in DB):
 ```bash
@@ -57,28 +52,14 @@ env/bin/python testserver/scaleclient.py --host localhost --port 8000 --mac ... 
 
 ## Deployment / DNS Spoofing
 
-The Aria scale contacts `aria.fitbit.com` — you must redirect that hostname to your server. The scale uses port 80 (not configurable), so helvetic must listen on port 80.
-
-### DNS redirect options (pick one)
-
-**Router custom DNS entry** (simplest if your router supports it):
-Add a static DNS override: `aria.fitbit.com → <your server IP>`
-
-**dnsmasq** (run on any Linux box, point your router's DNS at it):
-```
-# /etc/dnsmasq.conf
-address=/aria.fitbit.com/192.168.1.x
-```
-
-**Pi-hole** (if already running):
-Add under *Local DNS Records*: `aria.fitbit.com → 192.168.1.x`
+For setup, re-pairing, missing profiles or missing uploads, check the scale’s DNS for both `aria.fitbit.com` and `www.fitbit.com`. Both names should reach the private HTTP frontend on port 80. Use the device-scoped DNS and proxy configuration in [Docker on Synology](README.md#docker-on-synology).
 
 ### nginx reverse proxy (recommended over running Django on port 80 directly)
 
 ```nginx
 server {
     listen 80;
-    server_name aria.fitbit.com;
+    server_name aria.fitbit.com www.fitbit.com;
     location / {
         proxy_pass http://127.0.0.1:8000;
         proxy_set_header Host $host;
@@ -103,23 +84,24 @@ The scale sends binary-packed structs; responses are also binary. See `protocol.
 - `ScaleRegisterView` — handles device registration flow
 - `ScaleValidateView` — validates auth tokens during setup
 
-**`helvetic/models.py`** — Four models:
+**`helvetic/models.py`** — Core models:
 - `Scale` — hardware record (MAC, SSID, firmware, auth_code, owner, users M2M)
 - `UserProfile` — body data for BMI calculations (height, DOB, gender)
 - `Measurement` — weight (grams) + body fat (%) per user per scale
 - `AuthorisationToken` — 1-hour expiring tokens for device pairing
+- `DeviceObservation` records device observation fingerprints for retry handling. `ProfileSync` records when the server last returned each profile to a scale.
 
-**`helvetic/views/webui.py`** — Human-facing views (all login-required): index, scale list, registration UI and curl instructions.
+**`helvetic/views/webui.py`** — Human-facing views (all login-required): index, scale settings and measurement import/export. Registration screens live in `helvetic/views/registration.py`.
 
-**`testserver/testserver.py`** — Standalone bottle.py server implementing the same FitBit cloud API as Helvetic. Useful for protocol exploration: point a real Aria scale at it (via DNS spoof) to observe decoded measurements without the full Django stack. Logs to stdout; status page at `/`. Configurable via env vars (`HEL_USER`, `HEL_HEIGHT`, etc.).
+**`testserver/testserver.py`** — Standalone Python 3 WSGI server implementing the same FitBit cloud API as Helvetic. Useful for protocol exploration: point a real Aria scale at it (via DNS spoof) to observe decoded measurements without the full Django stack. Logs to stdout; status page at `/`. Configurable via env vars (`HEL_USER`, `HEL_HEIGHT`, etc.).
 
 ### Protocol Notes
 
 - Binary format, little-endian structs, CRC-16-CCITT (xmodem) validation
-- Version 3 protocol — `crc16` library handles checksums
+- Version 3 uses `binascii.crc_hqx(data, 0)` for checksums
 - `protocol.md` documents the full message structures
 - Auth: scale's `auth_code` (base16) checked on every upload; tokens expire after 1 hour
 
 ### Settings
 
-`helv_test/helv_test/settings.py` — SQLite3, `DEBUG=True` by default. The `helvetic` app is in `INSTALLED_APPS`. Static files served from `helvetic/static/`.
+`helv_test/helv_test/settings.py` — SQLite3. Set `HELVETIC_DEBUG=1` to enable debug mode. The `helvetic` app is in `INSTALLED_APPS`. Static files served from `helvetic/static/`.

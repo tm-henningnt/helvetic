@@ -18,7 +18,7 @@
 
   <aside>
     <div class="section-bar"><h2>Before you start</h2></div>
-    <p class="quiet measure">The DNS redirect for <code>aria.fitbit.com</code> must point at this server. Without it, the scale cannot reach Helvetic.</p>
+    <p class="quiet measure">The DNS entries for <code>aria.fitbit.com</code> and <code>www.fitbit.com</code> must point at this server. Without it, the scale cannot reach Helvetic.</p>
     <form method="post" action="{% url 'register_curl' %}" class="actions">
       {% csrf_token %}
       <button type="submit" class="btn is-primary">Start registration</button>

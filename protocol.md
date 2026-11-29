@@ -171,8 +171,9 @@ struct aria_user {
 	uint32 weight2,
 
 	uint32 timestamp,
-
-	uint32 unknown1 = 0,
+	// Helvetic encodes 77 bytes per profile. Earlier notes placed another
+	// zero word here. Verify its placement against a multi-profile device
+	// capture before changing the encoder or treating it as a profile field.
 };
 
 enum gender_type uint8 {

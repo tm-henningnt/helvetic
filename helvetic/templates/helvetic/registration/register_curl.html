@@ -39,7 +39,7 @@
   <li>
     <h2>Rejoin your home network and wait</h2>
     <p>The Aria contacts Helvetic to complete the registration. The next page checks for the scale every 5 seconds.</p>
-    <div class="actions"><a href="{% url 'register_status' %}" class="btn is-primary">I ran the command</a></div>
+    <div class="actions"><a href="{% url 'register_status' %}?attempt={{ auth_token.pk }}" class="btn is-primary">I ran the command</a></div>
   </li>
 </ol>
 {% endblock %}

@@ -103,14 +103,21 @@ body.shell {
 }
 
 /* In an iPhone home-screen app with a translucent status bar, iOS sizes the
-   viewport as if the status bar were still there, so a shell pinned to the
-   viewport stops one status bar short of the screen bottom. Size the shell
-   from the screen instead. The script in base.html sets --app-h; the
-   fallback adds the status bar height. */
+   layout viewport one status bar short of the screen bottom. iOS clips a
+   fixed element at the layout viewport, so a fixed shell cannot reach the
+   screen bottom. In this mode the shell is in normal flow and takes its
+   height from the screen. The script in base.html sets --app-h. The html
+   element does not scroll, so only the sheet scrolls. */
 @media (display-mode: standalone) {
+  html:has(body.shell) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
   body.shell {
-    bottom: auto;
-    height: var(--app-h, calc(100% + env(safe-area-inset-top)));
+    position: relative;
+    inset: auto;
+    height: var(--app-h, 100vh);
   }
 }
 

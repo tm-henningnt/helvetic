@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>helvetic — your Fitbit Aria, back from the cloud</title>
+  <meta name="description" content="A self-hosted server for the Fitbit Aria Wi-Fi scale, with the optim web and phone app. Your weigh-ins stay on your own network.">
+  <meta name="theme-color" content="#0B1830">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="helvetic — your Fitbit Aria, back from the cloud">
+  <meta property="og:description" content="A self-hosted server for the Fitbit Aria Wi-Fi scale, with the optim web and phone app.">
+  <meta property="og:image" content="assets/phone-features-dark.webp">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+  <a class="brand" href="#top"><img src="assets/icon-32.png" alt="" width="24" height="24">helvetic</a>
+  <nav aria-label="Sections">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#screens">Screens</a>
+    <a href="#install">Set it up</a>
+    <a href="#credits">Credits</a>
+    <a class="nav-gh" href="https://github.com/tm-henningnt/helvetic">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- One front runs down the chart: from the H system, under the phones,
+       through the route, to the setup steps. -->
+  <svg class="page-front" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M560 40 C 700 52 820 70 860 96 S 720 150 520 205 S 120 300 260 380 S 860 470 640 560 S 160 680 90 760"/>
+  </svg>
+
+  <!-- System 1: the problem and the offer. -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="system system-h" aria-hidden="true"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><b class="mark">H</b></div>
+    <div class="system system-l" aria-hidden="true"><span class="ring"></span><span class="ring r2"></span><b class="mark">L</b></div>
+
+    <div class="hero-copy">
+      <h1 id="hero-title">Your Aria, back from the cloud.</h1>
+      <p class="lede">A self-hosted server for the Fitbit Aria Wi-Fi scale, with the <b>optim</b> web and phone app. Your weigh-ins stay on your own network.</p>
+      <div class="cmd" aria-label="Commands to get, build and start helvetic">
+        <code><span class="prompt" aria-hidden="true">$</span> git clone https://github.com/tm-henningnt/helvetic.git</code>
+        <code><span class="prompt" aria-hidden="true">$</span> cd helvetic</code>
+        <code><span class="prompt" aria-hidden="true">$</span> docker buildx build --load -t helvetic:local .</code>
+        <code><span class="prompt" aria-hidden="true">$</span> HELVETIC_UI_HOST=helvetic.example.lan docker compose up -d</code>
+      </div>
+      <p class="cmd-note">Then point the scale at your server: the <a href="#install">DNS and proxy steps</a> follow below.</p>
+      <p class="actions">
+        <a class="btn btn-primary" href="#install">Set it up</a>
+        <a class="btn" href="https://github.com/tm-henningnt/helvetic">View on GitHub</a>
+      </p>
+    </div>
+
+    <div class="low-note"><span class="low-ring" aria-hidden="true"></span><b class="low-mark" aria-hidden="true">L</b><p><b>Fitbit cloud:</b> not needed.<br><b>Aria uploads:</b> sent to your server.</p></div>
+    <img class="hero-phones" src="assets/phone-features-dark.webp" width="1632" height="844"
+         alt="The optim phone app: a 'Was this your weigh-in?' prompt with two scale warnings, the guest weigh-ins list, the Scales list, and the Add weigh-in form">
+  </section>
+
+  <!-- System 2: what you get. -->
+  <section class="band" id="features" aria-labelledby="features-title">
+    <div class="system system-h small" aria-hidden="true"><span class="ring r1"></span><span class="ring r2"></span><b class="mark">H</b></div>
+    <h2 id="features-title">What you get</h2>
+    <div class="feature-grid">
+      <dl class="features">
+        <div><dt>The scale keeps working</dt><dd>helvetic answers the Aria in place of the Fitbit cloud. The scale still shows your name and your weight.</dd></div>
+        <div><dt>A phone app for the household</dt><dd>Add optim to the iPhone home screen. It shows the latest weigh-in, a smoothed trend and the history.</dd></div>
+        <div><dt>Goals with a forecast</dt><dd>Set a goal for weight, body fat or BMI. The chart draws the forecast and the projected date.</dd></div>
+        <div><dt>Live updates</dt><dd>A new weigh-in shows in the open app within about a minute, with the trend and the projections.</dd></div>
+        <div><dt>Guest weigh-ins, sorted out</dt><dd>When the scale cannot tell two people apart, the app asks "Was this your weigh-in?".</dd></div>
+        <div><dt>Scale status</dt><dd>A warning for a low battery or a scale that stopped uploading. Snooze it or turn it off.</dd></div>
+        <div><dt>Your history, kept</dt><dd>Import your Fitbit weight export. Export CSV at any time. Add weigh-ins by hand.</dd></div>
+        <div><dt>Runs on a NAS</dt><dd>One Docker container with SQLite. Made for Synology, and it runs anywhere Docker runs.</dd></div>
+      </dl>
+      <img class="feature-phones" src="assets/phone-dark.webp" width="1632" height="844" loading="lazy"
+           alt="The optim phone app: Today with the trend chart and goals, the Weigh-ins list, a weigh-in, and Profile">
+    </div>
+  </section>
+
+  <!-- The front: how a weigh-in travels. -->
+  <section class="band" id="how" aria-labelledby="how-title">
+    <h2 id="how-title">A weigh-in, from the scale to your phone</h2>
+    <ol class="route">
+      <li><b>You step on the Aria</b><span>The scale measures weight and body fat.</span></li>
+      <li><b>It calls aria.fitbit.com</b><span>Over Wi-Fi, in plain HTTP, as it always has.</span></li>
+      <li><b>Your DNS sends it home</b><span>A local DNS entry points the Fitbit hostnames at your server.</span></li>
+      <li><b>helvetic stores it</b><span>The server answers the scale and keeps the weigh-in in SQLite.</span></li>
+      <li><b>optim shows it</b><span>The trend, the goals and the forecast update in the app.</span></li>
+    </ol>
+  </section>
+
+  <!-- System 3: the screens. -->
+  <section class="band" id="screens" aria-labelledby="screens-title">
+    <div class="system system-l small right" aria-hidden="true"><span class="ring"></span><b class="mark">L</b></div>
+    <h2 id="screens-title">On the desktop too</h2>
+    <p class="section-copy">The same look on a larger screen: the Overview with the trend and the goal forecast, every weigh-in with its source, and the trend graph.</p>
+    <img class="shot shot-wide" src="assets/desktop-overview-dark.webp" width="1200" height="750" loading="lazy" alt="The optim desktop Overview in dark mode">
+    <div class="shot-pair">
+      <img class="shot" src="assets/desktop-weighins.webp" width="1200" height="750" loading="lazy" alt="The optim desktop Weigh-ins list, with the source of each weigh-in">
+      <img class="shot" src="assets/desktop-graph.webp" width="1200" height="750" loading="lazy" alt="The optim desktop trend graph with the goal forecast">
+    </div>
+    <p class="note">The screenshots show synthetic demo data.</p>
+  </section>
+
+  <!-- System 4: set it up. -->
+  <section class="band" id="install" aria-labelledby="install-title">
+    <div class="system system-h small" aria-hidden="true"><span class="ring r1"></span><span class="ring r2"></span><b class="mark">H</b></div>
+    <h2 id="install-title">Set it up</h2>
+    <p class="caution"><b>Caution:</b> the Aria sends its weigh-ins and its pairing token over plain HTTP. Keep the scale's routes on your home network.</p>
+    <ol class="steps">
+      <li>
+        <h3>Get the code and build the image for your NAS</h3>
+        <p>Use <code>linux/amd64</code> for an x86-64 NAS or <code>linux/arm64</code> for an ARM64 NAS.</p>
+        <pre><code>git clone https://github.com/tm-henningnt/helvetic.git
+cd helvetic
+docker buildx build --platform linux/amd64 --load -t helvetic:local .</code></pre>
+      </li>
+      <li>
+        <h3>Start the container</h3>
+        <p>Create a project from <code>compose.yaml</code>. Set the hostname that your browser uses, and your time zone.</p>
+        <pre><code>HELVETIC_UI_HOST=helvetic.example.lan
+HELVETIC_TIME_ZONE=Europe/Oslo</code></pre>
+      </li>
+      <li>
+        <h3>Put a reverse proxy in front</h3>
+        <p>Serve the browser hostname over HTTPS. Serve <code>aria.fitbit.com</code> and <code>www.fitbit.com</code> over HTTP on port 80 for the scale only.</p>
+      </li>
+      <li>
+        <h3>Create the first admin</h3>
+        <pre><code>docker compose exec helvetic python manage.py createsuperuser</code></pre>
+      </li>
+      <li>
+        <h3>Point the scale home</h3>
+        <p>Add a local DNS entry that sends <code>aria.fitbit.com</code> to your server. Then register the scale under <b>My devices</b>.</p>
+      </li>
+    </ol>
+    <p class="section-copy">The <a href="https://github.com/tm-henningnt/helvetic#docker-on-synology">README</a> has the full guide, including Synology Container Manager and Portainer.</p>
+    <p class="note">helvetic is tested on the original Wi-Fi Aria with firmware 35. The Aria 2 and the Aria Air are not verified. This is a household project, shared as is.</p>
+  </section>
+
+  <!-- Credits: who built what. -->
+  <section class="band" id="credits" aria-labelledby="credits-title">
+    <h2 id="credits-title">Built on the work of others</h2>
+    <p class="section-copy">helvetic has a long history. This fork adds the optim web and phone app and the Docker packaging. The protocol work and the original server came first, from other people.</p>
+    <ol class="timeline">
+      <li>
+        <p class="when">2014–2018</p>
+        <h3>The original project — Michael Farrell</h3>
+        <p>Reverse engineered the Aria protocol and documented it. Wrote the original Django server, the scale registration flow and the test server.</p>
+        <p><a href="https://github.com/micolous/helvetic">micolous/helvetic</a></p>
+      </li>
+      <li>
+        <p class="when">2017</p>
+        <h3>Two users on one scale — Colin Arnott</h3>
+        <p>Added support for two users on the same scale.</p>
+      </li>
+      <li>
+        <p class="when">2026</p>
+        <h3>The BobMoron/helvetic fork</h3>
+        <p>Upgraded the server to Django 4.2 and Python 3. Added a test suite, profiles, CSV export and import, graphs, user management, a registration status page and a scale simulator.</p>
+        <p><a href="https://github.com/BobMoron/helvetic/commits/master">Commit history</a></p>
+      </li>
+      <li class="now">
+        <p class="when">2026</p>
+        <h3>This fork — Henning Naarlien‑Tolpinrud</h3>
+        <p>Hardened the server and packaged it for Docker on Synology. Redesigned the web pages as optim, building on the earlier web pages, and added the phone app, the trend and forecast chart, goals and projections, manual weigh-ins, guest weigh-in claims, scale status warnings and live updates.</p>
+        <p>This work was done with the help of AI coding assistants: OpenAI Codex and Anthropic Claude Code. Codex also generated the app icon and the artwork.</p>
+        <p><a href="https://github.com/tm-henningnt/helvetic">tm-henningnt/helvetic</a></p>
+      </li>
+    </ol>
+    <p class="note">helvetic is free software under the <a href="https://github.com/tm-henningnt/helvetic/blob/master/COPYING">GNU Affero General Public License v3</a>. It is not affiliated with Fitbit or Google. Fitbit and Aria are trademarks of Google LLC.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p><img src="assets/icon-32.png" alt="" width="20" height="20"> helvetic, with the optim app</p>
+  <p><a href="https://github.com/tm-henningnt/helvetic">Source on GitHub</a> · <a href="https://github.com/micolous/helvetic">The original project</a> · <a href="https://github.com/tm-henningnt/helvetic/blob/master/COPYING">AGPL-3.0</a></p>
+</footer>
+</body>
+</html>

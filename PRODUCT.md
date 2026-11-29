@@ -12,7 +12,7 @@ The primary users are the owner and the members of one household. The owner is t
 
 A household member steps on the Aria scale, then opens the web UI on a phone. The member checks the latest reading and the weight trend over weeks and months.
 
-Helvetic is a private tool. It is not built or supported for other self-hosters.
+Helvetic is built for one household. The code is public on GitHub, with a website in `site/` for other Aria owners who want to run it. It is shared as is, without support.
 
 ## Product Purpose
 
@@ -58,7 +58,7 @@ Constraints:
 
 ## Brand Commitments
 
-The product name is `optim`, written in lowercase. The name continues a font joke. The Aria scale is Arial without the last letter, and the original name `helvetic` was Helvetica without the last letter. `optim` is Optima without the last letter. Optima is the typeface known for balance, and the name also points at goals. The repository, the Django app, and the Docker image keep the name `helvetic`. The home-screen icon is the generated scale-and-trend icon set in `helvetic/static/helvetic/app/icon-*.png`. DESIGN.md holds the palette.
+The project is called Helvetic, and the repository, the Django app, and the Docker image use `helvetic`. The web UI and the phone app show the name `optim`, written in lowercase. The name continues a font joke: the Aria scale is Arial without the last letter, helvetic is Helvetica without the last letter, and optim is Optima without the last letter. Optima is the typeface known for balance, and the name also points at goals. The home-screen icon is the generated scale-and-trend icon set in `helvetic/static/helvetic/app/icon-*.png`. DESIGN.md holds the palette. The README shows screenshots of the web UI in `docs/screenshots/`.
 
 ## Evidence on Hand
 

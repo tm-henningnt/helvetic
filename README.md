@@ -1,8 +1,23 @@
-# optim
+<p align="center">
+  <img src="docs/screenshots/banner.webp" alt="helvetic — your Fitbit Aria scale, without the Fitbit cloud. Self-hosted, with the optim web and phone app." width="100%">
+</p>
 
-*optim* replaces the FitBit cloud service for the Aria Wi-Fi Smart Scale. It intercepts the scale's HTTP traffic locally, stores weight and body-fat measurements in a SQLite database, and provides a web UI for viewing data, managing users, and exporting/importing history.
+<p align="center">
+  <a href="https://tm-henningnt.github.io/helvetic/">Website</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#docker-on-synology">Docker on Synology</a> ·
+  <a href="#local-development">Local development</a> ·
+  <a href="#registering-a-scale">Registering a scale</a>
+</p>
 
-The repository, the Django app, and the Docker image use the name `helvetic`. The web UI and the phone app show the name optim.
+# helvetic
+
+*helvetic* replaces the FitBit cloud service for the Aria Wi-Fi Smart Scale. It intercepts the scale's HTTP traffic locally, stores weight and body-fat measurements in a SQLite database, and provides a web UI for viewing data, managing users, and exporting/importing history.
+
+The web UI and the phone app have their own name, *optim*. The name continues the font joke: the Aria scale is Arial without the last letter, helvetic is Helvetica without the last letter, and optim is Optima without the last letter. The repository, the Django app, and the Docker image keep the name `helvetic`.
+
+The project website is at <https://tm-henningnt.github.io/helvetic/>. It also credits the people whose work helvetic builds on.
 
 The server implements the original Wi-Fi Aria protocol v3. The project protocol notes record testing on firmware 35. Aria 2 and Aria Air compatibility has not been verified.
 
@@ -12,14 +27,63 @@ The server implements the original Wi-Fi Aria protocol v3. The project protocol 
 
 - **Scale integration** — receives measurements from the Aria, responds with user profiles and preferences
 - **Device registration** — full WiFi setup flow with curl-based AP configuration and browser-based status polling
-- **User profiles** — height, DOB, gender (used for BMI/body-fat calculations)
+- **User profiles** — height, DOB, gender (used for BMI/body-fat calculations), and a display name for the app
 - **Scale configuration** — assign users to a scale, choose display unit (kg / lbs / stones)
-- **Measurement history** — paginated list with the trend per reading, and a trend chart with goal forecasts
-- **Manual weigh-ins** — add readings by hand in the phone app
-- **Phone app** — `/app/` shows the latest weigh-in, a smoothed weight trend, and the history; add it to the iPhone home screen
+- **Weigh-in history** — a list with the trend per weigh-in and the source of each weigh-in (scale, manual, or imported), and a trend chart with goal forecasts
+- **Phone app** — `/app/` shows the latest weigh-in, a smoothed weight trend, goals, and the history; add it to the iPhone home screen
+- **Live updates** — a new weigh-in shows in the open app within about a minute, with the trend and the projections
+- **Goals** — one goal each for weight, body fat, and BMI, with a projected date and month-end projections
+- **Manual weigh-ins** — add, edit, and delete weigh-ins by hand
+- **Guest weigh-ins** — staff assign guest weigh-ins to a profile; scale users can claim their own, and the app asks "Was this your weigh-in?" right after a guest weigh-in
+- **Scale status** — warnings for a low battery or a scale that has stopped uploading, which each user can snooze or turn off
 - **CSV export** — download your data in helvetic format (`date`, `weight_kg`, `body_fat_pct`)
 - **CSV import** — import history from helvetic exports or Fitbit weight exports (kg or lbs); duplicates skipped automatically
 - **User management** — staff users can create, list, and deactivate accounts
+
+---
+
+## Screenshots
+
+The screenshots show synthetic demo data. The phone and Overview pictures follow your GitHub theme (light or dark).
+
+### The phone app
+
+Today, Weigh-ins, a weigh-in, and Profile.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/phone-dark.webp">
+  <img src="docs/screenshots/phone-light.webp" alt="optim phone app: Today with the trend chart and goals, the Weigh-ins list, a manual weigh-in, and Profile with goals">
+</picture>
+
+### Features at work
+
+The "Was this your weigh-in?" prompt and two scale warnings, the guest weigh-ins you can claim, the scale status on Profile, and a manual weigh-in.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/phone-features-dark.webp">
+  <img src="docs/screenshots/phone-features-light.webp" alt="optim phone app: a guest weigh-in prompt with battery and upload warnings, the guest weigh-ins list, the Scales list with warning settings, and the Add weigh-in form">
+</picture>
+
+### The desktop pages
+
+The Overview, with the trend, the goal forecast, devices, and the household.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-overview-dark.webp">
+  <img src="docs/screenshots/desktop-overview.webp" alt="optim desktop Overview">
+</picture>
+
+<p>
+  <img src="docs/screenshots/desktop-weighins.webp" alt="optim desktop Weigh-ins list with the source of each weigh-in" width="49%">
+  <img src="docs/screenshots/desktop-graph.webp" alt="optim desktop trend graph with the goal forecast" width="49%">
+</p>
+
+### Sign-in
+
+<p>
+  <img src="docs/screenshots/phone-sign-in.webp" alt="optim sign-in on the phone" width="24%">
+  <img src="docs/screenshots/desktop-sign-in.webp" alt="optim sign-in on the desktop" width="73%">
+</p>
 
 ---
 

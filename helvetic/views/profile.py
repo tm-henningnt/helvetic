@@ -32,7 +32,7 @@ class ProfileView(LoginRequiredMixin, View):
       'profile': profile,
       'name': display_name(request.user, profile),
       'goal_rows': _goal_rows(request.user),
-      'scales': profile.used_scales.order_by('ssid', 'hw_address'),
+      'scales': profile.used_scales.order_by('name', 'pk'),
       'measurement': profile.latest_measurement(),
     })
 

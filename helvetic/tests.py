@@ -732,6 +732,21 @@ class ScaleEditViewTest(TestCase):
         self.scale.refresh_from_db()
         self.assertEqual(self.scale.unit, Scale.POUNDS)
 
+    def test_owner_can_name_a_scale_in_settings(self):
+        shared_profile = make_profile(self.other)
+        self.scale.users.add(shared_profile)
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get(self.url), 'Scale name')
+        resp = self.client.post(self.url, {'name': 'Upstairs', 'unit': self.scale.unit,
+                                          'users': [shared_profile.pk]})
+        self.assertRedirects(resp, reverse('scale_list'))
+        self.scale.refresh_from_db()
+        self.assertEqual(self.scale.name, 'Upstairs')
+        self.assertIn(shared_profile, self.scale.users.all())
+        self.assertContains(self.client.get(reverse('scale_list')), 'Upstairs')
+        self.assertContains(self.client.get(reverse('measurement_import')),
+                            f'<option value="{self.scale.pk}">Upstairs</option>', html=True)
+
     def test_valid_post_assigns_user_profile(self):
         profile = make_profile(self.owner)
         self.client.force_login(self.owner)
@@ -833,6 +848,42 @@ class UserListViewTest(TestCase):
         resp = self.client.get(self.url)
         self.assertContains(resp, 'staff')
         self.assertContains(resp, 'regular')
+
+    def test_staff_edits_existing_profile_names_without_access_to_goals(self):
+        profile = make_profile(self.regular)
+        goal = Goal.objects.create(user=self.regular, metric=Goal.WEIGHT, target=Decimal('73.1'))
+        url = reverse('user_profile_names', args=[self.regular.pk])
+        self.client.force_login(self.staff)
+        self.assertContains(self.client.get(self.url), f'href="{url}"')
+
+        resp = self.client.get(url)
+        self.assertEqual(set(resp.context['form'].fields), {'display_name', 'short_name'})
+        self.assertNotContains(resp, '73.1')
+        resp = self.client.post(url, {'display_name': 'Alex Martin', 'short_name': 'Alex',
+                                      'height_cm': '190', 'weight-target': '60.0'})
+        self.assertRedirects(resp, self.url)
+        profile.refresh_from_db()
+        goal.refresh_from_db()
+        self.assertEqual(profile.display_name, 'Alex Martin')
+        self.assertEqual(profile.short_name_formatted().strip(), 'ALEX')
+        self.assertEqual(profile.height, 1700)
+        self.assertEqual(goal.target, Decimal('73.1'))
+
+    def test_only_staff_can_open_or_submit_the_names_editor(self):
+        profile = make_profile(self.regular)
+        url = reverse('user_profile_names', args=[self.regular.pk])
+        self.client.force_login(self.regular)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.post(url, {'display_name': 'Blocked', 'short_name': 'Blocked'}).status_code,
+                         403)
+        profile.refresh_from_db()
+        self.assertEqual(profile.short_name, 'Alice')
+
+    def test_names_editor_requires_an_existing_profile(self):
+        url = reverse('user_profile_names', args=[self.regular.pk])
+        self.client.force_login(self.staff)
+        self.assertNotContains(self.client.get(self.url), f'href="{url}"')
+        self.assertEqual(self.client.get(url).status_code, 404)
 
 
 class UserCreateViewTest(TestCase):
@@ -1153,9 +1204,10 @@ class MeasurementImportViewTest(TestCase):
     def test_scale_dropdown_only_contains_own_scales(self):
         self.client.force_login(self.user)
         resp = self.client.get(self.url)
-        content = resp.content.decode()
-        self.assertIn('AABBCCDDEEFF', content)
-        self.assertNotIn('112233445566', content)
+        self.assertContains(resp, f'<option value="{self.owner_scale.pk}">Aria {self.owner_scale.pk}</option>',
+                            html=True)
+        self.assertNotContains(resp, f'Aria {self.other_scale.pk}')
+        self.assertNotContains(resp, self.owner_scale.hw_address)
 
     def test_post_auto_helvetic_creates_measurement(self):
         self.client.force_login(self.user)
@@ -1346,10 +1398,12 @@ class AdminSmokeTest(TestCase):
 
 class ModelStrTest(TestCase):
 
-    def test_scale_str_returns_hw_address(self):
+    def test_unnamed_scales_have_distinct_labels_on_the_same_network(self):
         owner = make_user()
         scale = make_scale(owner, hw_address='AABBCCDDEEFF')
-        self.assertEqual(str(scale), 'AABBCCDDEEFF')
+        other = make_scale(owner, hw_address='AABBCCDDEE00', ssid=scale.ssid)
+        self.assertEqual(str(scale), f'Aria {scale.pk}')
+        self.assertEqual(str(other), f'Aria {other.pk}')
 
     def test_userprofile_str_returns_username(self):
         user = make_user(username='alice')
@@ -2033,7 +2087,7 @@ class GuestMeasurementViewTest(TestCase):
         self.staff.is_staff = True
         self.staff.save()
         self.member = make_user(username='member')
-        self.profile = make_profile(self.member)
+        make_profile(self.member)
         self.scale = make_scale(self.staff)
         self.url = reverse('guest_measurements')
 
@@ -2043,6 +2097,18 @@ class GuestMeasurementViewTest(TestCase):
     def test_staff_only(self):
         self.client.force_login(self.member)
         self.assertEqual(self.client.get(self.url).status_code, 403)
+        guest = self._guest(71100)
+        self.assertEqual(self.client.post(self.url, {'measurement': [guest.pk], 'user': self.member.pk}).status_code, 403)
+
+    def test_staff_can_assign_to_active_account_without_a_scale_profile(self):
+        member = make_user(username='no_scale_profile')
+        guest = self._guest(71100)
+        self.client.force_login(self.staff)
+        self.assertContains(self.client.get(self.url), member.username)
+        resp = self.client.post(self.url, {'measurement': [guest.pk], 'user': member.pk})
+        self.assertRedirects(resp, self.url)
+        guest.refresh_from_db()
+        self.assertEqual(guest.user, member)
 
     def test_lists_only_guest_measurements(self):
         self._guest(71100)
@@ -2055,7 +2121,7 @@ class GuestMeasurementViewTest(TestCase):
     def test_assigns_selected(self):
         a, b = self._guest(71100), self._guest(72200)
         self.client.force_login(self.staff)
-        resp = self.client.post(self.url, {'measurement': [a.pk], 'profile': self.profile.pk})
+        resp = self.client.post(self.url, {'measurement': [a.pk], 'user': self.member.pk})
         self.assertRedirects(resp, self.url)
         a.refresh_from_db(); b.refresh_from_db()
         self.assertEqual(a.user, self.member)
@@ -2064,17 +2130,21 @@ class GuestMeasurementViewTest(TestCase):
     def test_does_not_reassign_owned_measurement(self):
         owned = Measurement.objects.create(user=self.staff, scale=self.scale, when=utcnow(), weight=80000)
         self.client.force_login(self.staff)
-        self.client.post(self.url, {'measurement': [owned.pk], 'profile': self.profile.pk})
+        self.client.post(self.url, {'measurement': [owned.pk], 'user': self.member.pk})
         owned.refresh_from_db()
         self.assertEqual(owned.user, self.staff)
 
-    def test_requires_selection_and_profile(self):
+    def test_requires_selection_and_active_user(self):
         g = self._guest(71100)
         self.client.force_login(self.staff)
-        resp = self.client.post(self.url, {'profile': self.profile.pk})
+        resp = self.client.post(self.url, {'user': self.member.pk})
         self.assertContains(resp, 'Select one or more weigh-ins.')
-        resp = self.client.post(self.url, {'measurement': [g.pk]})
-        self.assertContains(resp, 'Select a profile.')
+        self.member.is_active = False
+        self.member.save(update_fields=['is_active'])
+        resp = self.client.post(self.url, {'measurement': [g.pk], 'user': self.member.pk})
+        self.assertContains(resp, 'Select a user.')
+        g.refresh_from_db()
+        self.assertIsNone(g.user_id)
 
 
 class AppAddWeighInViewTest(TestCase):
@@ -2088,6 +2158,16 @@ class AppAddWeighInViewTest(TestCase):
         self.scale.users.add(self.profile)
         self.url = reverse('app_add')
         self.client.force_login(self.user)
+
+    def test_scale_picker_uses_names_when_scales_share_a_network(self):
+        self.scale.name = 'Upstairs'
+        self.scale.save(update_fields=['name'])
+        second = make_scale(self.user, hw_address='AABBCCDDEE00', ssid=self.scale.ssid)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Upstairs')
+        self.assertContains(response, f'Aria {second.pk}')
+        self.assertNotContains(response, self.scale.ssid)
+        self.assertNotContains(response, self.scale.hw_address)
 
     def test_get_prefills_now(self):
         resp = self.client.get(self.url)
@@ -2301,18 +2381,18 @@ class ScaleAlertSettingTest(TestCase):
 
     def test_confirmation_with_undo(self):
         resp = self.client.post(self.url, {'action': 'mute', 'next': '/app/'}, follow=True)
-        self.assertContains(resp, 'Warnings for TestNet are off.')
+        self.assertContains(resp, f'Warnings for Aria {self.scale.pk} are off.')
         self.assertContains(resp, '>Undo</button>')
         self.client.post(self.url, {'action': 'unmute', 'next': '/app/'})
         self.assertTrue(self._banner())
         resp = self.client.post(self.url, {'action': 'snooze', 'next': '/app/'}, follow=True)
-        self.assertContains(resp, 'Warnings for TestNet are snoozed until')
+        self.assertContains(resp, f'Warnings for Aria {self.scale.pk} are snoozed until')
 
     def test_confirmation_on_profile_sits_in_scales(self):
         nxt = reverse('app_settings') + '#scales'
         resp = self.client.post(self.url, {'action': 'mute', 'next': nxt}, follow=True)
         html = resp.content.decode()
-        self.assertIn('Warnings for TestNet are off.', html)
+        self.assertIn(f'Warnings for Aria {self.scale.pk} are off.', html)
         self.assertNotIn('turn them on in Profile', html)
         self.assertLess(html.index('id="scales-heading"'), html.index('class="confirm"'))
 
@@ -2520,6 +2600,25 @@ class GuestClaimTest(TestCase):
         self._claim('claim')
         self.guest.refresh_from_db()
         self.assertEqual(self.guest.user, self.owner)
+
+    def test_staff_app_actions_are_always_for_the_signed_in_user(self):
+        self.owner.is_staff = True
+        self.owner.save(update_fields=['is_staff'])
+        self.client.force_login(self.owner)
+        url = reverse('guest_claim', args=[self.guest.pk])
+        self.client.post(url, {'action': 'claim', 'user': self.other.pk})
+        self.guest.refresh_from_db()
+        self.assertEqual(self.guest.user, self.owner)
+
+        other_reading = Measurement.objects.filter(user=self.other).first()
+        self.assertEqual(self._claim('unclaim', m=other_reading).status_code, 404)
+        self.assertEqual(self.client.post(reverse('app_reading_disown',
+                                                   args=[other_reading.pk])).status_code, 404)
+        other_reading.refresh_from_db()
+        self.assertEqual(other_reading.user, self.other)
+        self._claim('unclaim')
+        self.guest.refresh_from_db()
+        self.assertIsNone(self.guest.user_id)
 
     def test_claim_first_wins(self):
         resp = self.client.post(reverse('guest_claim', args=[self.guest.pk]),

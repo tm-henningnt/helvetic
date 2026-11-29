@@ -2,7 +2,7 @@
 {% for m in guest_prompts %}
 <div class="prompt">
   <p class="prompt-q">Was this your weigh-in?</p>
-  <p class="prompt-r"><b>{{ m.weight_kg|floatformat:1 }}&nbsp;kg</b> on the {{ m.scale.ssid|default:m.scale.hw_address }} scale at {{ m.when|time:"H:i" }}{% if m.distance is not None %}. That is {{ m.distance|floatformat:1 }}&nbsp;kg from your trend.{% endif %}</p>
+  <p class="prompt-r"><b>{{ m.weight_kg|floatformat:1 }}&nbsp;kg</b> on {{ m.scale }} at {{ m.when|time:"H:i" }}{% if m.distance is not None %}. That is {{ m.distance|floatformat:1 }}&nbsp;kg from your trend.{% endif %}</p>
   <form class="prompt-actions" method="post" action="{% url 'guest_claim' m.pk %}">
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ request.get_full_path }}">

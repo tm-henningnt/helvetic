@@ -5,9 +5,9 @@ from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
-from django.views.generic import ListView, FormView, View
+from django.views.generic import ListView, FormView, UpdateView, View
 
-from ..forms import UserCreateForm
+from ..forms import ProfileNamesForm, UserCreateForm
 from ..models import Measurement, UserProfile
 from ..site_forms import mark_invalid
 
@@ -40,6 +40,24 @@ class UserCreateView(StaffRequiredMixin, FormView):
     return super().form_invalid(form)
 
 
+class UserProfileNamesView(StaffRequiredMixin, UpdateView):
+  queryset = UserProfile.objects.select_related('user')
+  slug_field = 'user_id'
+  slug_url_kwarg = 'user_id'
+  form_class = ProfileNamesForm
+  template_name = 'helvetic/user_profile_names.html'
+  success_url = reverse_lazy('user_list')
+
+  def form_valid(self, form):
+    self.object = form.save(commit=False)
+    self.object.save(update_fields=['display_name', 'short_name'])
+    return redirect(self.success_url)
+
+  def form_invalid(self, form):
+    mark_invalid(form)
+    return super().form_invalid(form)
+
+
 class UserDeactivateView(StaffRequiredMixin, View):
   http_method_names = ['post']
 
@@ -54,8 +72,7 @@ class UserDeactivateView(StaffRequiredMixin, View):
 
 class GuestMeasurementView(StaffRequiredMixin, View):
   """
-  Lists measurements that have no user, and assigns selected ones to a user
-  with a profile.
+  Lists guest weigh-ins and assigns them to active user accounts.
   """
   template_name = 'helvetic/guest_measurements.html'
   page_size = 200
@@ -66,7 +83,7 @@ class GuestMeasurementView(StaffRequiredMixin, View):
       'measurements': qs[:self.page_size],
       'total': qs.count(),
       'page_size': self.page_size,
-      'profiles': UserProfile.objects.filter(user__is_active=True).select_related('user').order_by('user__username'),
+      'recipients': User.objects.filter(is_active=True).select_related('userprofile').order_by('username'),
       'error': error,
     }
 
@@ -75,10 +92,6 @@ class GuestMeasurementView(StaffRequiredMixin, View):
 
   def post(self, request):
     ids = [i for i in request.POST.getlist('measurement') if i.isdigit()]
-    profile_id = request.POST.get('profile', '')
-    profile = None
-    if profile_id.isdigit():
-      profile = UserProfile.objects.filter(pk=profile_id, user__is_active=True).select_related('user').first()
     if not ids:
       return render(request, self.template_name, self._context('Select one or more weigh-ins.'))
     action = request.POST.get('action')
@@ -91,8 +104,10 @@ class GuestMeasurementView(StaffRequiredMixin, View):
       noun = 'weigh-in' if count == 1 else 'weigh-ins'
       messages.success(request, f'Deleted {count} guest {noun}.')
       return redirect('guest_measurements')
-    if profile is None:
-      return render(request, self.template_name, self._context('Select a profile.'))
-    count = Measurement.objects.filter(pk__in=ids, user__isnull=True).update(user=profile.user)
-    messages.success(request, f'Assigned {count} weigh-in(s) to {profile.user.get_username()}.')
+    user_id = request.POST.get('user', '')
+    target = User.objects.filter(pk=user_id, is_active=True).first() if user_id.isdigit() else None
+    if target is None:
+      return render(request, self.template_name, self._context('Select a user.'))
+    count = Measurement.objects.filter(pk__in=ids, user__isnull=True).update(user=target)
+    messages.success(request, f'Assigned {count} weigh-in(s) to {target.get_username()}.')
     return redirect('guest_measurements')

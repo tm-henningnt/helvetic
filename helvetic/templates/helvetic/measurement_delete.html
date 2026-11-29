@@ -12,7 +12,7 @@
     <div><dt>Weight</dt><dd>{{ m.weight_kg|floatformat:1 }}&nbsp;kg</dd></div>
     <div><dt>Body fat</dt><dd>{% if m.body_fat %}{{ m.body_fat|floatformat:1 }}&nbsp;%{% else %}Not measured{% endif %}</dd></div>
     <div><dt>Source</dt><dd>{{ m.get_source_display }}</dd></div>
-    <div><dt>Assigned to</dt><dd>{{ m.scale.ssid|default:m.scale.hw_address }}</dd></div>
+    <div><dt>Scale</dt><dd>{{ m.scale }}</dd></div>
   </dl>
   <p class="actions"><a class="btn is-primary" href="{{ cancel_url }}">Keep it</a><button type="submit" class="btn">Delete weigh-in</button></p>
 </form>

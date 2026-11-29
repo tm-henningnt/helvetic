@@ -5,7 +5,7 @@
 {% block sky_meta %}<p class="sky-meta">{% if total %}{{ total }} weigh-in{{ total|pluralize }} to assign{% else %}Nothing to assign{% endif %}</p>{% endblock %}
 
 {% block content %}
-<p class="quiet measure form-gap">The scale stores a weigh-in as a guest weigh-in when it cannot match it to an assigned profile. Select weigh-ins, then assign them to a profile.</p>
+<p class="quiet measure form-gap">The scale stores a weigh-in as a guest weigh-in when it cannot match it to an assigned profile. Select the weigh-ins and the user they belong to.</p>
 
 {% if error %}<div class="notices"><p class="notice is-error" role="alert">{{ error }}</p></div>{% endif %}
 
@@ -14,11 +14,11 @@
   {% csrf_token %}
   <div class="toolbar">
     <div class="field">
-      <label for="profile">Assign to</label>
-      <select name="profile" id="profile">
-        <option value="">Select a profile</option>
-        {% for p in profiles %}
-        <option value="{{ p.pk }}">{{ p.user.get_username }}{% if p.display_name %} ({{ p.display_name }}){% endif %}</option>
+      <label for="user">Assign to</label>
+      <select name="user" id="user">
+        <option value="">Select a user</option>
+        {% for recipient in recipients %}
+        <option value="{{ recipient.pk }}">{{ recipient.get_username }}{% if recipient.userprofile.display_name %} ({{ recipient.userprofile.display_name }}){% endif %}</option>
         {% endfor %}
       </select>
     </div>
@@ -44,7 +44,7 @@
         <tr>
           <td class="check"><input type="checkbox" name="measurement" value="{{ m.pk }}" id="m{{ m.pk }}" aria-label="Select {{ m.when|date:'Y-m-d H:i' }}"></td>
           <td class="when"><label for="m{{ m.pk }}"><b>{{ m.when|date:"D j M Y" }}</b><span>{{ m.when|time:"H:i" }}</span></label></td>
-          <td class="hide-narrow soft">{{ m.scale.ssid|default:m.scale.hw_address }}</td>
+          <td class="hide-narrow soft">{{ m.scale }}</td>
           <td class="num kg-cell">{{ m.weight_kg|floatformat:1 }}</td>
           <td class="num fat-cell">{% if m.body_fat %}{{ m.body_fat|floatformat:1 }}{% else %}<span class="soft">–</span>{% endif %}</td>
         </tr>

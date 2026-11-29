@@ -41,9 +41,9 @@
 
     {% if form.fields.scale.queryset.count > 1 %}
     <div class="field add-scale">
-      <label for="{{ form.scale.id_for_label }}">Assigned to</label>
+      <label for="{{ form.scale.id_for_label }}">{{ form.scale.label }}</label>
       <select name="{{ form.scale.html_name }}" id="{{ form.scale.id_for_label }}">
-        {% for s in form.fields.scale.queryset %}<option value="{{ s.pk }}"{% if form.scale.value|stringformat:'s' == s.pk|stringformat:'s' %} selected{% endif %}>{{ s.ssid|default:s.hw_address }}</option>{% endfor %}
+        {% for s in form.fields.scale.queryset %}<option value="{{ s.pk }}"{% if form.scale.value|stringformat:'s' == s.pk|stringformat:'s' %} selected{% endif %}>{{ s }}</option>{% endfor %}
       </select>
     </div>
     {% else %}

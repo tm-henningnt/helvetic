@@ -10,7 +10,7 @@
   <p class="notice">Delete {{ selected|length }} guest weigh-in{{ selected|length|pluralize }}? You cannot undo this.</p>
   <dl class="facts">
     {% for m in selected %}
-    <div><dt>{{ m.when|date:"D j M Y, H:i" }} · {{ m.scale.ssid|default:m.scale.hw_address }}</dt><dd>{{ m.weight_kg|floatformat:1 }}&nbsp;kg</dd></div>
+    <div><dt>{{ m.when|date:"D j M Y, H:i" }} · {{ m.scale }}</dt><dd>{{ m.weight_kg|floatformat:1 }}&nbsp;kg</dd></div>
     <input type="hidden" name="measurement" value="{{ m.pk }}">
     {% endfor %}
   </dl>

@@ -16,7 +16,7 @@
         <div><dt>Date of birth</dt><dd>{{ profile.birth_date|date:"j M Y" }} <span class="soft">· {{ profile.age }} years</span></dd></div>
         <div><dt>Height</dt><dd>{{ profile.height_cm }} <span class="soft">cm</span></dd></div>
         <div><dt>Gender</dt><dd>{{ profile.get_gender_display }}</dd></div>
-        <div><dt>Scales</dt>{% if scales %}<dd>{% for s in scales %}{{ s.ssid|default:s.hw_address }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% else %}<dd class="is-empty">Not assigned to a scale</dd>{% endif %}</div>
+        <div><dt>Scales</dt>{% if scales %}<dd>{% for s in scales %}{{ s }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% else %}<dd class="is-empty">Not assigned to a scale</dd>{% endif %}</div>
       </dl>
     </section>
 

@@ -242,7 +242,7 @@ class ScaleListView(LoginRequiredMixin, ListView):
             .distinct()
             .annotate(last_upload=Max('measurement__when'))
             .prefetch_related('users__user')
-            .order_by('ssid', 'hw_address'))
+            .order_by('name', 'pk'))
 
 
 class ScaleEditView(LoginRequiredMixin, UpdateView):

@@ -11,7 +11,7 @@
   <table class="data">
     <thead>
       <tr>
-        <th scope="col">Network</th>
+        <th scope="col">Scale</th>
         <th scope="col" class="hide-narrow">MAC address</th>
         <th scope="col" class="hide-narrow">Users</th>
         <th scope="col">Last upload</th>
@@ -24,14 +24,14 @@
     <tbody>
       {% for scale in object_list %}
       <tr>
-        <td><b>{{ scale.ssid|default:"–" }}</b></td>
+        <td><b>{{ scale }}</b></td>
         <td class="hide-narrow mono">{{ scale.hw_address }}</td>
         <td class="hide-narrow">{% for p in scale.users.all %}{{ p.display_name|default:p.user.get_username }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="soft">None</span>{% endfor %}</td>
         <td>{% if scale.last_upload %}{{ scale.last_upload|date:"j M Y, H:i" }}{% else %}<span class="soft">None yet</span>{% endif %}</td>
         <td class="num">{% if scale.battery_percent is not None %}{{ scale.battery_percent }}&nbsp;%{% else %}<span class="soft">–</span>{% endif %}</td>
         <td class="hide-narrow">{{ scale.get_unit_display }}</td>
         <td class="hide-narrow num">{% if scale.fw_version %}{{ scale.fw_version }}{% else %}<span class="soft">–</span>{% endif %}</td>
-        <td class="act">{% if scale.owner == request.user %}<a href="{% url 'scale_edit' scale.pk %}" class="btn is-small">Settings<span class="sr-only"> for {{ scale.ssid|default:scale.hw_address }}</span></a>{% else %}<span class="soft">Shared</span>{% endif %}</td>
+        <td class="act">{% if scale.owner == request.user %}<a href="{% url 'scale_edit' scale.pk %}" class="btn is-small">Settings<span class="sr-only"> for {{ scale }}</span></a>{% else %}<span class="soft">Shared</span>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>

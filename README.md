@@ -34,11 +34,11 @@ The server implements the original Wi-Fi Aria protocol v3. The project protocol 
 - **Live updates** — a new weigh-in shows in the open app within about a minute, with the trend and the projections
 - **Goals** — one goal each for weight, body fat, and BMI, with a projected date and month-end projections
 - **Manual weigh-ins** — add, edit, and delete weigh-ins by hand
-- **Guest weigh-ins** — staff assign guest weigh-ins to a profile; scale users can claim their own, and the app asks "Was this your weigh-in?" right after a guest weigh-in
+- **Guest weigh-ins** — staff can assign guest weigh-ins to active accounts, and eligible scale users can claim their own in the app
 - **Scale status** — warnings for a low battery or a scale that has stopped uploading, which each user can snooze or turn off
 - **CSV export** — download your data in helvetic format (`date`, `weight_kg`, `body_fat_pct`)
 - **CSV import** — import history from helvetic exports or Fitbit weight exports (kg or lbs); duplicates skipped automatically
-- **User management** — staff users can create, list, and deactivate accounts
+- **User management** — staff can create, list, and deactivate accounts and edit the app and scale names on existing profiles
 
 ---
 
@@ -159,11 +159,11 @@ HELVETIC_DEBUG=1 PYTHONPATH=.. ../env/bin/python manage.py runserver 127.0.0.1:8
 | `/app/login/` | Sign-in page for the phone app |
 | `/app/history/` | Phone app: all weigh-ins |
 | `/app/settings/` | Phone app: display name, goals, sign out |
-| `/measurements/guests/` | Guest weigh-ins: assign them to a profile (staff only) |
+| `/measurements/guests/` | Assign guest weigh-ins to an active user (staff only) |
 | `/profile/` | View your profile |
 | `/profile/edit/` | Set height, DOB, gender, display name |
 | `/scales/` | List scales you own or are assigned to |
-| `/scales/<id>/edit/` | Set display unit, assign user profiles |
+| `/scales/<id>/edit/` | Name a scale, set its units, and manage its profiles |
 | `/scales/register/` | Register a new scale |
 | `/measurements/` | Paginated measurement history |
 | `/measurements/graph/` | Weight and body-fat chart |
@@ -171,6 +171,7 @@ HELVETIC_DEBUG=1 PYTHONPATH=.. ../env/bin/python manage.py runserver 127.0.0.1:8
 | `/measurements/import/` | Import from helvetic or Fitbit CSV |
 | `/users/` | User list (staff only) |
 | `/users/create/` | Create a user (staff only) |
+| `/users/<id>/profile/` | Edit an existing user's app display name and scale short name (staff only) |
 | `/admin/` | Django admin |
 
 ### Phone app
@@ -201,11 +202,11 @@ The app projects each goal as a straight line from the trend now. The slope is t
 
 ### Guest weigh-ins
 
-The scale stores a reading as a guest reading when it cannot match the reading to an assigned profile. Staff users can assign guest readings to a profile:
+The scale stores a reading as a guest reading when it cannot match the reading to an assigned profile. Staff users can assign guest readings to any active user on the web:
 
 1. Open **Guest weigh-ins** in the navigation bar.
 2. Select the readings.
-3. Select the profile in **Assign to**.
+3. Select the user in **Assign to**.
 4. Click **Assign selected**.
 
 ---

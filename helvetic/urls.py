@@ -118,6 +118,12 @@ urlpatterns = [
   ),
 
   re_path(
+    r'^users/(?P<user_id>\d+)/profile/$',
+    usermgmt.UserProfileNamesView.as_view(),
+    name='user_profile_names'
+  ),
+
+  re_path(
     r'^app/$',
     app.AppView.as_view(),
     name='app'

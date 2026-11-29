@@ -103,7 +103,7 @@
         {% for s in scales %}
         <li>
           <a href="{% if s.owner_id == user.pk %}{% url 'scale_edit' s.pk %}{% else %}{% url 'scale_list' %}{% endif %}">
-            <span class="link-name">{{ s.ssid|default:s.hw_address }}</span>
+            <span class="link-name">{{ s }}</span>
             <span class="link-note">{% if s.status.last_contact %}Last upload {{ s.status.last_contact|date:"j M Y, H:i" }}{% else %}No uploads yet{% endif %}{% if s.battery_percent is not None %} · {% if s.status.battery_current %}Battery{% else %}Last battery{% endif %} {{ s.battery_percent }}&nbsp;%{% endif %}</span>{% if s.status.needs_attention %}<span class="link-warn">{% if s.status.state == 'low' %}Battery low{% else %}Not uploading{% endif %}</span>{% endif %}
           </a>
         </li>

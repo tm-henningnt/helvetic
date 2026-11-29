@@ -21,7 +21,7 @@
     <li{% if not m.close %} class="is-far"{% endif %}>
       <div class="guest-main">
         <span class="guest-kg">{{ m.weight_kg|floatformat:1 }}&nbsp;kg</span>
-        <span class="guest-note">{{ m.when|date:"D j M, H:i" }} · {{ m.scale.ssid|default:m.scale.hw_address }}{% if m.distance is not None %} · {{ m.distance|floatformat:1 }}&nbsp;kg from your trend{% endif %}</span>
+        <span class="guest-note">{{ m.when|date:"D j M, H:i" }} · {{ m.scale }}{% if m.distance is not None %} · {{ m.distance|floatformat:1 }}&nbsp;kg from your trend{% endif %}</span>
       </div>
       <form class="guest-actions" method="post" action="{% url 'guest_claim' m.pk %}">
         {% csrf_token %}

@@ -34,7 +34,7 @@ def user_scales(user):
           .filter(Q(owner=user) | Q(users__user=user))
           .distinct()
           .annotate(last_upload=Max('measurement__when'))
-          .order_by('ssid', 'hw_address'))
+          .order_by('name', 'pk'))
 
 
 @dataclass
@@ -86,7 +86,7 @@ def scale_status(scale, now):
   Return the ScaleStatus of a scale. The scale may carry a last_upload
   annotation from user_scales().
   """
-  name = scale.ssid or scale.hw_address
+  name = str(scale)
   contacts = [t for t in (scale.last_seen, getattr(scale, 'last_upload', None)) if t]
   last = max(contacts) if contacts else None
   battery = scale.battery_percent

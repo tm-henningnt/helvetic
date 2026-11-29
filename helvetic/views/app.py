@@ -374,7 +374,7 @@ class ScaleAlertSettingView(LoginRequiredMixin, View):
     if action not in self.ACTIONS:
       return HttpResponseBadRequest('Unknown action')
     setting, _ = ScaleAlertSetting.objects.get_or_create(user=request.user, scale=scale)
-    name = scale.ssid or scale.hw_address
+    name = str(scale)
     undo = f'undo-{scale.pk}'
     if action == 'snooze':
       setting.snoozed_until = timezone.now() + devices.SNOOZE_FOR

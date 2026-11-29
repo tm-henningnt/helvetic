@@ -3,7 +3,7 @@ from django.contrib import admin
 from .models import Scale, UserProfile, Measurement, AuthorisationToken
 
 class ScaleAdmin(admin.ModelAdmin):
-	list_display = ('hw_address', 'ssid', 'owner')
+	list_display = ('__str__', 'hw_address', 'ssid', 'owner')
 
 
 class UserProfileAdmin(admin.ModelAdmin):

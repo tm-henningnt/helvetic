@@ -146,11 +146,11 @@ class OverviewTest(TestCase):
     self.assertContains(resp, 'class="goal-line"')
 
   def test_lists_devices_with_last_upload(self):
-    scale = Scale.objects.create(hw_address='AABBCCDDEEFF', ssid='Home', owner=self.user,
+    scale = Scale.objects.create(name='Upstairs', hw_address='AABBCCDDEEFF', ssid='Home', owner=self.user,
                                  battery_percent=64)
     _readings(self.user, scale, [75.0])
     resp = self.client.get(self.url)
-    self.assertContains(resp, 'Home')
+    self.assertContains(resp, 'Upstairs')
     self.assertContains(resp, '64&nbsp;%')
     self.assertContains(resp, 'Last upload')
 

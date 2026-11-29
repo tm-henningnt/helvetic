@@ -10,6 +10,13 @@ def utcnow():
 	return datetime.now(timezone.utc)
 
 class Scale(models.Model):
+	name = models.CharField(
+		'Scale name',
+		max_length=64,
+		blank=True,
+		help_text='For example, Upstairs. Leave blank to use the default name.'
+	)
+
 	hw_address = models.CharField(
 		'Hardware address',
 		max_length=12,
@@ -84,7 +91,7 @@ class Scale(models.Model):
 	)
 
 	def __str__(self):
-		return self.hw_address
+		return self.name or (f'Aria {self.pk}' if self.pk is not None else 'Aria')
 
 class UserProfile(models.Model):
 	user = models.OneToOneField(

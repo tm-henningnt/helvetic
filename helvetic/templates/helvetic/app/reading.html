@@ -20,7 +20,7 @@
       <div><dt>Date and time</dt><dd><time datetime="{{ m.when|date:'c' }}">{{ m.when|date:"D j M Y, H:i" }}</time></dd></div>
       <div><dt>Body fat</dt><dd>{% if m.body_fat %}{{ m.body_fat|floatformat:1 }}&nbsp;%{% else %}Not measured{% endif %}</dd></div>
       <div><dt>Source</dt><dd class="detail-source">{% include "helvetic/_source_icon.html" with source=m.source %}{{ m.get_source_display }}</dd></div>
-      <div><dt>Assigned to</dt><dd>{{ m.scale.ssid|default:m.scale.hw_address }}</dd></div>
+      <div><dt>Scale</dt><dd>{{ m.scale }}</dd></div>
     </dl>
     {% if m.source == 'scale' %}
     <p class="hint">Weigh-ins from the scale cannot be edited. If this is someone else's weigh-in, move it to Guest.</p>

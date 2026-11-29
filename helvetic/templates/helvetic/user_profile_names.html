@@ -1,0 +1,17 @@
+{% extends "helvetic/base.html" %}
+{% block title %}Edit names · optim{% endblock %}
+{% block heading %}Edit names{% endblock %}
+{% block sky_meta %}<p class="sky-meta">{{ object.user.get_username }}</p>{% endblock %}
+
+{% block content %}
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% for field in form %}
+  {% include "helvetic/_field.html" %}
+  {% endfor %}
+  <div class="actions">
+    <button type="submit" class="btn is-primary">Save names</button>
+    <a href="{% url 'user_list' %}" class="btn">Cancel</a>
+  </div>
+</form>
+{% endblock %}

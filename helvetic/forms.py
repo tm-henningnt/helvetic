@@ -15,12 +15,20 @@ _ascii_validator = RegexValidator(
   'Only letters, digits, and spaces are allowed (ASCII only).'
 )
 
-class UserProfileForm(forms.ModelForm):
+class ProfileNamesForm(forms.ModelForm):
   short_name = forms.CharField(
     max_length=20,
     validators=[_ascii_validator],
     help_text='Up to 20 characters, shown on the scale display.'
   )
+
+  class Meta:
+    model = UserProfile
+    fields = ['display_name', 'short_name']
+    labels = {'display_name': 'App display name'}
+
+
+class UserProfileForm(ProfileNamesForm):
   height_cm = forms.IntegerField(
     label='Height (cm)',
     min_value=50,
@@ -30,8 +38,7 @@ class UserProfileForm(forms.ModelForm):
     widget=forms.DateInput(attrs={'type': 'date'}),
   )
 
-  class Meta:
-    model = UserProfile
+  class Meta(ProfileNamesForm.Meta):
     fields = ['short_name', 'birth_date', 'gender']
 
   def __init__(self, *args, **kwargs):
@@ -63,17 +70,20 @@ class ScaleConfigForm(forms.ModelForm):
 
   class Meta:
     model = Scale
-    fields = ['unit', 'users', 'members_can_claim']
+    fields = ['name', 'unit', 'users', 'members_can_claim']
     widgets = {'unit': forms.RadioSelect}
 
   def __init__(self, *args, owner=None, **kwargs):
     super().__init__(*args, **kwargs)
     if owner is not None:
-      self.fields['users'].queryset = UserProfile.objects.filter(user=owner)
+      allowed = models.Q(user=owner)
+      if self.instance.pk is not None:
+        allowed |= models.Q(used_scales=self.instance)
+      self.fields['users'].queryset = UserProfile.objects.filter(allowed).distinct()
 
 
 class MeasurementImportForm(forms.Form):
-  scale = forms.ModelChoiceField(queryset=Scale.objects.none(), label='Assigned to')
+  scale = forms.ModelChoiceField(queryset=Scale.objects.none(), label='Scale')
   format = forms.ChoiceField(choices=[], label='File format')
   file = forms.FileField(label='CSV file')
   fitbit_weight_unit = forms.ChoiceField(
@@ -86,7 +96,7 @@ class MeasurementImportForm(forms.Form):
     from .importers.registry import registry
     super().__init__(*args, **kwargs)
     if user is not None:
-      self.fields['scale'].queryset = Scale.objects.filter(owner=user)
+      self.fields['scale'].queryset = Scale.objects.filter(owner=user).order_by('name', 'pk')
     self.fields['format'].choices = [('auto', 'Auto-detect')] + registry.choices()
 
   def clean_file(self):
@@ -232,7 +242,7 @@ class ManualWeighInForm(forms.Form):
     required=False,
     widget=forms.NumberInput(attrs={'inputmode': 'decimal', 'step': '0.1'}),
   )
-  scale = forms.ModelChoiceField(queryset=Scale.objects.none(), empty_label=None, label='Assigned to')
+  scale = forms.ModelChoiceField(queryset=Scale.objects.none(), empty_label=None, label='Scale')
 
   def __init__(self, *args, user, instance=None, **kwargs):
     bound = bool(args and args[0] is not None) or kwargs.get('data') is not None
@@ -249,7 +259,6 @@ class ManualWeighInForm(forms.Form):
     self.fields['scale'].queryset = (
       Scale.objects.filter(models.Q(owner=user) | models.Q(users__user=user))
       .distinct().order_by('pk'))
-    self.fields['scale'].label_from_instance = lambda scale: scale.ssid or scale.hw_address
 
   def clean_when(self):
     when = self.cleaned_data['when']

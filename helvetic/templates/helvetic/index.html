@@ -78,6 +78,9 @@
       {% if not profile %}
       <p>First create your profile. The scale uses it to show your name and to calculate body fat.</p>
       <p class="actions"><a class="btn is-primary" href="{% url 'profile_edit' %}">Create profile</a></p>
+      {% elif not profile.ready_for_scale %}
+      <p>Enter your height and date of birth to finish your profile for the scale.</p>
+      <p class="actions"><a class="btn is-primary" href="{% url 'profile_edit' %}">Complete profile</a></p>
       {% elif not scales %}
       <p>No scale is registered to your account yet. Register the Aria, or ask the owner of the household scale to assign your profile to it.</p>
       <p class="actions"><a class="btn is-primary" href="{% url 'register_index' %}">Register an Aria</a><a class="btn" href="{% url 'measurement_import' %}">Import a CSV file</a></p>

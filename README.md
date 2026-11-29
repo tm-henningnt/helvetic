@@ -38,7 +38,7 @@ The server implements the original Wi-Fi Aria protocol v3. The project protocol 
 - **Scale status** — warnings for a low battery or a scale that has stopped uploading, which each user can snooze or turn off
 - **CSV export** — download your data in helvetic format (`date`, `weight_kg`, `body_fat_pct`)
 - **CSV import** — import history from helvetic exports or Fitbit weight exports (kg or lbs); duplicates skipped automatically
-- **User management** — staff can create, list, and deactivate accounts and edit the app and scale names on existing profiles
+- **User management** — staff can create, list, and deactivate accounts and set names for the app and scale
 
 ---
 
@@ -146,7 +146,7 @@ HELVETIC_DEBUG=1 PYTHONPATH=.. ../env/bin/python manage.py runserver 127.0.0.1:8
 1. Log in and go to **Scales → Register new scale**.
 2. Follow the curl instructions — they give you the exact command to send to the scale's temporary AP (`192.168.240.1`).
 3. After running the curl command, reconnect your computer to your home network and click **Check status**.
-4. Set up your profile under **My profile**, then open the scale settings and assign that profile to the scale. The Aria learns the profile on its next successful upload. Readings from user IDs without an active, assigned profile are stored as guest measurements.
+4. Set up profiles under **My profile**, or have staff set names under **Users → Edit names**. As the scale owner, open its settings to assign profiles. The Aria learns each assigned profile on its next successful upload after that user fills in their height and date of birth. Readings from user IDs without a complete, active, assigned profile are stored as guest measurements.
 
 ---
 
@@ -171,7 +171,7 @@ HELVETIC_DEBUG=1 PYTHONPATH=.. ../env/bin/python manage.py runserver 127.0.0.1:8
 | `/measurements/import/` | Import from helvetic or Fitbit CSV |
 | `/users/` | User list (staff only) |
 | `/users/create/` | Create a user (staff only) |
-| `/users/<id>/profile/` | Edit an existing user's app display name and scale short name (staff only) |
+| `/users/<id>/profile/` | Set a user's app display name and scale short name (staff only) |
 | `/admin/` | Django admin |
 
 ### Phone app

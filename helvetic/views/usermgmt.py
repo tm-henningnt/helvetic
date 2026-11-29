@@ -41,16 +41,16 @@ class UserCreateView(StaffRequiredMixin, FormView):
 
 
 class UserProfileNamesView(StaffRequiredMixin, UpdateView):
-  queryset = UserProfile.objects.select_related('user')
-  slug_field = 'user_id'
-  slug_url_kwarg = 'user_id'
   form_class = ProfileNamesForm
   template_name = 'helvetic/user_profile_names.html'
   success_url = reverse_lazy('user_list')
 
+  def get_object(self, queryset=None):
+    user = get_object_or_404(User.objects.select_related('userprofile'), pk=self.kwargs['user_id'])
+    return getattr(user, 'userprofile', None) or UserProfile(user=user)
+
   def form_valid(self, form):
-    self.object = form.save(commit=False)
-    self.object.save(update_fields=['display_name', 'short_name'])
+    UserProfile.objects.update_or_create(user_id=self.object.user_id, defaults=form.cleaned_data)
     return redirect(self.success_url)
 
   def form_invalid(self, form):

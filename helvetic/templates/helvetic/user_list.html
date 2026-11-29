@@ -25,9 +25,7 @@
         <td>{% if u.is_superuser %}<span class="tag is-on">Owner</span>{% elif u.is_staff %}<span class="tag is-on">Staff</span>{% else %}<span class="tag">Member</span>{% endif %}</td>
         <td>{% if u.is_active %}Active{% else %}<span class="soft">Inactive</span>{% endif %}</td>
         <td class="act">
-          {% if u.userprofile %}
           <a class="btn is-small" href="{% url 'user_profile_names' u.pk %}">Edit names<span class="sr-only"> for {{ u.username }}</span></a>
-          {% endif %}
           {% if u.is_active and u != request.user %}{% if not u.is_superuser or request.user.is_superuser %}
           <form method="post" action="{% url 'user_deactivate' u.pk %}">
             {% csrf_token %}

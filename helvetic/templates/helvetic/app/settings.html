@@ -25,6 +25,9 @@
         {% if name_form.display_name.errors %}<p class="field-error" id="name-error">{{ name_form.display_name.errors.0 }}</p>{% endif %}
         <p class="hint">Shown in the app. Leave it empty to use your login name, {{ user.get_username }}.</p>
       </div>
+      {% if not profile.ready_for_scale %}
+      <p class="hint"><a href="{% url 'profile_edit' %}">Complete your profile</a> to sync it to the scale.</p>
+      {% endif %}
       {% else %}
       <p class="quiet">Create your profile before you set a display name. <a href="{% url 'profile_edit' %}">Create profile</a></p>
       {% endif %}

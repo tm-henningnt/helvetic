@@ -124,7 +124,9 @@ class ScaleUploadView(View):
 		scale.last_seen = utcnow()
 		scale.save(update_fields=["auth_code", "battery_percent", "fw_version", "last_seen"])
 
-		scale_users = list(scale.users.filter(user__is_active=True).order_by("pk")[:8])
+		scale_users = list(scale.users.filter(
+			user__is_active=True, birth_date__isnull=False, height__gt=0,
+		).order_by("pk")[:8])
 		user_ids = {profile.user_id for profile in scale_users}
 		now = utcnow()
 		Measurement.objects.bulk_create([

@@ -257,6 +257,23 @@ class ScaleUploadViewTest(TestCase):
         self.assertEqual([u['user_id'] for u in parse_response(response.content)['users']],
                          [self.owner.pk])
 
+    def test_scale_sync_waits_until_assigned_profile_is_complete(self):
+        member = make_user(username='member')
+        profile = UserProfile.objects.create(user=member, short_name='Alex')
+        self.scale.users.add(profile)
+        body = build_upload_body(self.MAC, self.AUTH, measurements=[{'uid': member.pk, 'weight': 71000}])
+        response = self._post(body)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(parse_response(response.content)['users'], [])
+        self.assertIsNone(Measurement.objects.get().user_id)
+
+        profile.birth_date = date(1990, 1, 1)
+        profile.height = 1700
+        profile.save(update_fields=['birth_date', 'height'])
+        response = self._post(build_upload_body(self.MAC, self.AUTH, measurements=[]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([u['user_id'] for u in parse_response(response.content)['users']], [member.pk])
+
     def test_zero_body_fat_is_stored_as_none(self):
         body = build_upload_body(self.MAC, self.AUTH, measurements=[
             {'weight': 70000, 'fat1': 0},
@@ -753,12 +770,27 @@ class ScaleEditViewTest(TestCase):
         self.client.post(self.url, {'unit': Scale.KILOGRAMS, 'users': [profile.pk]})
         self.assertIn(profile, self.scale.users.all())
 
-    def test_cannot_assign_other_users_profile(self):
+    def test_owner_can_assign_other_users_profile(self):
         other_profile = make_profile(self.other, short_name='Other')
         self.client.force_login(self.owner)
+        self.assertContains(self.client.get(self.url), self.other.username)
         resp = self.client.post(self.url, {'unit': Scale.KILOGRAMS, 'users': [other_profile.pk]})
-        self.assertEqual(resp.status_code, 200)  # form error, not redirect
-        self.assertNotIn(other_profile, self.scale.users.all())
+        self.assertRedirects(resp, reverse('scale_list'))
+        self.assertIn(other_profile, self.scale.users.all())
+
+    def test_owner_can_assign_incomplete_profile_but_not_inactive_new_member(self):
+        pending = UserProfile.objects.create(user=self.other, short_name='Other')
+        inactive = make_user(username='inactive')
+        inactive.is_active = False
+        inactive.save(update_fields=['is_active'])
+        inactive_profile = make_profile(inactive)
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get(self.url), 'other (profile incomplete)')
+        self.assertRedirects(self.client.post(self.url, {'unit': self.scale.unit, 'users': [pending.pk]}),
+                             reverse('scale_list'))
+        response = self.client.post(self.url, {'unit': self.scale.unit, 'users': [inactive_profile.pk]})
+        self.assertTrue(response.context['form'].errors.get('users'))
+        self.assertEqual(list(self.scale.users.all()), [pending])
 
 
 # ---------------------------------------------------------------------------
@@ -879,11 +911,28 @@ class UserListViewTest(TestCase):
         profile.refresh_from_db()
         self.assertEqual(profile.short_name, 'Alice')
 
-    def test_names_editor_requires_an_existing_profile(self):
+    def test_staff_can_set_names_before_user_completes_profile(self):
         url = reverse('user_profile_names', args=[self.regular.pk])
         self.client.force_login(self.staff)
-        self.assertNotContains(self.client.get(self.url), f'href="{url}"')
-        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertContains(self.client.get(self.url), f'href="{url}"')
+        self.assertContains(self.client.get(url), 'App display name')
+        self.assertRedirects(self.client.post(url, {'display_name': 'Alex Martin', 'short_name': 'Alex',
+                                                  'birth_date': '1990-01-01', 'height': '1900'}), self.url)
+        profile = UserProfile.objects.get(user=self.regular)
+        self.assertEqual(profile.display_name, 'Alex Martin')
+        self.assertEqual(profile.short_name, 'Alex')
+        self.assertIsNone(profile.birth_date)
+        self.assertIsNone(profile.height)
+
+        self.client.force_login(self.regular)
+        self.assertContains(self.client.get(reverse('profile_edit')), 'Alex Martin')
+        resp = self.client.post(reverse('profile_edit'), {
+            'display_name': 'Alex Martin', 'short_name': 'Alex', 'birth_date': '1990-01-01',
+            'height_cm': 170, 'gender': UserProfile.UNKNOWN,
+        })
+        self.assertRedirects(resp, reverse('profile'))
+        profile.refresh_from_db()
+        self.assertTrue(profile.ready_for_scale)
 
 
 class UserCreateViewTest(TestCase):

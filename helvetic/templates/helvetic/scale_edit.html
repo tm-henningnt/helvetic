@@ -30,7 +30,7 @@
 
   <fieldset class="fieldset">
     <legend>{{ form.users.label }}</legend>
-    <p class="hint form-gap">The scale shows these profiles and matches each weigh-in to one of them.</p>
+    <p class="hint form-gap">Choose who uses this scale. A user needs to fill in their height and date of birth before their profile syncs to the scale.</p>
     {% if form.users.field.queryset %}
     <div class="choices">
       {% for cb in form.users %}
@@ -38,7 +38,7 @@
       {% endfor %}
     </div>
     {% else %}
-    <p class="quiet">No profiles to assign. <a href="{% url 'profile_edit' %}">Create your profile</a> first.</p>
+    <p class="quiet">No profiles to assign yet. {% if request.user.is_staff %}Set up names for members on the <a href="{% url 'user_list' %}">Users page</a>.{% else %}Ask staff to set up names, or have members complete their profiles.{% endif %}</p>
     {% endif %}
     {% if form.users.errors %}<p class="field-error form-note" id="{{ form.users.auto_id }}-error">{{ form.users.errors|join:" " }}</p>{% endif %}
   </fieldset>

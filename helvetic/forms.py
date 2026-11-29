@@ -43,8 +43,8 @@ class UserProfileForm(ProfileNamesForm):
 
   def __init__(self, *args, **kwargs):
     super().__init__(*args, **kwargs)
-    if self.instance and self.instance.pk:
-      self.fields['height_cm'].initial = self.instance.height // 10
+    if self.instance.pk:
+      self.fields['height_cm'].initial = self.instance.height_cm
 
   def save(self, commit=True):
     instance = super().save(commit=False)
@@ -73,13 +73,15 @@ class ScaleConfigForm(forms.ModelForm):
     fields = ['name', 'unit', 'users', 'members_can_claim']
     widgets = {'unit': forms.RadioSelect}
 
-  def __init__(self, *args, owner=None, **kwargs):
+  def __init__(self, *args, **kwargs):
     super().__init__(*args, **kwargs)
-    if owner is not None:
-      allowed = models.Q(user=owner)
-      if self.instance.pk is not None:
-        allowed |= models.Q(used_scales=self.instance)
-      self.fields['users'].queryset = UserProfile.objects.filter(allowed).distinct()
+    allowed = models.Q(user__is_active=True)
+    if self.instance.pk is not None:
+      allowed |= models.Q(used_scales=self.instance)
+    field = self.fields['users']
+    field.queryset = (UserProfile.objects.filter(allowed).select_related('user')
+                      .order_by('user__username').distinct())
+    field.label_from_instance = lambda p: str(p) if p.ready_for_scale else f'{p} (profile incomplete)'
 
 
 class MeasurementImportForm(forms.Form):

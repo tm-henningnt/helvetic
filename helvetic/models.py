@@ -111,10 +111,14 @@ class UserProfile(models.Model):
 	)
 
 	birth_date = models.DateField(
+		null=True,
+		blank=True,
 		help_text='Date when the user was born.'
 	)
 
 	height = models.PositiveIntegerField(
+		null=True,
+		blank=True,
 		help_text='Height of the user, in millimetres. Used to calculate body fat.'
 	)
 
@@ -150,13 +154,19 @@ class UserProfile(models.Model):
 		If no argument is specified, the age is calculated relative to today (in
 		UTC).
 		"""
+		if self.birth_date is None:
+			return None
 		if from_date is None:
 			from_date = utcnow().date()
 		return relativedelta(from_date, self.birth_date).years
 
 	@property
 	def height_cm(self):
-		return self.height // 10
+		return self.height // 10 if self.height is not None else None
+
+	@property
+	def ready_for_scale(self):
+		return self.birth_date is not None and bool(self.height)
 
 	def short_name_formatted(self):
 		return str(self.short_name)[:20].upper().ljust(20)

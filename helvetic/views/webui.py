@@ -253,14 +253,9 @@ class ScaleEditView(LoginRequiredMixin, UpdateView):
 
   def get_object(self):
     obj = super().get_object()
-    if obj.owner != self.request.user:
+    if obj.owner_id != self.request.user.pk:
       raise PermissionDenied
     return obj
-
-  def get_form_kwargs(self):
-    kwargs = super().get_form_kwargs()
-    kwargs['owner'] = self.request.user
-    return kwargs
 
   def form_invalid(self, form):
     mark_invalid(form)

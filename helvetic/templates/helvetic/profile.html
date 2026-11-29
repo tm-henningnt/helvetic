@@ -13,8 +13,8 @@
       <dl class="facts">
         <div><dt>Display name</dt>{% if profile.display_name %}<dd>{{ profile.display_name }}</dd>{% else %}<dd class="is-empty">Not set. The app shows {{ name }}.</dd>{% endif %}</div>
         <div><dt>Name on the scale</dt><dd>{{ profile.short_name }}</dd></div>
-        <div><dt>Date of birth</dt><dd>{{ profile.birth_date|date:"j M Y" }} <span class="soft">· {{ profile.age }} years</span></dd></div>
-        <div><dt>Height</dt><dd>{{ profile.height_cm }} <span class="soft">cm</span></dd></div>
+        <div><dt>Date of birth</dt>{% if profile.birth_date %}<dd>{{ profile.birth_date|date:"j M Y" }} <span class="soft">· {{ profile.age }} years</span></dd>{% else %}<dd class="is-empty">Not set</dd>{% endif %}</div>
+        <div><dt>Height</dt>{% if profile.height %}<dd>{{ profile.height_cm }} <span class="soft">cm</span></dd>{% else %}<dd class="is-empty">Not set</dd>{% endif %}</div>
         <div><dt>Gender</dt><dd>{{ profile.get_gender_display }}</dd></div>
         <div><dt>Scales</dt>{% if scales %}<dd>{% for s in scales %}{{ s }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% else %}<dd class="is-empty">Not assigned to a scale</dd>{% endif %}</div>
       </dl>

@@ -17,7 +17,7 @@
   --panel-rule: rgba(255, 255, 255, 0.18);
   --wrap: 1180px;
   --pad: clamp(20px, 5vw, 64px);
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
